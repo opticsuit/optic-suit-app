@@ -1,3 +1,4 @@
+import '/components/address_actions/address_actions_widget.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -14,26 +15,25 @@ class AddressCardWidget extends StatefulWidget {
   const AddressCardWidget({
     super.key,
     this.icon,
-    String? type,
-    bool? isDefault,
-    String? name,
-    String? phone,
-    String? address,
-    String? cityState,
-  })  : this.type = type ?? 'Home',
-        this.isDefault = isDefault ?? true,
-        this.name = name ?? 'Alex Rivera',
-        this.phone = phone ?? '+1 (555) 012-3456',
-        this.address = address ?? '123 Maple Avenue, Apt 4B',
-        this.cityState = cityState ?? 'Brooklyn, NY 11201';
+    this.type,
+    this.isDefault,
+    this.name,
+    this.phone,
+    this.address,
+    this.cityState,
+    this.addressId,
+    bool? selected,
+  }) : this.selected = selected ?? false;
 
   final Widget? icon;
-  final String type;
-  final bool isDefault;
-  final String name;
-  final String phone;
-  final String address;
-  final String cityState;
+  final String? type;
+  final bool? isDefault;
+  final String? name;
+  final String? phone;
+  final String? address;
+  final String? cityState;
+  final String? addressId;
+  final bool selected;
 
   @override
   State<AddressCardWidget> createState() => _AddressCardWidgetState();
@@ -198,15 +198,29 @@ class _AddressCardWidgetState extends State<AddressCardWidget> {
                     children: [
                       FlutterFlowIconButton(
                         borderRadius: 20.0,
-                        buttonSize: 40.0,
+                        buttonSize: 44.0,
                         fillColor: Colors.transparent,
                         icon: Icon(
                           Icons.more_vert,
                           color: Color(0xFF757575),
                           size: 20.0,
                         ),
-                        onPressed: () {
-                          print('IconButton pressed ...');
+                        onPressed: () async {
+                          logFirebaseEvent(
+                              'ADDRESS_CARD_COMP_IconButton_ON_TAP');
+                          logFirebaseEvent('IconButton_bottom_sheet');
+                          await showModalBottomSheet(
+                            isScrollControlled: true,
+                            context: context,
+                            builder: (context) {
+                              return Padding(
+                                padding: MediaQuery.viewInsetsOf(context),
+                                child: AddressActionsWidget(
+                                  addressId: widget!.addressId,
+                                ),
+                              );
+                            },
+                          ).then((value) => safeSetState(() {}));
                         },
                       ),
                     ],

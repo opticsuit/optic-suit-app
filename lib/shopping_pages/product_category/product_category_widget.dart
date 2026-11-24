@@ -5,7 +5,8 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
-import '/backend/schema/structs/index.dart';
+import '/custom_code/actions/index.dart' as actions;
+import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -41,20 +42,21 @@ class _ProductCategoryWidgetState extends State<ProductCategoryWidget> {
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
       logFirebaseEvent('PRODUCT_CATEGORY_ProductCategory_ON_INIT');
+      logFirebaseEvent('ProductCategory_custom_action');
+      await actions.initializeCartToken(
+        context,
+      );
       logFirebaseEvent('ProductCategory_backend_call');
-      _model.getCartDslRes0 = await GetCartCall.call(
+      _model.categoryCart = await GetCartCall.call(
         cartToken: FFAppState().cartToken,
       );
 
-      if ((_model.getCartDslRes0?.succeeded ?? true)) {
-        logFirebaseEvent('ProductCategory_update_page_state');
-        _model.cartQuantity = WooCartResponseStruct.maybeFromMap(
-                (_model.getCartDslRes0?.jsonBody ?? ''))
-            ?.itemsCount;
-        safeSetState(() {});
-      } else {
-        logFirebaseEvent('ProductCategory_update_page_state');
-        _model.cartQuantity = 0;
+      if ((_model.categoryCart?.succeeded ?? true)) {
+        logFirebaseEvent('ProductCategory_update_app_state');
+        FFAppState().cartBadgeCount =
+            functions.cartItemQuantitySum(GetCartCall.items(
+          (_model.categoryCart?.jsonBody ?? ''),
+        )?.toList());
         safeSetState(() {});
       }
     });
@@ -145,7 +147,7 @@ class _ProductCategoryWidgetState extends State<ProductCategoryWidget> {
                     context.pushNamed(MyCartPageWidget.routeName);
                   },
                 ),
-                if (_model.cartQuantity! > 0)
+                if (FFAppState().cartBadgeCount > 0)
                   Align(
                     alignment: AlignmentDirectional(1.0, -1.0),
                     child: Container(
@@ -157,7 +159,7 @@ class _ProductCategoryWidgetState extends State<ProductCategoryWidget> {
                       ),
                       alignment: AlignmentDirectional(0.0, 0.0),
                       child: Text(
-                        '${_model.cartQuantity?.toString()}',
+                        '${FFAppState().cartBadgeCount.toString()}',
                         style: FlutterFlowTheme.of(context).labelSmall.override(
                               font: GoogleFonts.inter(
                                 fontWeight: FontWeight.bold,

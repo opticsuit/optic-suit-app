@@ -6,6 +6,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
 import '/backend/schema/structs/index.dart';
+import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -49,12 +50,30 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
       logFirebaseEvent('MyCartPage_update_page_state');
       _model.cartFailed = false;
       safeSetState(() {});
+      logFirebaseEvent('MyCartPage_custom_action');
+      await actions.initializeCartToken(
+        context,
+      );
       logFirebaseEvent('MyCartPage_backend_call');
       _model.getCartDslRes0 = await GetCartCall.call(
         cartToken: FFAppState().cartToken,
       );
 
       if ((_model.getCartDslRes0?.succeeded ?? true)) {
+        if ((_model.getCartDslRes0?.getHeader('Cart-Token') ?? '') != '') {
+          logFirebaseEvent('MyCartPage_update_page_state');
+          _model.latestCartToken =
+              (_model.getCartDslRes0?.getHeader('Cart-Token') ?? '');
+          safeSetState(() {});
+          logFirebaseEvent('MyCartPage_update_app_state');
+          FFAppState().cartToken = _model.latestCartToken!;
+          safeSetState(() {});
+          logFirebaseEvent('MyCartPage_custom_action');
+          await actions.saveWooCartToken(
+            context,
+            _model.latestCartToken,
+          );
+        }
         logFirebaseEvent('MyCartPage_update_page_state');
         _model.cartItems = GetCartCall.items(
           (_model.getCartDslRes0?.jsonBody ?? ''),
@@ -63,9 +82,12 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
             .cast<dynamic>();
         safeSetState(() {});
         logFirebaseEvent('MyCartPage_update_page_state');
-        _model.cartItemCount = WooCartResponseStruct.maybeFromMap(
-                (_model.getCartDslRes0?.jsonBody ?? ''))
-            ?.itemsCount;
+        _model.cartItemCount = functions.cartItemQuantitySum(GetCartCall.items(
+          (_model.getCartDslRes0?.jsonBody ?? ''),
+        )?.toList());
+        safeSetState(() {});
+        logFirebaseEvent('MyCartPage_update_app_state');
+        FFAppState().cartBadgeCount = _model.cartItemCount!;
         safeSetState(() {});
         logFirebaseEvent('MyCartPage_update_page_state');
         _model.cartSubtotal = WooCartResponseStruct.maybeFromMap(
@@ -548,10 +570,11 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                                                   ),
                                                             ),
                                                             Text(
-                                                              getJsonField(
+                                                              functions.decodeHtml(
+                                                                  getJsonField(
                                                                 cartItemItem,
                                                                 r'''$.name''',
-                                                              ).toString(),
+                                                              ).toString()),
                                                               maxLines: 2,
                                                               style: FlutterFlowTheme
                                                                       .of(context)
@@ -583,6 +606,399 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                                                         .fontStyle,
                                                                   ),
                                                             ),
+                                                            if ((FFAppState()
+                                                                        .selectedPrescriptionMethod !=
+                                                                    '') &&
+                                                                (functions.toInt(
+                                                                        getJsonField(
+                                                                      cartItemItem,
+                                                                      r'''$.id''',
+                                                                    )) ==
+                                                                    FFAppState()
+                                                                        .selectedLensProductId))
+                                                              Column(
+                                                                mainAxisSize:
+                                                                    MainAxisSize
+                                                                        .max,
+                                                                mainAxisAlignment:
+                                                                    (FFMainAxisAlignment
+                                                                            .start)
+                                                                        .flutterValue,
+                                                                crossAxisAlignment:
+                                                                    (FFCrossAxisAlignment
+                                                                            .start)
+                                                                        .flutterValue,
+                                                                textBaseline:
+                                                                    TextBaseline
+                                                                        .alphabetic,
+                                                                children: [
+                                                                  Text(
+                                                                    'Lens: ${FFAppState().selectedLensType} - ${FFAppState().selectedLensPackage}',
+                                                                    style: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .labelSmall
+                                                                        .override(
+                                                                          font:
+                                                                              GoogleFonts.inter(
+                                                                            fontWeight:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                            fontStyle:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                          ),
+                                                                          color:
+                                                                              FlutterFlowTheme.of(context).lensMuted,
+                                                                          letterSpacing:
+                                                                              0.0,
+                                                                          fontWeight: FlutterFlowTheme.of(context)
+                                                                              .labelSmall
+                                                                              .fontWeight,
+                                                                          fontStyle: FlutterFlowTheme.of(context)
+                                                                              .labelSmall
+                                                                              .fontStyle,
+                                                                        ),
+                                                                  ),
+                                                                  if (FFAppState()
+                                                                          .selectedPrescriptionMethod ==
+                                                                      'Enter Power')
+                                                                    Text(
+                                                                      'Prescription: Power entered',
+                                                                      style: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .labelSmall
+                                                                          .override(
+                                                                            font:
+                                                                                GoogleFonts.inter(
+                                                                              fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                              fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                            ),
+                                                                            color:
+                                                                                FlutterFlowTheme.of(context).lensMuted,
+                                                                            letterSpacing:
+                                                                                0.0,
+                                                                            fontWeight:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                            fontStyle:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                          ),
+                                                                    ),
+                                                                  if ((FFAppState()
+                                                                              .selectedPrescriptionMethod ==
+                                                                          'Enter Power') &&
+                                                                      (FFAppState()
+                                                                              .selectedPrescriptionRightSphere !=
+                                                                          ''))
+                                                                    Text(
+                                                                      'Right SPH: ${FFAppState().selectedPrescriptionRightSphere}',
+                                                                      style: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .labelSmall
+                                                                          .override(
+                                                                            font:
+                                                                                GoogleFonts.inter(
+                                                                              fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                              fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                            ),
+                                                                            color:
+                                                                                FlutterFlowTheme.of(context).lensMuted,
+                                                                            letterSpacing:
+                                                                                0.0,
+                                                                            fontWeight:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                            fontStyle:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                          ),
+                                                                    ),
+                                                                  if ((FFAppState()
+                                                                              .selectedPrescriptionMethod ==
+                                                                          'Enter Power') &&
+                                                                      (FFAppState()
+                                                                              .selectedPrescriptionRightCylinder !=
+                                                                          ''))
+                                                                    Text(
+                                                                      'Right CYL: ${FFAppState().selectedPrescriptionRightCylinder}',
+                                                                      style: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .labelSmall
+                                                                          .override(
+                                                                            font:
+                                                                                GoogleFonts.inter(
+                                                                              fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                              fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                            ),
+                                                                            color:
+                                                                                FlutterFlowTheme.of(context).lensMuted,
+                                                                            letterSpacing:
+                                                                                0.0,
+                                                                            fontWeight:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                            fontStyle:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                          ),
+                                                                    ),
+                                                                  if ((FFAppState()
+                                                                              .selectedPrescriptionMethod ==
+                                                                          'Enter Power') &&
+                                                                      (FFAppState()
+                                                                              .selectedPrescriptionRightAxis !=
+                                                                          ''))
+                                                                    Text(
+                                                                      'Right Axis: ${FFAppState().selectedPrescriptionRightAxis}',
+                                                                      style: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .labelSmall
+                                                                          .override(
+                                                                            font:
+                                                                                GoogleFonts.inter(
+                                                                              fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                              fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                            ),
+                                                                            color:
+                                                                                FlutterFlowTheme.of(context).lensMuted,
+                                                                            letterSpacing:
+                                                                                0.0,
+                                                                            fontWeight:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                            fontStyle:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                          ),
+                                                                    ),
+                                                                  if ((FFAppState()
+                                                                              .selectedPrescriptionMethod ==
+                                                                          'Enter Power') &&
+                                                                      (FFAppState()
+                                                                              .selectedPrescriptionRightAdd !=
+                                                                          ''))
+                                                                    Text(
+                                                                      'Right ADD: ${FFAppState().selectedPrescriptionRightAdd}',
+                                                                      style: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .labelSmall
+                                                                          .override(
+                                                                            font:
+                                                                                GoogleFonts.inter(
+                                                                              fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                              fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                            ),
+                                                                            color:
+                                                                                FlutterFlowTheme.of(context).lensMuted,
+                                                                            letterSpacing:
+                                                                                0.0,
+                                                                            fontWeight:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                            fontStyle:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                          ),
+                                                                    ),
+                                                                  if ((FFAppState()
+                                                                              .selectedPrescriptionMethod ==
+                                                                          'Enter Power') &&
+                                                                      (FFAppState()
+                                                                              .selectedPrescriptionLeftSphere !=
+                                                                          ''))
+                                                                    Text(
+                                                                      'Left SPH: ${FFAppState().selectedPrescriptionLeftSphere}',
+                                                                      style: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .labelSmall
+                                                                          .override(
+                                                                            font:
+                                                                                GoogleFonts.inter(
+                                                                              fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                              fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                            ),
+                                                                            color:
+                                                                                FlutterFlowTheme.of(context).lensMuted,
+                                                                            letterSpacing:
+                                                                                0.0,
+                                                                            fontWeight:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                            fontStyle:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                          ),
+                                                                    ),
+                                                                  if ((FFAppState()
+                                                                              .selectedPrescriptionMethod ==
+                                                                          'Enter Power') &&
+                                                                      (FFAppState()
+                                                                              .selectedPrescriptionLeftCylinder !=
+                                                                          ''))
+                                                                    Text(
+                                                                      'Left CYL: ${FFAppState().selectedPrescriptionLeftCylinder}',
+                                                                      style: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .labelSmall
+                                                                          .override(
+                                                                            font:
+                                                                                GoogleFonts.inter(
+                                                                              fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                              fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                            ),
+                                                                            color:
+                                                                                FlutterFlowTheme.of(context).lensMuted,
+                                                                            letterSpacing:
+                                                                                0.0,
+                                                                            fontWeight:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                            fontStyle:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                          ),
+                                                                    ),
+                                                                  if ((FFAppState()
+                                                                              .selectedPrescriptionMethod ==
+                                                                          'Enter Power') &&
+                                                                      (FFAppState()
+                                                                              .selectedPrescriptionLeftAxis !=
+                                                                          ''))
+                                                                    Text(
+                                                                      'Left Axis: ${FFAppState().selectedPrescriptionLeftAxis}',
+                                                                      style: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .labelSmall
+                                                                          .override(
+                                                                            font:
+                                                                                GoogleFonts.inter(
+                                                                              fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                              fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                            ),
+                                                                            color:
+                                                                                FlutterFlowTheme.of(context).lensMuted,
+                                                                            letterSpacing:
+                                                                                0.0,
+                                                                            fontWeight:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                            fontStyle:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                          ),
+                                                                    ),
+                                                                  if ((FFAppState()
+                                                                              .selectedPrescriptionMethod ==
+                                                                          'Enter Power') &&
+                                                                      (FFAppState()
+                                                                              .selectedPrescriptionLeftAdd !=
+                                                                          ''))
+                                                                    Text(
+                                                                      'Left ADD: ${FFAppState().selectedPrescriptionLeftAdd}',
+                                                                      style: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .labelSmall
+                                                                          .override(
+                                                                            font:
+                                                                                GoogleFonts.inter(
+                                                                              fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                              fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                            ),
+                                                                            color:
+                                                                                FlutterFlowTheme.of(context).lensMuted,
+                                                                            letterSpacing:
+                                                                                0.0,
+                                                                            fontWeight:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                            fontStyle:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                          ),
+                                                                    ),
+                                                                  if ((FFAppState()
+                                                                              .selectedPrescriptionMethod ==
+                                                                          'Enter Power') &&
+                                                                      (FFAppState()
+                                                                              .selectedPrescriptionPd !=
+                                                                          ''))
+                                                                    Text(
+                                                                      'PD: ${FFAppState().selectedPrescriptionPd}',
+                                                                      style: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .labelSmall
+                                                                          .override(
+                                                                            font:
+                                                                                GoogleFonts.inter(
+                                                                              fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                              fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                            ),
+                                                                            color:
+                                                                                FlutterFlowTheme.of(context).lensMuted,
+                                                                            letterSpacing:
+                                                                                0.0,
+                                                                            fontWeight:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                            fontStyle:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                          ),
+                                                                    ),
+                                                                  if ((FFAppState()
+                                                                              .selectedPrescriptionMethod ==
+                                                                          'Upload Prescription') &&
+                                                                      (FFAppState()
+                                                                              .selectedPrescriptionUrl !=
+                                                                          ''))
+                                                                    Row(
+                                                                      mainAxisSize:
+                                                                          MainAxisSize
+                                                                              .max,
+                                                                      mainAxisAlignment:
+                                                                          (FFMainAxisAlignment.start)
+                                                                              .flutterValue,
+                                                                      crossAxisAlignment:
+                                                                          (FFCrossAxisAlignment.center)
+                                                                              .flutterValue,
+                                                                      textBaseline:
+                                                                          TextBaseline
+                                                                              .alphabetic,
+                                                                      children:
+                                                                          [
+                                                                        Icon(
+                                                                          Icons
+                                                                              .check_circle,
+                                                                          color:
+                                                                              FlutterFlowTheme.of(context).lensBlue,
+                                                                          size:
+                                                                              16.0,
+                                                                        ),
+                                                                        Text(
+                                                                          'Prescription: Uploaded',
+                                                                          style: FlutterFlowTheme.of(context)
+                                                                              .labelSmall
+                                                                              .override(
+                                                                                font: GoogleFonts.inter(
+                                                                                  fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                                  fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                                ),
+                                                                                color: FlutterFlowTheme.of(context).lensMuted,
+                                                                                letterSpacing: 0.0,
+                                                                                fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                                fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                              ),
+                                                                        ),
+                                                                      ].divide(SizedBox(
+                                                                              width: 4.0)),
+                                                                    ),
+                                                                  if (FFAppState()
+                                                                          .selectedPrescriptionMethod ==
+                                                                      'later')
+                                                                    Text(
+                                                                      'Prescription: Will send later',
+                                                                      style: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .labelSmall
+                                                                          .override(
+                                                                            font:
+                                                                                GoogleFonts.inter(
+                                                                              fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                              fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                            ),
+                                                                            color:
+                                                                                FlutterFlowTheme.of(context).lensMuted,
+                                                                            letterSpacing:
+                                                                                0.0,
+                                                                            fontWeight:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                            fontStyle:
+                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                          ),
+                                                                    ),
+                                                                ].divide(SizedBox(
+                                                                    height:
+                                                                        3.0)),
+                                                              ),
                                                           ].divide(SizedBox(
                                                               height: 5.0)),
                                                         ),
@@ -597,9 +1013,175 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                                               .lensMuted,
                                                           size: 20.0,
                                                         ),
-                                                        onPressed: () {
-                                                          print(
-                                                              'IconButton pressed ...');
+                                                        onPressed: () async {
+                                                          logFirebaseEvent(
+                                                              'MY_CART_PAGE_PAGE_IconButton_ON_TAP');
+                                                          logFirebaseEvent(
+                                                              'IconButton_update_page_state');
+                                                          _model.updatingCart =
+                                                              true;
+                                                          safeSetState(() {});
+                                                          logFirebaseEvent(
+                                                              'IconButton_update_page_state');
+                                                          _model.cartUpdateError =
+                                                              '';
+                                                          safeSetState(() {});
+                                                          logFirebaseEvent(
+                                                              'IconButton_custom_action');
+                                                          _model.removedCartItem =
+                                                              await actions
+                                                                  .wooRemoveCartItem(
+                                                            context,
+                                                            getJsonField(
+                                                              cartItemItem,
+                                                              r'''$.key''',
+                                                            ).toString(),
+                                                            FFAppState()
+                                                                .cartToken,
+                                                          );
+                                                          if (_model
+                                                              .removedCartItem!) {
+                                                            logFirebaseEvent(
+                                                                'IconButton_update_page_state');
+                                                            _model.loadingCart =
+                                                                true;
+                                                            safeSetState(() {});
+                                                            logFirebaseEvent(
+                                                                'IconButton_backend_call');
+                                                            _model.getCartDslRes2 =
+                                                                await GetCartCall
+                                                                    .call(
+                                                              cartToken:
+                                                                  FFAppState()
+                                                                      .cartToken,
+                                                            );
+
+                                                            if ((_model
+                                                                    .getCartDslRes2
+                                                                    ?.succeeded ??
+                                                                true)) {
+                                                              logFirebaseEvent(
+                                                                  'IconButton_update_page_state');
+                                                              _model.cartItems =
+                                                                  GetCartCall
+                                                                          .items(
+                                                                (_model.getCartDslRes2
+                                                                        ?.jsonBody ??
+                                                                    ''),
+                                                              )!
+                                                                      .toList()
+                                                                      .cast<
+                                                                          dynamic>();
+                                                              safeSetState(
+                                                                  () {});
+                                                              logFirebaseEvent(
+                                                                  'IconButton_update_page_state');
+                                                              _model.cartItemCount =
+                                                                  functions.cartItemQuantitySum(
+                                                                      GetCartCall
+                                                                          .items(
+                                                                (_model.getCartDslRes2
+                                                                        ?.jsonBody ??
+                                                                    ''),
+                                                              )?.toList());
+                                                              safeSetState(
+                                                                  () {});
+                                                              logFirebaseEvent(
+                                                                  'IconButton_update_app_state');
+                                                              FFAppState()
+                                                                      .cartBadgeCount =
+                                                                  _model
+                                                                      .cartItemCount!;
+                                                              safeSetState(
+                                                                  () {});
+                                                              logFirebaseEvent(
+                                                                  'IconButton_update_page_state');
+                                                              _model.cartSubtotal =
+                                                                  WooCartResponseStruct.maybeFromMap(
+                                                                          (_model.getCartDslRes2?.jsonBody ??
+                                                                              ''))
+                                                                      ?.totals
+                                                                      ?.totalItems;
+                                                              safeSetState(
+                                                                  () {});
+                                                              logFirebaseEvent(
+                                                                  'IconButton_update_page_state');
+                                                              _model
+                                                                  .cartDelivery = WooCartResponseStruct
+                                                                      .maybeFromMap(
+                                                                          (_model.getCartDslRes2?.jsonBody ??
+                                                                              ''))
+                                                                  ?.totals
+                                                                  ?.totalShipping;
+                                                              safeSetState(
+                                                                  () {});
+                                                              logFirebaseEvent(
+                                                                  'IconButton_update_page_state');
+                                                              _model
+                                                                  .cartDiscount = WooCartResponseStruct
+                                                                      .maybeFromMap(
+                                                                          (_model.getCartDslRes2?.jsonBody ??
+                                                                              ''))
+                                                                  ?.totals
+                                                                  ?.totalDiscount;
+                                                              safeSetState(
+                                                                  () {});
+                                                              logFirebaseEvent(
+                                                                  'IconButton_update_page_state');
+                                                              _model.cartTotal =
+                                                                  WooCartResponseStruct.maybeFromMap(
+                                                                          (_model.getCartDslRes2?.jsonBody ??
+                                                                              ''))
+                                                                      ?.totals
+                                                                      ?.totalPrice;
+                                                              safeSetState(
+                                                                  () {});
+                                                              logFirebaseEvent(
+                                                                  'IconButton_update_page_state');
+                                                              _model.loadingCart =
+                                                                  false;
+                                                              safeSetState(
+                                                                  () {});
+                                                              logFirebaseEvent(
+                                                                  'IconButton_update_page_state');
+                                                              _model.updatingCart =
+                                                                  false;
+                                                              safeSetState(
+                                                                  () {});
+                                                            } else {
+                                                              logFirebaseEvent(
+                                                                  'IconButton_update_page_state');
+                                                              _model.loadingCart =
+                                                                  false;
+                                                              safeSetState(
+                                                                  () {});
+                                                              logFirebaseEvent(
+                                                                  'IconButton_update_page_state');
+                                                              _model.updatingCart =
+                                                                  false;
+                                                              safeSetState(
+                                                                  () {});
+                                                              logFirebaseEvent(
+                                                                  'IconButton_update_page_state');
+                                                              _model.cartFailed =
+                                                                  true;
+                                                              safeSetState(
+                                                                  () {});
+                                                            }
+                                                          } else {
+                                                            logFirebaseEvent(
+                                                                'IconButton_update_page_state');
+                                                            _model.updatingCart =
+                                                                false;
+                                                            safeSetState(() {});
+                                                            logFirebaseEvent(
+                                                                'IconButton_update_page_state');
+                                                            _model.cartUpdateError =
+                                                                'Could not remove item. Please try again.';
+                                                            safeSetState(() {});
+                                                          }
+
+                                                          safeSetState(() {});
                                                         },
                                                       ),
                                                     ],
@@ -618,80 +1200,13 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                                     textBaseline:
                                                         TextBaseline.alphabetic,
                                                     children: [
-                                                      Row(
-                                                        mainAxisSize:
-                                                            MainAxisSize.max,
-                                                        mainAxisAlignment:
-                                                            (FFMainAxisAlignment
-                                                                    .start)
-                                                                .flutterValue,
-                                                        crossAxisAlignment:
-                                                            (FFCrossAxisAlignment
-                                                                    .center)
-                                                                .flutterValue,
-                                                        textBaseline:
-                                                            TextBaseline
-                                                                .alphabetic,
-                                                        children: [
-                                                          if (functions
-                                                              .wooCartItemHasSale(
-                                                                  getJsonField(
-                                                                    cartItemItem,
-                                                                    r'''$.prices.regular_price''',
-                                                                  ).toString(),
-                                                                  getJsonField(
-                                                                    cartItemItem,
-                                                                    r'''$.prices.sale_price''',
-                                                                  ).toString()))
-                                                            Text(
-                                                              functions.formatWooPrice(
-                                                                  getJsonField(
-                                                                    cartItemItem,
-                                                                    r'''$.prices.regular_price''',
-                                                                  ).toString(),
-                                                                  _model.cartCurrencySymbol)!,
-                                                              style: FlutterFlowTheme
-                                                                      .of(context)
-                                                                  .labelLarge
-                                                                  .override(
-                                                                    font: GoogleFonts
-                                                                        .inter(
-                                                                      fontWeight: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .labelLarge
-                                                                          .fontWeight,
-                                                                      fontStyle: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .labelLarge
-                                                                          .fontStyle,
-                                                                    ),
-                                                                    color: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .lensMuted,
-                                                                    letterSpacing:
-                                                                        0.0,
-                                                                    fontWeight: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .labelLarge
-                                                                        .fontWeight,
-                                                                    fontStyle: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .labelLarge
-                                                                        .fontStyle,
-                                                                    decoration:
-                                                                        TextDecoration
-                                                                            .lineThrough,
-                                                                  ),
-                                                            ),
-                                                          Text(
-                                                            functions.formatWooPrice(
-                                                                getJsonField(
-                                                                  cartItemItem,
-                                                                  r'''$.prices.sale_price''',
-                                                                ).toString(),
-                                                                _model.cartCurrencySymbol)!,
-                                                            style: FlutterFlowTheme
-                                                                    .of(context)
+                                                      Text(
+                                                        functions
+                                                            .cartLineUnitPrice(
+                                                                cartItemItem),
+                                                        style:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
                                                                 .titleMedium
                                                                 .override(
                                                                   font:
@@ -720,73 +1235,6 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                                                       .titleMedium
                                                                       .fontStyle,
                                                                 ),
-                                                          ),
-                                                          if (functions
-                                                              .wooCartItemHasSale(
-                                                                  getJsonField(
-                                                                    cartItemItem,
-                                                                    r'''$.prices.regular_price''',
-                                                                  ).toString(),
-                                                                  getJsonField(
-                                                                    cartItemItem,
-                                                                    r'''$.prices.sale_price''',
-                                                                  ).toString()))
-                                                            Container(
-                                                              decoration:
-                                                                  BoxDecoration(
-                                                                color: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .lensCanvas,
-                                                                borderRadius:
-                                                                    BorderRadius
-                                                                        .circular(
-                                                                            8.0),
-                                                              ),
-                                                              child: Padding(
-                                                                padding:
-                                                                    EdgeInsetsDirectional
-                                                                        .fromSTEB(
-                                                                            8.0,
-                                                                            4.0,
-                                                                            8.0,
-                                                                            4.0),
-                                                                child: Text(
-                                                                  'SAVE ${functions.wooCartItemSavings(getJsonField(
-                                                                        cartItemItem,
-                                                                        r'''$.prices.regular_price''',
-                                                                      ).toString(), getJsonField(
-                                                                        cartItemItem,
-                                                                        r'''$.prices.sale_price''',
-                                                                      ).toString(), _model.cartCurrencySymbol)}',
-                                                                  style: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .labelSmall
-                                                                      .override(
-                                                                        font: GoogleFonts
-                                                                            .inter(
-                                                                          fontWeight: FlutterFlowTheme.of(context)
-                                                                              .labelSmall
-                                                                              .fontWeight,
-                                                                          fontStyle: FlutterFlowTheme.of(context)
-                                                                              .labelSmall
-                                                                              .fontStyle,
-                                                                        ),
-                                                                        color: FlutterFlowTheme.of(context)
-                                                                            .lensBlue,
-                                                                        letterSpacing:
-                                                                            0.0,
-                                                                        fontWeight: FlutterFlowTheme.of(context)
-                                                                            .labelSmall
-                                                                            .fontWeight,
-                                                                        fontStyle: FlutterFlowTheme.of(context)
-                                                                            .labelSmall
-                                                                            .fontStyle,
-                                                                      ),
-                                                                ),
-                                                              ),
-                                                            ),
-                                                        ].divide(SizedBox(
-                                                            width: 8.0)),
                                                       ),
                                                       Text(
                                                         'Item Total: ${functions.wooCartTaxInclusiveLineTotal(getJsonField(
@@ -1553,13 +2001,33 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                       Padding(
                         padding:
                             EdgeInsetsDirectional.fromSTEB(0.0, 14.0, 0.0, 0.0),
-                        child: Text(
-                          'Continue Shopping',
-                          textAlign: TextAlign.center,
-                          style: FlutterFlowTheme.of(context)
-                              .bodyMedium
-                              .override(
-                                font: GoogleFonts.inter(
+                        child: InkWell(
+                          splashColor: Colors.transparent,
+                          focusColor: Colors.transparent,
+                          hoverColor: Colors.transparent,
+                          highlightColor: Colors.transparent,
+                          onTap: () async {
+                            logFirebaseEvent('MY_CART_PAGE_PAGE_Text_ON_TAP');
+                            logFirebaseEvent('Text_navigate_to');
+
+                            context.pushNamed(ShopWidget.routeName);
+                          },
+                          child: Text(
+                            'Continue Shopping',
+                            textAlign: TextAlign.center,
+                            style: FlutterFlowTheme.of(context)
+                                .bodyMedium
+                                .override(
+                                  font: GoogleFonts.inter(
+                                    fontWeight: FlutterFlowTheme.of(context)
+                                        .bodyMedium
+                                        .fontWeight,
+                                    fontStyle: FlutterFlowTheme.of(context)
+                                        .bodyMedium
+                                        .fontStyle,
+                                  ),
+                                  color: FlutterFlowTheme.of(context).lensBlue,
+                                  letterSpacing: 0.0,
                                   fontWeight: FlutterFlowTheme.of(context)
                                       .bodyMedium
                                       .fontWeight,
@@ -1567,15 +2035,7 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                       .bodyMedium
                                       .fontStyle,
                                 ),
-                                color: FlutterFlowTheme.of(context).lensBlue,
-                                letterSpacing: 0.0,
-                                fontWeight: FlutterFlowTheme.of(context)
-                                    .bodyMedium
-                                    .fontWeight,
-                                fontStyle: FlutterFlowTheme.of(context)
-                                    .bodyMedium
-                                    .fontStyle,
-                              ),
+                          ),
                         ),
                       ),
                     ].divide(SizedBox(height: 0.0)),

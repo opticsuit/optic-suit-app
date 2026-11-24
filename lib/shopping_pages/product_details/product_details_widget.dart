@@ -6,7 +6,6 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
-import '/backend/schema/structs/index.dart';
 import '/custom_code/actions/index.dart' as actions;
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/flutter_flow/custom_functions.dart' as functions;
@@ -53,43 +52,24 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
       _model.isWishlisted =
           FFAppState().wishlistProductIds.contains(widget!.productId);
       safeSetState(() {});
-      if (FFAppState().cartToken == '') {
-        logFirebaseEvent('ProductDetails_custom_action');
-        _model.initializedCartToken = await actions.initializeCartToken(
-          context,
-        );
-        if ((_model.initializedCartToken != null &&
-                _model.initializedCartToken != '') &&
-            (_model.initializedCartToken != '')) {
-          logFirebaseEvent('ProductDetails_update_app_state');
-          FFAppState().cartToken = _model.initializedCartToken!;
-          safeSetState(() {});
-          logFirebaseEvent('ProductDetails_backend_call');
-          _model.productDetailsInitializedCart = await GetCartCall.call(
-            cartToken: FFAppState().cartToken,
-          );
+      logFirebaseEvent('ProductDetails_custom_action');
+      await actions.initializeCartToken(
+        context,
+      );
+      logFirebaseEvent('ProductDetails_backend_call');
+      _model.productDetailsCart = await GetCartCall.call(
+        cartToken: FFAppState().cartToken,
+      );
 
-          if ((_model.productDetailsInitializedCart?.succeeded ?? true)) {
-            logFirebaseEvent('ProductDetails_update_page_state');
-            _model.cartItemCount = WooCartResponseStruct.maybeFromMap(
-                    (_model.productDetailsInitializedCart?.jsonBody ?? ''))
-                ?.itemsCount;
-            safeSetState(() {});
-          }
-        }
-      } else {
-        logFirebaseEvent('ProductDetails_backend_call');
-        _model.productDetailsExistingCart = await GetCartCall.call(
-          cartToken: FFAppState().cartToken,
-        );
-
-        if ((_model.productDetailsExistingCart?.succeeded ?? true)) {
-          logFirebaseEvent('ProductDetails_update_page_state');
-          _model.cartItemCount = WooCartResponseStruct.maybeFromMap(
-                  (_model.productDetailsExistingCart?.jsonBody ?? ''))
-              ?.itemsCount;
-          safeSetState(() {});
-        }
+      if ((_model.productDetailsCart?.succeeded ?? true)) {
+        logFirebaseEvent('ProductDetails_update_page_state');
+        _model.cartItemCount = functions.cartItemQuantitySum(GetCartCall.items(
+          (_model.productDetailsCart?.jsonBody ?? ''),
+        )?.toList());
+        safeSetState(() {});
+        logFirebaseEvent('ProductDetails_update_app_state');
+        FFAppState().cartBadgeCount = _model.cartItemCount!;
+        safeSetState(() {});
       }
     });
 
@@ -246,7 +226,7 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                       context.pushNamed(MyCartPageWidget.routeName);
                     },
                   ),
-                  if (_model.cartItemCount! > 0)
+                  if (FFAppState().cartBadgeCount > 0)
                     Align(
                       alignment: AlignmentDirectional(1.0, -1.0),
                       child: Container(
@@ -258,7 +238,7 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                         ),
                         alignment: AlignmentDirectional(0.0, 0.0),
                         child: Text(
-                          '${_model.cartItemCount?.toString()}',
+                          '${FFAppState().cartBadgeCount.toString()}',
                           style:
                               FlutterFlowTheme.of(context).labelSmall.override(
                                     font: GoogleFonts.inter(
@@ -1117,55 +1097,83 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                               ),
                             ),
                           ),
-                          Padding(
-                            padding: EdgeInsetsDirectional.fromSTEB(
-                                16.0, 0.0, 16.0, 12.0),
-                            child: InkWell(
-                              splashColor: Colors.transparent,
-                              focusColor: Colors.transparent,
-                              hoverColor: Colors.transparent,
-                              highlightColor: Colors.transparent,
-                              onTap: () async {
-                                logFirebaseEvent(
-                                    'PRODUCT_DETAILS_PAGE_Container_ON_TAP');
-                                logFirebaseEvent('Container_navigate_to');
+                          if (functions
+                              .wooProductSupportsLensSelection(getJsonField(
+                            listViewProductDetailsResponse.jsonBody,
+                            r'''$.categories''',
+                          )))
+                            Padding(
+                              padding: EdgeInsetsDirectional.fromSTEB(
+                                  16.0, 0.0, 16.0, 12.0),
+                              child: InkWell(
+                                splashColor: Colors.transparent,
+                                focusColor: Colors.transparent,
+                                hoverColor: Colors.transparent,
+                                highlightColor: Colors.transparent,
+                                onTap: () async {
+                                  logFirebaseEvent(
+                                      'PRODUCT_DETAILS_PAGE_Container_ON_TAP');
+                                  logFirebaseEvent('Container_navigate_to');
 
-                                context.pushNamed(
-                                  SelectLensPageWidget.routeName,
-                                  queryParameters: {
-                                    'productId': serializeParam(
-                                      widget!.productId,
-                                      ParamType.int,
-                                    ),
-                                  }.withoutNulls,
-                                );
-                              },
-                              child: Container(
-                                height: 54.0,
-                                decoration: BoxDecoration(
-                                  color: Color(0xFF1F3A87),
-                                  borderRadius: BorderRadius.circular(14.0),
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.max,
-                                  mainAxisAlignment:
-                                      (FFMainAxisAlignment.center).flutterValue,
-                                  crossAxisAlignment:
-                                      (FFCrossAxisAlignment.center)
-                                          .flutterValue,
-                                  textBaseline: TextBaseline.alphabetic,
-                                  children: [
-                                    Icon(
-                                      Icons.visibility_outlined,
-                                      color: Colors.white,
-                                      size: 22.0,
-                                    ),
-                                    Text(
-                                      'SELECT LENS',
-                                      style: FlutterFlowTheme.of(context)
-                                          .titleSmall
-                                          .override(
-                                            font: GoogleFonts.inter(
+                                  context.pushNamed(
+                                    SelectLensPageWidget.routeName,
+                                    queryParameters: {
+                                      'productId': serializeParam(
+                                        widget!.productId,
+                                        ParamType.int,
+                                      ),
+                                      'brand': serializeParam(
+                                        valueOrDefault<String>(
+                                          getJsonField(
+                                            listViewProductDetailsResponse
+                                                .jsonBody,
+                                            r'''$.brands[0].slug''',
+                                          )?.toString(),
+                                          'jet',
+                                        ),
+                                        ParamType.String,
+                                      ),
+                                    }.withoutNulls,
+                                  );
+                                },
+                                child: Container(
+                                  height: 54.0,
+                                  decoration: BoxDecoration(
+                                    color: Color(0xFF1F3A87),
+                                    borderRadius: BorderRadius.circular(14.0),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.max,
+                                    mainAxisAlignment:
+                                        (FFMainAxisAlignment.center)
+                                            .flutterValue,
+                                    crossAxisAlignment:
+                                        (FFCrossAxisAlignment.center)
+                                            .flutterValue,
+                                    textBaseline: TextBaseline.alphabetic,
+                                    children: [
+                                      Icon(
+                                        Icons.visibility_outlined,
+                                        color: Colors.white,
+                                        size: 22.0,
+                                      ),
+                                      Text(
+                                        'SELECT LENS',
+                                        style: FlutterFlowTheme.of(context)
+                                            .titleSmall
+                                            .override(
+                                              font: GoogleFonts.inter(
+                                                fontWeight:
+                                                    FlutterFlowTheme.of(context)
+                                                        .titleSmall
+                                                        .fontWeight,
+                                                fontStyle:
+                                                    FlutterFlowTheme.of(context)
+                                                        .titleSmall
+                                                        .fontStyle,
+                                              ),
+                                              color: Colors.white,
+                                              letterSpacing: 0.0,
                                               fontWeight:
                                                   FlutterFlowTheme.of(context)
                                                       .titleSmall
@@ -1175,23 +1183,12 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                                                       .titleSmall
                                                       .fontStyle,
                                             ),
-                                            color: Colors.white,
-                                            letterSpacing: 0.0,
-                                            fontWeight:
-                                                FlutterFlowTheme.of(context)
-                                                    .titleSmall
-                                                    .fontWeight,
-                                            fontStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .titleSmall
-                                                    .fontStyle,
-                                          ),
-                                    ),
-                                  ].divide(SizedBox(width: 10.0)),
+                                      ),
+                                    ].divide(SizedBox(width: 10.0)),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
                           Padding(
                             padding: EdgeInsetsDirectional.fromSTEB(
                                 16.0, 0.0, 16.0, 12.0),
@@ -2928,91 +2925,28 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                           onPressed: () async {
                             logFirebaseEvent(
                                 'PRODUCT_DETAILS_PAGE_Button_ON_TAP');
-                            var _shouldSetState = false;
-                            if (FFAppState().cartToken == '') {
-                              logFirebaseEvent('Button_show_snack_bar');
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Cart session is not ready. Please try again.',
-                                    style: TextStyle(),
-                                  ),
-                                  duration: Duration(milliseconds: 4000),
-                                ),
-                              );
-                              if (_shouldSetState) safeSetState(() {});
-                              return;
-                            }
-                            logFirebaseEvent('Button_backend_call');
-                            _model.addToCartDslRes0 = await AddToCartCall.call(
-                              quantity: 1,
-                              id: widget!.productId,
-                              cartToken: FFAppState().cartToken,
+                            logFirebaseEvent('Button_custom_action');
+                            await actions.wooAddCartItem(
+                              context,
+                              widget!.productId!,
+                              1,
+                              FFAppState().cartToken,
+                              true,
+                              '',
+                              '',
+                              '',
+                              '',
+                              '',
+                              '',
+                              '',
+                              '',
+                              '',
+                              '',
+                              '',
+                              '',
+                              '',
+                              '',
                             );
-
-                            _shouldSetState = true;
-                            if ((_model.addToCartDslRes0?.succeeded ?? true)) {
-                              if ((_model.addToCartDslRes0
-                                          ?.getHeader('Cart-Token') ??
-                                      '') !=
-                                  '') {
-                                logFirebaseEvent('Button_update_app_state');
-                                FFAppState().cartToken = (_model
-                                        .addToCartDslRes0
-                                        ?.getHeader('Cart-Token') ??
-                                    '');
-                                safeSetState(() {});
-                              }
-                              logFirebaseEvent('Button_show_snack_bar');
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Added to cart',
-                                    style: TextStyle(),
-                                  ),
-                                  duration: Duration(milliseconds: 4000),
-                                ),
-                              );
-                              logFirebaseEvent('Button_backend_call');
-                              _model.productDetailsRefreshedCart =
-                                  await GetCartCall.call(
-                                cartToken: FFAppState().cartToken,
-                              );
-
-                              _shouldSetState = true;
-                              if ((_model
-                                      .productDetailsRefreshedCart?.succeeded ??
-                                  true)) {
-                                logFirebaseEvent('Button_update_page_state');
-                                _model.cartItemCount =
-                                    WooCartResponseStruct.maybeFromMap((_model
-                                                .productDetailsRefreshedCart
-                                                ?.jsonBody ??
-                                            ''))
-                                        ?.itemsCount;
-                                safeSetState(() {});
-                                logFirebaseEvent('Button_navigate_to');
-
-                                context.pushNamed(MyCartPageWidget.routeName);
-                              } else {
-                                logFirebaseEvent('Button_navigate_to');
-
-                                context.pushNamed(MyCartPageWidget.routeName);
-                              }
-                            } else {
-                              logFirebaseEvent('Button_show_snack_bar');
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Could not add this item to your cart. Please try again.',
-                                    style: TextStyle(),
-                                  ),
-                                  duration: Duration(milliseconds: 4000),
-                                ),
-                              );
-                            }
-
-                            if (_shouldSetState) safeSetState(() {});
                           },
                           text: 'Add to Cart',
                           options: FFButtonOptions(

@@ -16,13 +16,12 @@ import '/flutter_flow/ff_builtin_enums.dart';
 import '/auth/firebase_auth/auth_util.dart';
 
 String returnProfileGreeting(DateTime timestamp) {
-  // return "morning" if it is morning, "afternoon" if afternoon and "night" if it is night
-  var hour = timestamp.hour;
-  if (hour >= 0 && hour < 12) {
-    return "Good morning,";
-  } else if (hour >= 12 && hour < 17) {
-    return "Good afternoon,";
+  final hour = timestamp.hour;
+  if (hour < 12) {
+    return 'Good morning,';
+  } else if (hour < 17) {
+    return 'Good afternoon,';
   } else {
-    return "Goodnight,";
+    return 'Good night,';
   }
 }

@@ -1,4 +1,6 @@
+import '/auth/firebase_auth/auth_util.dart';
 import '/backend/api_requests/api_calls.dart';
+import '/backend/backend.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -8,6 +10,7 @@ import 'dart:ui';
 import '/custom_code/actions/index.dart' as actions;
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/flutter_flow/custom_functions.dart' as functions;
+import 'package:cloud_firestore/cloud_firestore.dart' hide Type;
 import 'package:easy_debounce/easy_debounce.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -101,6 +104,12 @@ class _PersonalInformationEditPageWidgetState
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
       logFirebaseEvent('PERSONAL_INFORMATION_EDIT_PersonalInform');
+      logFirebaseEvent('PersonalInformationEditPage_update_page_');
+      _model.selectedAvatar = valueOrDefault<String>(
+        FFAppState().profileAvatar,
+        'male',
+      );
+      safeSetState(() {});
       logFirebaseEvent('PersonalInformationEditPage_update_page_');
       _model.selectedDateOfBirth = getCurrentTimestamp;
       safeSetState(() {});
@@ -778,19 +787,46 @@ class _PersonalInformationEditPageWidgetState
                               ),
                             ].divide(SizedBox(height: 8.0)),
                           ),
-                          Container(
-                            width: double.infinity,
-                            child: TextFormField(
-                              controller: _model.emailAddressTextController,
-                              focusNode: _model.emailAddressFocusNode,
-                              readOnly: true,
-                              obscureText: false,
-                              decoration: InputDecoration(
-                                isDense: true,
-                                labelStyle: FlutterFlowTheme.of(context)
-                                    .labelMedium
-                                    .override(
-                                      font: GoogleFonts.inter(
+                          Form(
+                            key: _model.formKey,
+                            autovalidateMode: AutovalidateMode.disabled,
+                            child: Container(
+                              width: double.infinity,
+                              child: TextFormField(
+                                controller: _model.emailAddressTextController,
+                                focusNode: _model.emailAddressFocusNode,
+                                onChanged: (_) => EasyDebounce.debounce(
+                                  '_model.emailAddressTextController',
+                                  Duration(milliseconds: 2000),
+                                  () async {
+                                    logFirebaseEvent(
+                                        'PERSONAL_INFORMATION_EDIT_emailAddress_O');
+                                    logFirebaseEvent(
+                                        'emailAddress_update_page_state');
+                                    _model.profileEmail = _model
+                                        .emailAddressTextController.text
+                                        .trim();
+                                    safeSetState(() {});
+                                  },
+                                ),
+                                obscureText: false,
+                                decoration: InputDecoration(
+                                  isDense: true,
+                                  labelText: 'Email Address',
+                                  labelStyle: FlutterFlowTheme.of(context)
+                                      .labelMedium
+                                      .override(
+                                        font: GoogleFonts.inter(
+                                          fontWeight:
+                                              FlutterFlowTheme.of(context)
+                                                  .labelMedium
+                                                  .fontWeight,
+                                          fontStyle:
+                                              FlutterFlowTheme.of(context)
+                                                  .labelMedium
+                                                  .fontStyle,
+                                        ),
+                                        letterSpacing: 0.0,
                                         fontWeight: FlutterFlowTheme.of(context)
                                             .labelMedium
                                             .fontWeight,
@@ -798,19 +834,22 @@ class _PersonalInformationEditPageWidgetState
                                             .labelMedium
                                             .fontStyle,
                                       ),
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .fontStyle,
-                                    ),
-                                hintText: 'Enter your email address',
-                                hintStyle: FlutterFlowTheme.of(context)
-                                    .labelMedium
-                                    .override(
-                                      font: GoogleFonts.inter(
+                                  hintText: 'Enter your email address',
+                                  hintStyle: FlutterFlowTheme.of(context)
+                                      .labelMedium
+                                      .override(
+                                        font: GoogleFonts.inter(
+                                          fontWeight:
+                                              FlutterFlowTheme.of(context)
+                                                  .labelMedium
+                                                  .fontWeight,
+                                          fontStyle:
+                                              FlutterFlowTheme.of(context)
+                                                  .labelMedium
+                                                  .fontStyle,
+                                        ),
+                                        color: Color(0xFF666666),
+                                        letterSpacing: 0.0,
                                         fontWeight: FlutterFlowTheme.of(context)
                                             .labelMedium
                                             .fontWeight,
@@ -818,70 +857,64 @@ class _PersonalInformationEditPageWidgetState
                                             .labelMedium
                                             .fontStyle,
                                       ),
-                                      color: Color(0xFF666666),
+                                  enabledBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: Color(0xFFE0E0E0),
+                                      width: 1.0,
+                                    ),
+                                    borderRadius: BorderRadius.circular(12.0),
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: Color(0x00000000),
+                                      width: 1.0,
+                                    ),
+                                    borderRadius: BorderRadius.circular(12.0),
+                                  ),
+                                  errorBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: FlutterFlowTheme.of(context).error,
+                                      width: 1.0,
+                                    ),
+                                    borderRadius: BorderRadius.circular(12.0),
+                                  ),
+                                  focusedErrorBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: FlutterFlowTheme.of(context).error,
+                                      width: 1.0,
+                                    ),
+                                    borderRadius: BorderRadius.circular(12.0),
+                                  ),
+                                  filled: true,
+                                  fillColor: Colors.white,
+                                ),
+                                style: FlutterFlowTheme.of(context)
+                                    .bodyMedium
+                                    .override(
+                                      font: GoogleFonts.poppins(
+                                        fontWeight: FlutterFlowTheme.of(context)
+                                            .bodyMedium
+                                            .fontWeight,
+                                        fontStyle: FlutterFlowTheme.of(context)
+                                            .bodyMedium
+                                            .fontStyle,
+                                      ),
+                                      color: Color(0xFF333333),
                                       letterSpacing: 0.0,
                                       fontWeight: FlutterFlowTheme.of(context)
-                                          .labelMedium
+                                          .bodyMedium
                                           .fontWeight,
                                       fontStyle: FlutterFlowTheme.of(context)
-                                          .labelMedium
+                                          .bodyMedium
                                           .fontStyle,
                                     ),
-                                enabledBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: Color(0xFFE0E0E0),
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: BorderRadius.circular(12.0),
-                                ),
-                                focusedBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: Color(0x00000000),
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: BorderRadius.circular(12.0),
-                                ),
-                                errorBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: FlutterFlowTheme.of(context).error,
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: BorderRadius.circular(12.0),
-                                ),
-                                focusedErrorBorder: OutlineInputBorder(
-                                  borderSide: BorderSide(
-                                    color: FlutterFlowTheme.of(context).error,
-                                    width: 1.0,
-                                  ),
-                                  borderRadius: BorderRadius.circular(12.0),
-                                ),
-                                filled: true,
-                                fillColor: Colors.white,
+                                keyboardType:
+                                    (FFKeyboardType.emailAddress).flutterValue,
+                                cursorColor: Color(0xFF1F3A87),
+                                validator: _model
+                                    .emailAddressTextControllerValidator
+                                    .asValidator(context),
                               ),
-                              style: FlutterFlowTheme.of(context)
-                                  .bodyMedium
-                                  .override(
-                                    font: GoogleFonts.poppins(
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontStyle,
-                                    ),
-                                    color: Color(0xFF333333),
-                                    letterSpacing: 0.0,
-                                    fontWeight: FlutterFlowTheme.of(context)
-                                        .bodyMedium
-                                        .fontWeight,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .bodyMedium
-                                        .fontStyle,
-                                  ),
-                              cursorColor: Color(0xFF1F3A87),
-                              validator: _model
-                                  .emailAddressTextControllerValidator
-                                  .asValidator(context),
                             ),
                           ),
                           Column(
@@ -918,6 +951,7 @@ class _PersonalInformationEditPageWidgetState
                               Container(
                                 child: custom_widgets.InternationalPhoneInput(
                                   initialValue: _model.profilePhone!,
+                                  initialCountryCode: '+91',
                                 ),
                               ),
                             ].divide(SizedBox(height: 8.0)),
@@ -1114,10 +1148,32 @@ class _PersonalInformationEditPageWidgetState
                                     if (_shouldSetState) safeSetState(() {});
                                     return;
                                   }
-                                  if ((FFAppState()
-                                          .profilePhoneInternational
-                                          .trim()) ==
-                                      '') {
+                                  if (((_model.emailAddressTextController.text
+                                              .trim()) ==
+                                          '') ||
+                                      !((String a0) {
+                                        return a0.contains('@');
+                                      }(_model
+                                          .emailAddressTextController.text))! ||
+                                      !((String a0) {
+                                        return a0.contains('.');
+                                      }(_model
+                                          .emailAddressTextController.text))!) {
+                                    logFirebaseEvent('Button_show_snack_bar');
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          'Enter a valid email address to continue.',
+                                          style: TextStyle(),
+                                        ),
+                                        duration: Duration(milliseconds: 4000),
+                                      ),
+                                    );
+                                    if (_shouldSetState) safeSetState(() {});
+                                    return;
+                                  }
+                                  if (!functions.isValidIndianMobile(
+                                      FFAppState().profilePhoneInternational)) {
                                     logFirebaseEvent('Button_show_snack_bar');
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
@@ -1166,8 +1222,11 @@ class _PersonalInformationEditPageWidgetState
                                     token: _model.profileToken2,
                                     fullName:
                                         _model.fullNameTextController.text,
-                                    billingPhone:
-                                        FFAppState().profilePhoneInternational,
+                                    email:
+                                        _model.emailAddressTextController.text,
+                                    billingPhone: functions
+                                        .normalizeProfilePhone(FFAppState()
+                                            .profilePhoneInternational),
                                     dateOfBirth: _model.hasSelectedDateOfBirth!
                                         ? dateTimeFormat(
                                             "yyyy-MM-dd",
@@ -1192,18 +1251,32 @@ class _PersonalInformationEditPageWidgetState
                                                   ''),
                                             )!) ==
                                             true)!) {
-                                      logFirebaseEvent('Button_show_snack_bar');
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            'Profile updated successfully',
-                                            style: TextStyle(),
-                                          ),
-                                          duration:
-                                              Duration(milliseconds: 4000),
-                                        ),
-                                      );
+                                      logFirebaseEvent(
+                                          'Button_update_app_state');
+                                      FFAppState().profileAvatar =
+                                          _model.selectedAvatar!;
+                                      safeSetState(() {});
+                                      logFirebaseEvent(
+                                          'Button_update_app_state');
+                                      FFAppState().profileFullName = (_model
+                                          .fullNameTextController.text
+                                          .trim())!;
+                                      safeSetState(() {});
+                                      logFirebaseEvent('Button_backend_call');
+
+                                      await currentUserReference!
+                                          .update(createUsersRecordData(
+                                        displayName: _model
+                                            .fullNameTextController.text
+                                            .trim(),
+                                        email: _model
+                                            .emailAddressTextController.text
+                                            .trim(),
+                                        phoneNumber: functions
+                                            .normalizeProfilePhone(FFAppState()
+                                                .profilePhoneInternational),
+                                        avatarChoice: _model.selectedAvatar,
+                                      ));
                                       logFirebaseEvent(
                                           'Button_update_page_state');
                                       _model.profileFullName = (dynamic a0) {
@@ -1288,6 +1361,119 @@ class _PersonalInformationEditPageWidgetState
                                         _model.hasSelectedDateOfBirth = true;
                                         safeSetState(() {});
                                       }
+                                      logFirebaseEvent('Button_backend_call');
+                                      _model.refreshedWooProfile =
+                                          await WooGetProfileCall.call(
+                                        token: _model.profileToken2,
+                                      );
+
+                                      _shouldSetState = true;
+                                      if ((_model
+                                              .refreshedWooProfile?.succeeded ??
+                                          true)) {
+                                        if (((_model.refreshedWooProfile
+                                                        ?.statusCode ??
+                                                    200) ==
+                                                200 &&
+                                            (WooGetProfileCall.success(
+                                                  (_model.refreshedWooProfile
+                                                          ?.jsonBody ??
+                                                      ''),
+                                                )!) ==
+                                                true)!) {
+                                          logFirebaseEvent(
+                                              'Button_update_page_state');
+                                          _model.profileEmail = (dynamic a0) {
+                                            return (a0 ?? '').trim();
+                                          }(WooGetProfileCall.email(
+                                            (_model.refreshedWooProfile
+                                                    ?.jsonBody ??
+                                                ''),
+                                          ));
+                                          safeSetState(() {});
+                                          logFirebaseEvent(
+                                              'Button_update_app_state');
+                                          FFAppState().wooCustomerEmail =
+                                              _model.profileEmail!;
+                                          safeSetState(() {});
+                                          logFirebaseEvent(
+                                              'Button_set_form_field');
+                                          safeSetState(() {
+                                            _model.emailAddressTextController
+                                                ?.text = _model.profileEmail!;
+                                          });
+                                          logFirebaseEvent(
+                                              'Button_update_app_state');
+                                          FFAppState().profileFullName =
+                                              ((dynamic a0) {
+                                            return (a0 ?? '').trim();
+                                          }(WooGetProfileCall.fullName(
+                                            (_model.refreshedWooProfile
+                                                    ?.jsonBody ??
+                                                ''),
+                                          )))!;
+                                          safeSetState(() {});
+                                          logFirebaseEvent(
+                                              'Button_show_snack_bar');
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                'Profile updated successfully',
+                                                style: TextStyle(),
+                                              ),
+                                              duration:
+                                                  Duration(milliseconds: 4000),
+                                            ),
+                                          );
+                                          logFirebaseEvent(
+                                              'Button_update_page_state');
+                                          _model.savingProfile = false;
+                                          safeSetState(() {});
+                                          logFirebaseEvent(
+                                              'Button_navigate_back');
+                                          context.safePop();
+                                        } else {
+                                          logFirebaseEvent(
+                                              'Button_update_page_state');
+                                          _model.savingProfile = false;
+                                          safeSetState(() {});
+                                          logFirebaseEvent(
+                                              'Button_show_snack_bar');
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                'Profile was saved, but could not refresh account details.',
+                                                style: TextStyle(),
+                                              ),
+                                              duration:
+                                                  Duration(milliseconds: 4000),
+                                            ),
+                                          );
+                                        }
+                                      } else {
+                                        logFirebaseEvent(
+                                            'Button_update_page_state');
+                                        _model.savingProfile = false;
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Button_show_snack_bar');
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              'Profile was saved, but could not refresh account details.',
+                                              style: TextStyle(),
+                                            ),
+                                            duration:
+                                                Duration(milliseconds: 4000),
+                                          ),
+                                        );
+                                      }
+
+                                      if (_shouldSetState) safeSetState(() {});
+                                      return;
                                     } else {
                                       logFirebaseEvent('Button_show_snack_bar');
                                       ScaffoldMessenger.of(context)

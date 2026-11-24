@@ -22,12 +22,8 @@ export '/orders_bookings/myeyetestbooking/myeyetestbooking_widget.dart'
     show MyeyetestbookingWidget;
 export '/orders_bookings/bookeyetestpage/bookeyetestpage_widget.dart'
     show BookeyetestpageWidget;
-export '/address_support/saved_address/saved_address_widget.dart'
-    show SavedAddressWidget;
 export '/address_support/help_suppor/help_suppor_widget.dart'
     show HelpSupporWidget;
-export '/address_support/add_new_address/add_new_address_widget.dart'
-    show AddNewAddressWidget;
 export '/address_support/contact_support/contact_support_widget.dart'
     show ContactSupportWidget;
 export '/pages/profile/offers_wallet/offers_wallet_widget.dart'
@@ -61,3 +57,7 @@ export '/shopping_pages/wishlist_page/wishlist_page_widget.dart'
     show WishlistPageWidget;
 export '/shopping_pages/product_category/product_category_widget.dart'
     show ProductCategoryWidget;
+export '/address_support/add_new_address_new/add_new_address_new_widget.dart'
+    show AddNewAddressNewWidget;
+export '/address_support/saved_address/saved_address_widget.dart'
+    show SavedAddressWidget;

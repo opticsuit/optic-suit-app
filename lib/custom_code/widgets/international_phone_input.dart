@@ -21,11 +21,13 @@ class InternationalPhoneInput extends StatefulWidget {
     this.width,
     this.height,
     this.initialValue = '',
+    this.initialCountryCode = '+91',
   });
 
   final double? width;
   final double? height;
   final String initialValue;
+  final String initialCountryCode;
 
   @override
   State<InternationalPhoneInput> createState() =>
@@ -37,13 +39,24 @@ class _InternationalPhoneInputState extends State<InternationalPhoneInput> {
   late final TextEditingController _controller;
   String _localNumber = '';
   bool _valid = true;
+  bool _required = true;
 
   @override
   void initState() {
     super.initState();
     _country = CountryParser.parseCountryCode('IN')!;
+    _setCountryFromCallingCode(widget.initialCountryCode);
     _controller = TextEditingController();
     _loadInitialValue(widget.initialValue);
+  }
+
+  void _setCountryFromCallingCode(String callingCode) {
+    final digits = callingCode.replaceAll(RegExp(r'[^0-9]'), '');
+    final match = CountryService().getAll().firstWhere(
+          (country) => country.phoneCode == digits,
+          orElse: () => CountryParser.parseCountryCode('IN')!,
+        );
+    _country = match;
   }
 
   @override
@@ -51,6 +64,9 @@ class _InternationalPhoneInputState extends State<InternationalPhoneInput> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.initialValue != widget.initialValue) {
       _loadInitialValue(widget.initialValue);
+    }
+    if (oldWidget.initialCountryCode != widget.initialCountryCode) {
+      _setCountryFromCallingCode(widget.initialCountryCode);
     }
   }
 
@@ -95,14 +111,18 @@ class _InternationalPhoneInputState extends State<InternationalPhoneInput> {
           destinationCountry: IsoCode.values.byName(_country.countryCode),
         );
         valid = parsed.isValid();
-        international = parsed.international;
+        international = '+${_country.phoneCode}$digits';
       } catch (_) {
         valid = false;
       }
     }
     if (mounted) setState(() => _valid = digits.isEmpty || valid);
-    FFAppState().profilePhoneInternational =
-        digits.isEmpty ? '' : international;
+    FFAppState().update(() {
+      FFAppState().addressPhoneInternational = digits;
+      FFAppState().addressPhoneCountryCode = '+${_country.phoneCode}';
+      FFAppState().addressPhoneValid = digits.isNotEmpty && valid;
+      FFAppState().profilePhoneInternational = international;
+    });
   }
 
   @override

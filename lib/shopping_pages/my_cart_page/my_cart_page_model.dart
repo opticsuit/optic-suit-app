@@ -6,6 +6,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
 import '/backend/schema/structs/index.dart';
+import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
 import 'my_cart_page_widget.dart' show MyCartPageWidget;
@@ -38,6 +39,8 @@ class MyCartPageModel extends FlutterFlowModel<MyCartPageWidget> {
 
   int? cartItemCount = 0;
 
+  String? latestCartToken = '';
+
   String? cartSubtotal = '0';
 
   String? cartDelivery = '0';
@@ -52,6 +55,10 @@ class MyCartPageModel extends FlutterFlowModel<MyCartPageWidget> {
 
   // Stores action output result for [Backend Call - API (GetCart)] action in MyCartPage widget.
   ApiCallResponse? getCartDslRes0;
+  // Stores action output result for [Custom Action - wooRemoveCartItem] action in IconButton widget.
+  bool? removedCartItem;
+  // Stores action output result for [Backend Call - API (GetCart)] action in IconButton widget.
+  ApiCallResponse? getCartDslRes2;
   // State field(s) for couponCodeInput widget.
   FocusNode? couponCodeInputFocusNode;
   TextEditingController? couponCodeInputTextController;
@@ -86,6 +93,13 @@ class MyCartPageModel extends FlutterFlowModel<MyCartPageWidget> {
     logFirebaseEvent('updateCartQuantity_update_page_state');
     cartUpdateError = '';
     updatePage(() {});
+    logFirebaseEvent('updateCartQuantity_custom_action');
+    await actions.wooUpdateCartItem(
+      context,
+      itemKey!,
+      functions.wooUpdatedCartQuantity(currentQuantity!, delta!),
+      FFAppState().cartToken,
+    );
     logFirebaseEvent('updateCartQuantity_backend_call');
     updateCartItemDslRes0 = await UpdateCartItemCall.call(
       key: itemKey,
@@ -111,9 +125,12 @@ class MyCartPageModel extends FlutterFlowModel<MyCartPageWidget> {
             .cast<dynamic>();
         updatePage(() {});
         logFirebaseEvent('updateCartQuantity_update_page_state');
-        cartItemCount =
-            WooCartResponseStruct.maybeFromMap((getCartDslRes1?.jsonBody ?? ''))
-                ?.itemsCount;
+        cartItemCount = functions.cartItemQuantitySum(GetCartCall.items(
+          (getCartDslRes1?.jsonBody ?? ''),
+        )?.toList());
+        updatePage(() {});
+        logFirebaseEvent('updateCartQuantity_update_app_state');
+        FFAppState().cartBadgeCount = cartItemCount!;
         updatePage(() {});
         logFirebaseEvent('updateCartQuantity_update_page_state');
         cartSubtotal =
@@ -138,9 +155,6 @@ class MyCartPageModel extends FlutterFlowModel<MyCartPageWidget> {
             WooCartResponseStruct.maybeFromMap((getCartDslRes1?.jsonBody ?? ''))
                 ?.totals
                 ?.totalPrice;
-        updatePage(() {});
-        logFirebaseEvent('updateCartQuantity_update_page_state');
-        cartCurrencySymbol = '₹';
         updatePage(() {});
         logFirebaseEvent('updateCartQuantity_update_page_state');
         loadingCart = false;

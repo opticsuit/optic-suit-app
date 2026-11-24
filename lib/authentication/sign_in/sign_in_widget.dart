@@ -6,6 +6,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:async';
 import 'dart:ui';
+import '/custom_code/actions/index.dart' as actions;
 import '/index.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
@@ -571,6 +572,79 @@ class _SignInWidgetState extends State<SignInWidget> {
                               borderRadius: BorderRadius.circular(14.0),
                             ),
                             showLoadingIndicator: _model.signingIn!,
+                          ),
+                        ),
+                        FFButtonWidget(
+                          onPressed: () async {
+                            logFirebaseEvent('SIGN_IN_PAGE_Button_ON_TAP');
+                            logFirebaseEvent('Button_custom_action');
+                            _model.jwtAvailabilityTest =
+                                await actions.getWooJwt(
+                              context,
+                            );
+                            if ((_model.jwtAvailabilityTest == null ||
+                                    _model.jwtAvailabilityTest == '') ||
+                                (_model.jwtAvailabilityTest == '')) {
+                              logFirebaseEvent('Button_show_snack_bar');
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'JWT Missing',
+                                    style: TextStyle(),
+                                  ),
+                                  duration: Duration(milliseconds: 4000),
+                                ),
+                              );
+                            } else {
+                              logFirebaseEvent('Button_show_snack_bar');
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'JWT Available',
+                                    style: TextStyle(),
+                                  ),
+                                  duration: Duration(milliseconds: 4000),
+                                ),
+                              );
+                            }
+
+                            safeSetState(() {});
+                          },
+                          text: 'Test JWT Availability',
+                          options: FFButtonOptions(
+                            width: double.infinity,
+                            height: 44.0,
+                            padding: EdgeInsetsDirectional.fromSTEB(
+                                0.0, 0.0, 0.0, 0.0),
+                            iconPadding: EdgeInsetsDirectional.fromSTEB(
+                                0.0, 0.0, 0.0, 0.0),
+                            color: Colors.white,
+                            textStyle: FlutterFlowTheme.of(context)
+                                .bodySmall
+                                .override(
+                                  font: GoogleFonts.poppins(
+                                    fontWeight: FlutterFlowTheme.of(context)
+                                        .bodySmall
+                                        .fontWeight,
+                                    fontStyle: FlutterFlowTheme.of(context)
+                                        .bodySmall
+                                        .fontStyle,
+                                  ),
+                                  color: FlutterFlowTheme.of(context).lensBlue,
+                                  letterSpacing: 0.0,
+                                  fontWeight: FlutterFlowTheme.of(context)
+                                      .bodySmall
+                                      .fontWeight,
+                                  fontStyle: FlutterFlowTheme.of(context)
+                                      .bodySmall
+                                      .fontStyle,
+                                ),
+                            elevation: 0.0,
+                            borderSide: BorderSide(
+                              color: FlutterFlowTheme.of(context).lensBlue,
+                              width: 1.0,
+                            ),
+                            borderRadius: BorderRadius.circular(14.0),
                           ),
                         ),
                         Padding(

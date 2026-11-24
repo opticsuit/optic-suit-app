@@ -1,4 +1,6 @@
+import '/auth/firebase_auth/auth_util.dart';
 import '/backend/api_requests/api_calls.dart';
+import '/backend/backend.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -8,6 +10,7 @@ import 'dart:ui';
 import '/custom_code/actions/index.dart' as actions;
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/flutter_flow/custom_functions.dart' as functions;
+import 'package:cloud_firestore/cloud_firestore.dart' hide Type;
 import 'personal_information_edit_page_widget.dart'
     show PersonalInformationEditPageWidget;
 import 'package:easy_debounce/easy_debounce.dart';
@@ -40,6 +43,7 @@ class PersonalInformationEditPageModel
 
   ///  State fields for stateful widgets in this page.
 
+  final formKey = GlobalKey<FormState>();
   // Stores action output result for [Custom Action - getWooJwt] action in PersonalInformationEditPage widget.
   String? profileToken;
   // Stores action output result for [Backend Call - API (WooGetProfile)] action in PersonalInformationEditPage widget.
@@ -52,14 +56,30 @@ class PersonalInformationEditPageModel
   FocusNode? emailAddressFocusNode;
   TextEditingController? emailAddressTextController;
   String? Function(BuildContext, String?)? emailAddressTextControllerValidator;
+  String? _emailAddressTextControllerValidator(
+      BuildContext context, String? val) {
+    if (val == null || val.isEmpty) {
+      return 'Field is required';
+    }
+
+    if (!RegExp(kTextValidatorEmailRegex).hasMatch(val)) {
+      return 'Has to be a valid email address.';
+    }
+    return null;
+  }
+
   DateTime? datePicked;
   // Stores action output result for [Custom Action - getWooJwt] action in Button widget.
   String? profileToken2;
   // Stores action output result for [Backend Call - API (WooUpdateProfile)] action in Button widget.
   ApiCallResponse? wooUpdateProfileDslRes0;
+  // Stores action output result for [Backend Call - API (WooGetProfile)] action in Button widget.
+  ApiCallResponse? refreshedWooProfile;
 
   @override
-  void initState(BuildContext context) {}
+  void initState(BuildContext context) {
+    emailAddressTextControllerValidator = _emailAddressTextControllerValidator;
+  }
 
   @override
   void dispose() {

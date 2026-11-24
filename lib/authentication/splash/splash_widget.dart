@@ -3,10 +3,12 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
+import '/custom_code/actions/index.dart' as actions;
 import '/index.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -34,6 +36,21 @@ class _SplashWidgetState extends State<SplashWidget> {
     _model = createModel(context, () => SplashModel());
 
     logFirebaseEvent('screen_view', parameters: {'screen_name': 'Splash'});
+    // On page load action.
+    SchedulerBinding.instance.addPostFrameCallback((_) async {
+      logFirebaseEvent('SPLASH_PAGE_Splash_ON_INIT_STATE');
+      logFirebaseEvent('Splash_custom_action');
+      _model.startupCartToken = await actions.initializeCartToken(
+        context,
+      );
+      if ((_model.startupCartToken != null && _model.startupCartToken != '') &&
+          (_model.startupCartToken != '')) {
+        logFirebaseEvent('Splash_update_app_state');
+        FFAppState().cartToken = _model.startupCartToken!;
+        safeSetState(() {});
+      }
+    });
+
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
 
@@ -46,6 +63,8 @@ class _SplashWidgetState extends State<SplashWidget> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<FFAppState>();
+
     return GestureDetector(
       onTap: () {
         FocusScope.of(context).unfocus();

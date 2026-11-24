@@ -3,6 +3,10 @@ import 'dart:typed_data';
 import '../schema/structs/index.dart';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show Color, DateTimeRange;
+// Redundant when the data-type schema export already re-exports it.
+// ignore: unnecessary_import
+import 'package:from_css_color/from_css_color.dart';
 
 import '/flutter_flow/flutter_flow_util.dart';
 import 'api_manager.dart';
@@ -372,10 +376,6 @@ class GetCartCall {
         response,
         r'''$.items_count''',
       ));
-  static int? totalQuantity(dynamic response) => castToType<int>(getJsonField(
-        response,
-        r'''$.items_count''',
-      ));
 }
 
 class AddToCartCall {
@@ -383,6 +383,7 @@ class AddToCartCall {
     int? id,
     int? quantity,
     String? cartToken = '',
+    String? nonce = '',
   }) async {
     final ffApiRequestBody = '''
 {"id": ${id}, "quantity": ${quantity}}''';
@@ -392,6 +393,8 @@ class AddToCartCall {
       callType: ApiCallType.POST,
       headers: {
         'Cart-Token': '${cartToken}',
+        'Nonce': '${nonce}',
+        'Content-Type': 'application/json',
       },
       params: {},
       body: ffApiRequestBody,
@@ -591,11 +594,12 @@ class WooUpdateProfileCall {
   static Future<ApiCallResponse> call({
     String? token = '',
     String? fullName = '',
+    String? email = '',
     String? billingPhone = '',
     String? dateOfBirth = '',
   }) async {
     final ffApiRequestBody = '''
-  {"full_name": ${fullName == null ? 'null' : '"${escapeStringForJson(fullName)}"'}, "billing_phone": ${billingPhone == null ? 'null' : '"${escapeStringForJson(billingPhone)}"'}, "date_of_birth": ${dateOfBirth == null ? 'null' : '"${escapeStringForJson(dateOfBirth)}"'}}''';
+  {"full_name": ${fullName == null ? 'null' : '"${escapeStringForJson(fullName)}"'}, "email": ${email == null ? 'null' : '"${escapeStringForJson(email)}"'}, "billing_phone": ${billingPhone == null ? 'null' : '"${escapeStringForJson(billingPhone)}"'}, "date_of_birth": ${dateOfBirth == null ? 'null' : '"${escapeStringForJson(dateOfBirth)}"'}}''';
     return ApiManager.instance.makeApiCall(
       callName: 'WooUpdateProfile',
       apiUrl: 'https://opticsuit.com/wp-json/opticsuit/v1/update-profile',
@@ -650,6 +654,275 @@ class WooUpdateProfileCall {
       );
 }
 
+class GetShippingAddressCall {
+  static Future<ApiCallResponse> call({
+    String? token = '',
+  }) async {
+    return ApiManager.instance.makeApiCall(
+      callName: 'GetShippingAddress',
+      apiUrl: 'https://opticsuit.com/wp-json/opticsuit/v1/shipping-address',
+      callType: ApiCallType.GET,
+      headers: {
+        'Authorization': 'Bearer ${token}',
+      },
+      params: {},
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
+  }
+
+  static bool? success(dynamic response) => castToType<bool>(getJsonField(
+        response,
+        r'''$.success''',
+      ));
+  static String? message(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.message''',
+      ));
+  static String? firstName(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.shipping_address.first_name''',
+      ));
+  static String? lastName(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.shipping_address.last_name''',
+      ));
+  static String? fullName(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.shipping_address.full_name''',
+      ));
+  static String? phone(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.shipping_address.phone''',
+      ));
+  static String? country(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.shipping_address.country''',
+      ));
+  static String? address1(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.shipping_address.address_1''',
+      ));
+  static String? address2(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.shipping_address.address_2''',
+      ));
+  static String? city(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.shipping_address.city''',
+      ));
+  static String? state(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.shipping_address.state''',
+      ));
+  static String? postcode(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.shipping_address.postcode''',
+      ));
+}
+
+class UpdateShippingAddressCall {
+  static Future<ApiCallResponse> call({
+    String? token = '',
+    String? fullName = '',
+    String? phone = '',
+    String? country = '',
+    String? address1 = '',
+    String? address2 = '',
+    String? city = '',
+    String? state = '',
+    String? postcode = '',
+  }) async {
+    final ffApiRequestBody = '''
+{"full_name": ${fullName == null ? 'null' : '"${escapeStringForJson(fullName)}"'}, "phone": ${phone == null ? 'null' : '"${escapeStringForJson(phone)}"'}, "country": ${country == null ? 'null' : '"${escapeStringForJson(country)}"'}, "address_1": ${address1 == null ? 'null' : '"${escapeStringForJson(address1)}"'}, "address_2": ${address2 == null ? 'null' : '"${escapeStringForJson(address2)}"'}, "city": ${city == null ? 'null' : '"${escapeStringForJson(city)}"'}, "state": ${state == null ? 'null' : '"${escapeStringForJson(state)}"'}, "postcode": ${postcode == null ? 'null' : '"${escapeStringForJson(postcode)}"'}}''';
+    return ApiManager.instance.makeApiCall(
+      callName: 'UpdateShippingAddress',
+      apiUrl: 'https://opticsuit.com/wp-json/opticsuit/v1/shipping-address',
+      callType: ApiCallType.PUT,
+      headers: {
+        'Authorization': 'Bearer ${token}',
+        'Content-Type': 'application/json',
+      },
+      params: {},
+      body: ffApiRequestBody,
+      bodyType: BodyType.JSON,
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
+  }
+
+  static bool? success(dynamic response) => castToType<bool>(getJsonField(
+        response,
+        r'''$.success''',
+      ));
+  static String? message(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.message''',
+      ));
+  static dynamic? shippingAddress(dynamic response) => getJsonField(
+        response,
+        r'''$.shipping_address''',
+      );
+}
+
+class DeleteShippingAddressCall {
+  static Future<ApiCallResponse> call({
+    String? token = '',
+  }) async {
+    return ApiManager.instance.makeApiCall(
+      callName: 'DeleteShippingAddress',
+      apiUrl: 'https://opticsuit.com/wp-json/opticsuit/v1/shipping-address',
+      callType: ApiCallType.DELETE,
+      headers: {
+        'Authorization': 'Bearer ${token}',
+        'Content-Type': 'application/json',
+      },
+      params: {},
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
+  }
+
+  static bool? success(dynamic response) => castToType<bool>(getJsonField(
+        response,
+        r'''$.success''',
+      ));
+  static String? message(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.message''',
+      ));
+}
+
+class GetLensPricingCall {
+  static Future<ApiCallResponse> call({
+    String? brand = 'jet',
+  }) async {
+    return ApiManager.instance.makeApiCall(
+      callName: 'GetLensPricing',
+      apiUrl: 'https://opticsuit.com/wp-json/opticsuit/v1/lens-pricing',
+      callType: ApiCallType.GET,
+      headers: {},
+      params: {
+        'brand': "${brand}",
+      },
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
+  }
+
+  static dynamic? pricing(dynamic response) => getJsonField(
+        response,
+        r'''$.pricing''',
+      );
+  static bool? success(dynamic response) => castToType<bool>(getJsonField(
+        response,
+        r'''$.success''',
+      ));
+  static String? currency(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.currency''',
+      ));
+  static String? brand(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.brand''',
+      ));
+  static double? singleVisionAntiReflectionRegularPrice(dynamic response) =>
+      castToType<double>(getJsonField(
+        response,
+        r'''$.pricing.single_vision.anti_reflection.regular_price''',
+      ));
+  static double? singleVisionAntiReflectionOfferPrice(dynamic response) =>
+      castToType<double>(getJsonField(
+        response,
+        r'''$.pricing.single_vision.anti_reflection.offer_price''',
+      ));
+  static dynamic? singleVisionAntiReflectionBadge(dynamic response) =>
+      getJsonField(
+        response,
+        r'''$.pricing.single_vision.anti_reflection.badge''',
+      );
+  static double? singleVisionBlueCutRegularPrice(dynamic response) =>
+      castToType<double>(getJsonField(
+        response,
+        r'''$.pricing.single_vision.blue_cut.regular_price''',
+      ));
+  static double? singleVisionBlueCutOfferPrice(dynamic response) =>
+      castToType<double>(getJsonField(
+        response,
+        r'''$.pricing.single_vision.blue_cut.offer_price''',
+      ));
+  static dynamic? singleVisionBlueCutBadge(dynamic response) => getJsonField(
+        response,
+        r'''$.pricing.single_vision.blue_cut.badge''',
+      );
+  static double? singleVisionUvRegularPrice(dynamic response) =>
+      castToType<double>(getJsonField(
+        response,
+        r'''$.pricing.single_vision.uv.regular_price''',
+      ));
+  static double? singleVisionUvOfferPrice(dynamic response) =>
+      castToType<double>(getJsonField(
+        response,
+        r'''$.pricing.single_vision.uv.offer_price''',
+      ));
+  static double? singleVisionSuperRegularPrice(dynamic response) =>
+      castToType<double>(getJsonField(
+        response,
+        r'''$.pricing.single_vision.super.regular_price''',
+      ));
+  static double? singleVisionSuperOfferPrice(dynamic response) =>
+      castToType<double>(getJsonField(
+        response,
+        r'''$.pricing.single_vision.super.offer_price''',
+      ));
+  static double? progressiveAntiReflectionRegularPrice(dynamic response) =>
+      castToType<double>(getJsonField(
+        response,
+        r'''$.pricing.progressive.anti_reflection.regular_price''',
+      ));
+  static double? progressiveAntiReflectionOfferPrice(dynamic response) =>
+      castToType<double>(getJsonField(
+        response,
+        r'''$.pricing.progressive.anti_reflection.offer_price''',
+      ));
+  static double? progressiveBlueCutRegularPrice(dynamic response) =>
+      castToType<double>(getJsonField(
+        response,
+        r'''$.pricing.progressive.blue_cut.regular_price''',
+      ));
+  static double? progressiveBlueCutOfferPrice(dynamic response) =>
+      castToType<double>(getJsonField(
+        response,
+        r'''$.pricing.progressive.blue_cut.offer_price''',
+      ));
+  static double? progressiveExtraWideRegularPrice(dynamic response) =>
+      castToType<double>(getJsonField(
+        response,
+        r'''$.pricing.progressive.extra_wide.regular_price''',
+      ));
+  static double? progressiveExtraWideOfferPrice(dynamic response) =>
+      castToType<double>(getJsonField(
+        response,
+        r'''$.pricing.progressive.extra_wide.offer_price''',
+      ));
+}
+
 class ApiPagingParams {
   int nextPageNumber = 0;
   int numItems = 0;
@@ -669,6 +942,31 @@ class ApiPagingParams {
 String _toEncodable(dynamic item) {
   if (item is DocumentReference) {
     return item.path;
+  }
+  if (item is DateTime) {
+    return item.toIso8601String();
+  }
+  if (item is Color) {
+    return item.toCssString();
+  }
+  if (item is LatLng) {
+    return item.serialize();
+  }
+  if (item is DateTimeRange) {
+    String millis(DateTime d) =>
+        '${d.isUtc ? 'u' : 'l'}${d.millisecondsSinceEpoch}';
+    return '${millis(item.start)}|${millis(item.end)}';
+  }
+  if (item is FFPlace) {
+    return jsonEncode({
+      'latLng': item.latLng.serialize(),
+      'name': item.name,
+      'address': item.address,
+      'city': item.city,
+      'state': item.state,
+      'country': item.country,
+      'zipCode': item.zipCode,
+    });
   }
   return item;
 }

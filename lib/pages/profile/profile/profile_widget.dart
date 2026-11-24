@@ -1,4 +1,5 @@
 import '/auth/firebase_auth/auth_util.dart';
+import '/backend/api_requests/api_calls.dart';
 import '/components/profile_header_widget.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
@@ -6,6 +7,7 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
+import '/custom_code/actions/index.dart' as actions;
 import '/index.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -41,6 +43,77 @@ class _ProfileWidgetState extends State<ProfileWidget> {
       logFirebaseEvent('PROFILE_PAGE_Profile_ON_INIT_STATE');
       logFirebaseEvent('Profile_haptic_feedback');
       HapticFeedback.mediumImpact();
+      logFirebaseEvent('Profile_update_page_state');
+      _model.profileEmail = currentUserEmail;
+      safeSetState(() {});
+      logFirebaseEvent('Profile_update_page_state');
+      _model.profilePhone = FFAppState().profilePhoneInternational;
+      safeSetState(() {});
+      logFirebaseEvent('Profile_custom_action');
+      _model.profileToken = await actions.getWooJwt(
+        context,
+      );
+      if ((_model.profileToken != null && _model.profileToken != '') &&
+          (_model.profileToken != '')) {
+        logFirebaseEvent('Profile_backend_call');
+        _model.wooGetProfileDslRes0 = await WooGetProfileCall.call(
+          token: _model.profileToken,
+        );
+
+        if ((_model.wooGetProfileDslRes0?.succeeded ?? true)) {
+          if (((_model.wooGetProfileDslRes0?.statusCode ?? 200) == 200 &&
+              (WooGetProfileCall.success(
+                    (_model.wooGetProfileDslRes0?.jsonBody ?? ''),
+                  )!) ==
+                  true)!) {
+            logFirebaseEvent('Profile_update_app_state');
+            FFAppState().profileFullName = ((dynamic a0) {
+              return (a0 ?? '').trim();
+            }(WooGetProfileCall.fullName(
+              (_model.wooGetProfileDslRes0?.jsonBody ?? ''),
+            )))!;
+            safeSetState(() {});
+            if (FFAppState().profileFullName == '') {
+              logFirebaseEvent('Profile_update_app_state');
+              FFAppState().profileFullName =
+                  ((dynamic a0, dynamic a1, dynamic a2) {
+                return ((a0 ?? '').trim() +
+                        ((a1 ?? '').trim() == ''
+                            ? ''
+                            : ' ${(a2 ?? '').trim()}'))
+                    .trim();
+              }(
+                      WooGetProfileCall.firstName(
+                        (_model.wooGetProfileDslRes0?.jsonBody ?? ''),
+                      ),
+                      WooGetProfileCall.lastName(
+                        (_model.wooGetProfileDslRes0?.jsonBody ?? ''),
+                      ),
+                      WooGetProfileCall.lastName(
+                        (_model.wooGetProfileDslRes0?.jsonBody ?? ''),
+                      )))!;
+              safeSetState(() {});
+            }
+            logFirebaseEvent('Profile_update_page_state');
+            _model.profileEmail = (dynamic a0) {
+              return (a0 ?? '').trim();
+            }(WooGetProfileCall.email(
+              (_model.wooGetProfileDslRes0?.jsonBody ?? ''),
+            ));
+            safeSetState(() {});
+            logFirebaseEvent('Profile_update_page_state');
+            _model.profilePhone = (dynamic a0) {
+              return (a0 ?? '').trim();
+            }(WooGetProfileCall.billingPhone(
+              (_model.wooGetProfileDslRes0?.jsonBody ?? ''),
+            ));
+            safeSetState(() {});
+            logFirebaseEvent('Profile_update_app_state');
+            FFAppState().profilePhoneInternational = _model.profilePhone!;
+            safeSetState(() {});
+          }
+        }
+      }
     });
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
@@ -55,6 +128,8 @@ class _ProfileWidgetState extends State<ProfileWidget> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<FFAppState>();
+
     return GestureDetector(
       onTap: () {
         FocusScope.of(context).unfocus();
@@ -136,15 +211,13 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                       mainAxisAlignment: MainAxisAlignment.start,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        AuthUserStreamWidget(
-                          builder: (context) => wrapWithModel(
-                            model: _model.profileHeaderModel,
-                            updateCallback: () => safeSetState(() {}),
-                            child: ProfileHeaderWidget(
-                              title: currentUserDisplayName,
-                              subtitle: currentUserEmail,
-                              details: currentPhoneNumber,
-                            ),
+                        wrapWithModel(
+                          model: _model.profileHeaderModel,
+                          updateCallback: () => safeSetState(() {}),
+                          child: ProfileHeaderWidget(
+                            title: FFAppState().profileFullName,
+                            subtitle: _model.profileEmail,
+                            details: _model.profilePhone,
                           ),
                         ),
                         Container(

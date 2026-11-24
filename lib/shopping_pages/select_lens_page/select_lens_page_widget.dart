@@ -5,8 +5,14 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import '/flutter_flow/form_field_controller.dart';
+import '/flutter_flow/upload_data.dart';
 import 'dart:ui';
+import '/custom_code/actions/index.dart' as actions;
+import '/flutter_flow/custom_functions.dart' as functions;
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:easy_debounce/easy_debounce.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'select_lens_page_model.dart';
@@ -17,9 +23,11 @@ class SelectLensPageWidget extends StatefulWidget {
   const SelectLensPageWidget({
     super.key,
     this.productId,
+    this.brand,
   });
 
   final int? productId;
+  final String? brand;
 
   static String routeName = 'SelectLensPage';
   static String routePath = 'select-lens';
@@ -37,17 +45,34 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => SelectLensPageModel());
+    _model.setOnUpdate(onUpdate: () => safeSetState(() {}));
 
     logFirebaseEvent('screen_view',
         parameters: {'screen_name': 'SelectLensPage'});
-    _model.textFieldTextController1 ??= TextEditingController();
-    _model.textFieldFocusNode1 ??= FocusNode();
+    // On page load action.
+    SchedulerBinding.instance.addPostFrameCallback((_) async {
+      logFirebaseEvent('SELECT_LENS_SelectLensPage_ON_INIT_STATE');
+      logFirebaseEvent('SelectLensPage_update_page_state');
+      _model.pricingBrand = functions.opticSuitLensPricingBrand(widget!.brand);
+      safeSetState(() {});
+      logFirebaseEvent('SelectLensPage_action_block');
+      await _model.loadLensPricing(context);
+    });
 
-    _model.textFieldTextController2 ??= TextEditingController();
-    _model.textFieldFocusNode2 ??= FocusNode();
+    _model.rightAxisInputTextController ??= TextEditingController();
+    _model.rightAxisInputFocusNode ??= FocusNode();
 
-    _model.textFieldTextController3 ??= TextEditingController();
-    _model.textFieldFocusNode3 ??= FocusNode();
+    _model.leftAxisInputTextController ??= TextEditingController();
+    _model.leftAxisInputFocusNode ??= FocusNode();
+
+    _model.rightAddInputTextController ??= TextEditingController();
+    _model.rightAddInputFocusNode ??= FocusNode();
+
+    _model.leftAddInputTextController ??= TextEditingController();
+    _model.leftAddInputFocusNode ??= FocusNode();
+
+    _model.prescriptionPdInputTextController ??= TextEditingController();
+    _model.prescriptionPdInputFocusNode ??= FocusNode();
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
@@ -61,6 +86,8 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<FFAppState>();
+
     return GestureDetector(
       onTap: () {
         FocusScope.of(context).unfocus();
@@ -120,30 +147,6 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                               (FFCrossAxisAlignment.start).flutterValue,
                           textBaseline: TextBaseline.alphabetic,
                           children: [
-                            Text(
-                              'OPTIC SUIT',
-                              style: FlutterFlowTheme.of(context)
-                                  .labelSmall
-                                  .override(
-                                    font: GoogleFonts.inter(
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .labelSmall
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .labelSmall
-                                          .fontStyle,
-                                    ),
-                                    color:
-                                        FlutterFlowTheme.of(context).lensBlue,
-                                    letterSpacing: 2.0,
-                                    fontWeight: FlutterFlowTheme.of(context)
-                                        .labelSmall
-                                        .fontWeight,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .labelSmall
-                                        .fontStyle,
-                                  ),
-                            ),
                             Text(
                               'Lens selection',
                               style: FlutterFlowTheme.of(context)
@@ -812,6 +815,17 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                         'Container_update_page_state');
                                     _model.selectedLensType = 'Single Vision';
                                     safeSetState(() {});
+                                    if (_model.selectedPackage ==
+                                        'Extra Wide') {
+                                      logFirebaseEvent(
+                                          'Container_update_page_state');
+                                      _model.selectedPackage =
+                                          'Anti Reflection';
+                                      safeSetState(() {});
+                                    }
+                                    logFirebaseEvent('Container_action_block');
+                                    await _model
+                                        .updateSelectedLensPrice(context);
                                     logFirebaseEvent(
                                         'Container_update_page_state');
                                     _model.canContinue = true;
@@ -989,6 +1003,18 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                         'Container_update_page_state');
                                     _model.selectedLensType = 'Progressive';
                                     safeSetState(() {});
+                                    if ((_model.selectedPackage == 'UV Blue') ||
+                                        (_model.selectedPackage ==
+                                            'Super Thin')) {
+                                      logFirebaseEvent(
+                                          'Container_update_page_state');
+                                      _model.selectedPackage =
+                                          'Anti Reflection';
+                                      safeSetState(() {});
+                                    }
+                                    logFirebaseEvent('Container_action_block');
+                                    await _model
+                                        .updateSelectedLensPrice(context);
                                     logFirebaseEvent(
                                         'Container_update_page_state');
                                     _model.canContinue = true;
@@ -1355,6 +1381,9 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                         'Container_update_page_state');
                                     _model.selectedPackage = 'Anti Reflection';
                                     safeSetState(() {});
+                                    logFirebaseEvent('Container_action_block');
+                                    await _model
+                                        .updateSelectedLensPrice(context);
                                   },
                                   child: Container(
                                     decoration: BoxDecoration(
@@ -1541,13 +1570,13 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                               ),
                                             ].divide(SizedBox(width: 12.0)),
                                           ),
-                                          Row(
+                                          Column(
                                             mainAxisSize: MainAxisSize.max,
                                             mainAxisAlignment:
                                                 (FFMainAxisAlignment.start)
                                                     .flutterValue,
                                             crossAxisAlignment:
-                                                (FFCrossAxisAlignment.center)
+                                                (FFCrossAxisAlignment.start)
                                                     .flutterValue,
                                             textBaseline:
                                                 TextBaseline.alphabetic,
@@ -1587,43 +1616,219 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                                               .fontStyle,
                                                     ),
                                               ),
-                                              Spacer(),
-                                              Text(
-                                                'Price shown at checkout',
-                                                style: FlutterFlowTheme.of(
-                                                        context)
-                                                    .labelSmall
-                                                    .override(
-                                                      font: GoogleFonts.inter(
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelSmall
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelSmall
-                                                                .fontStyle,
-                                                      ),
-                                                      color:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .lensBlue,
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
+                                              Wrap(
+                                                spacing: 10.0,
+                                                runSpacing: 6.0,
+                                                alignment: WrapAlignment.start,
+                                                crossAxisAlignment:
+                                                    WrapCrossAlignment.start,
+                                                direction: Axis.horizontal,
+                                                runAlignment:
+                                                    WrapAlignment.start,
+                                                verticalDirection:
+                                                    VerticalDirection.down,
+                                                clipBehavior: Clip.none,
+                                                children: [
+                                                  if (_model
+                                                          .lensPricingLoaded! &&
+                                                      ((_model.selectedLensType ==
+                                                              'Single Vision') ||
+                                                          (_model.selectedLensType ==
+                                                              'Progressive')))
+                                                    Text(
+                                                      '₹${(_model.selectedLensType == 'Progressive' ? _model.progressiveAntiReflectionRegularPrice : _model.singleVisionAntiReflectionRegularPrice)?.toString()}',
+                                                      style:
                                                           FlutterFlowTheme.of(
                                                                   context)
                                                               .labelSmall
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelSmall
-                                                              .fontStyle,
+                                                              .override(
+                                                                font:
+                                                                    GoogleFonts
+                                                                        .inter(
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontStyle,
+                                                                ),
+                                                                color: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .secondaryText,
+                                                                letterSpacing:
+                                                                    0.0,
+                                                                fontWeight: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .labelSmall
+                                                                    .fontWeight,
+                                                                fontStyle: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .labelSmall
+                                                                    .fontStyle,
+                                                                decoration:
+                                                                    TextDecoration
+                                                                        .lineThrough,
+                                                              ),
                                                     ),
+                                                  if (_model
+                                                          .lensPricingLoaded! &&
+                                                      ((_model.selectedLensType ==
+                                                              'Single Vision') ||
+                                                          (_model.selectedLensType ==
+                                                              'Progressive')))
+                                                    Text(
+                                                      '₹${(_model.selectedLensType == 'Progressive' ? _model.progressiveAntiReflectionOfferPrice : _model.singleVisionAntiReflectionOfferPrice)?.toString()}',
+                                                      style: FlutterFlowTheme
+                                                              .of(context)
+                                                          .titleSmall
+                                                          .override(
+                                                            font: GoogleFonts
+                                                                .inter(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold,
+                                                              fontStyle:
+                                                                  FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .titleSmall
+                                                                      .fontStyle,
+                                                            ),
+                                                            color: FlutterFlowTheme
+                                                                    .of(context)
+                                                                .lensBlue,
+                                                            fontSize: 18.0,
+                                                            letterSpacing: 0.0,
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                            fontStyle:
+                                                                FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .titleSmall
+                                                                    .fontStyle,
+                                                          ),
+                                                    ),
+                                                  if (_model
+                                                          .lensPricingLoaded! &&
+                                                      (_model.singleVisionAntiReflectionBadge !=
+                                                          '') &&
+                                                      (_model.singleVisionAntiReflectionBadge !=
+                                                          'null') &&
+                                                      (_model.selectedLensType !=
+                                                          'Progressive') &&
+                                                      ((_model.pricingBrand ==
+                                                              'jet') ||
+                                                          (_model.pricingBrand ==
+                                                              'fando') ||
+                                                          (_model.pricingBrand ==
+                                                              'o3') ||
+                                                          (_model.pricingBrand ==
+                                                              'albert') ||
+                                                          (_model.pricingBrand ==
+                                                              'dofort')))
+                                                    Container(
+                                                      decoration: BoxDecoration(
+                                                        color:
+                                                            Color(0xFFEAF0FC),
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(12.0),
+                                                      ),
+                                                      child: Padding(
+                                                        padding:
+                                                            EdgeInsetsDirectional
+                                                                .fromSTEB(
+                                                                    8.0,
+                                                                    4.0,
+                                                                    8.0,
+                                                                    4.0),
+                                                        child: Text(
+                                                          _model
+                                                              .singleVisionAntiReflectionBadge!,
+                                                          style: FlutterFlowTheme
+                                                                  .of(context)
+                                                              .labelSmall
+                                                              .override(
+                                                                font:
+                                                                    GoogleFonts
+                                                                        .inter(
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontStyle,
+                                                                ),
+                                                                color: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .lensBlue,
+                                                                letterSpacing:
+                                                                    0.0,
+                                                                fontWeight: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .labelSmall
+                                                                    .fontWeight,
+                                                                fontStyle: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .labelSmall
+                                                                    .fontStyle,
+                                                              ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  if (_model
+                                                          .lensPricingLoading! ||
+                                                      _model.lensPricingFailed!)
+                                                    Text(
+                                                      () {
+                                                        if (_model
+                                                            .lensPricingLoading!) {
+                                                          return 'Loading lens price...';
+                                                        } else if (_model
+                                                            .lensPricingFailed!) {
+                                                          return 'Lens pricing unavailable';
+                                                        } else {
+                                                          return '';
+                                                        }
+                                                      }(),
+                                                      style:
+                                                          FlutterFlowTheme.of(
+                                                                  context)
+                                                              .labelSmall
+                                                              .override(
+                                                                font:
+                                                                    GoogleFonts
+                                                                        .inter(
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontStyle,
+                                                                ),
+                                                                color: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .secondaryText,
+                                                                letterSpacing:
+                                                                    0.0,
+                                                                fontWeight: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .labelSmall
+                                                                    .fontWeight,
+                                                                fontStyle: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .labelSmall
+                                                                    .fontStyle,
+                                                              ),
+                                                    ),
+                                                ],
                                               ),
-                                            ].divide(SizedBox(width: 8.0)),
+                                            ].divide(SizedBox(height: 8.0)),
                                           ),
                                         ].divide(SizedBox(height: 12.0)),
                                       ),
@@ -1642,6 +1847,9 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                         'Container_update_page_state');
                                     _model.selectedPackage = 'Blue Cut';
                                     safeSetState(() {});
+                                    logFirebaseEvent('Container_action_block');
+                                    await _model
+                                        .updateSelectedLensPrice(context);
                                   },
                                   child: Container(
                                     decoration: BoxDecoration(
@@ -1828,13 +2036,13 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                               ),
                                             ].divide(SizedBox(width: 12.0)),
                                           ),
-                                          Row(
+                                          Column(
                                             mainAxisSize: MainAxisSize.max,
                                             mainAxisAlignment:
                                                 (FFMainAxisAlignment.start)
                                                     .flutterValue,
                                             crossAxisAlignment:
-                                                (FFCrossAxisAlignment.center)
+                                                (FFCrossAxisAlignment.start)
                                                     .flutterValue,
                                             textBaseline:
                                                 TextBaseline.alphabetic,
@@ -1874,188 +2082,42 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                                               .fontStyle,
                                                     ),
                                               ),
-                                              Spacer(),
-                                              Text(
-                                                'Price shown at checkout',
-                                                style: FlutterFlowTheme.of(
-                                                        context)
-                                                    .labelSmall
-                                                    .override(
-                                                      font: GoogleFonts.inter(
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelSmall
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelSmall
-                                                                .fontStyle,
-                                                      ),
-                                                      color:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .lensBlue,
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelSmall
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelSmall
-                                                              .fontStyle,
-                                                    ),
-                                              ),
-                                            ].divide(SizedBox(width: 8.0)),
-                                          ),
-                                        ].divide(SizedBox(height: 12.0)),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                InkWell(
-                                  splashColor: Colors.transparent,
-                                  focusColor: Colors.transparent,
-                                  hoverColor: Colors.transparent,
-                                  highlightColor: Colors.transparent,
-                                  onTap: () async {
-                                    logFirebaseEvent(
-                                        'SELECT_LENS_PAGE_PAGE_Container_ON_TAP');
-                                    logFirebaseEvent(
-                                        'Container_update_page_state');
-                                    _model.selectedPackage = 'UV Blue';
-                                    safeSetState(() {});
-                                  },
-                                  child: Container(
-                                    decoration: BoxDecoration(
-                                      color: _model.selectedPackage == 'UV Blue'
-                                          ? Color(0xFFF7F9FF)
-                                          : FlutterFlowTheme.of(context)
-                                              .lensSurface,
-                                      borderRadius: BorderRadius.circular(16.0),
-                                      border: Border.all(
-                                        color:
-                                            _model.selectedPackage == 'UV Blue'
-                                                ? FlutterFlowTheme.of(context)
-                                                    .lensBlue
-                                                : FlutterFlowTheme.of(context)
-                                                    .lensBorder,
-                                        width: 1.0,
-                                      ),
-                                    ),
-                                    child: Padding(
-                                      padding: EdgeInsets.all(14.0),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.max,
-                                        mainAxisAlignment:
-                                            (FFMainAxisAlignment.start)
-                                                .flutterValue,
-                                        crossAxisAlignment:
-                                            (FFCrossAxisAlignment.center)
-                                                .flutterValue,
-                                        textBaseline: TextBaseline.alphabetic,
-                                        children: [
-                                          Row(
-                                            mainAxisSize: MainAxisSize.max,
-                                            mainAxisAlignment:
-                                                (FFMainAxisAlignment.start)
-                                                    .flutterValue,
-                                            crossAxisAlignment:
-                                                (FFCrossAxisAlignment.center)
-                                                    .flutterValue,
-                                            textBaseline:
-                                                TextBaseline.alphabetic,
-                                            children: [
-                                              Container(
-                                                width: 54.0,
-                                                height: 54.0,
-                                                decoration: BoxDecoration(
-                                                  color: Color(0xFFEAF0FC),
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                          12.0),
-                                                ),
-                                                alignment: AlignmentDirectional(
-                                                    0.0, 0.0),
-                                                child: Icon(
-                                                  Icons.wb_sunny_outlined,
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .lensBlue,
-                                                  size: 24.0,
-                                                ),
-                                              ),
-                                              Expanded(
-                                                child: Column(
-                                                  mainAxisSize:
-                                                      MainAxisSize.max,
-                                                  mainAxisAlignment:
-                                                      (FFMainAxisAlignment
-                                                              .start)
-                                                          .flutterValue,
-                                                  crossAxisAlignment:
-                                                      (FFCrossAxisAlignment
-                                                              .start)
-                                                          .flutterValue,
-                                                  textBaseline:
-                                                      TextBaseline.alphabetic,
-                                                  children: [
+                                              Wrap(
+                                                spacing: 10.0,
+                                                runSpacing: 6.0,
+                                                alignment: WrapAlignment.start,
+                                                crossAxisAlignment:
+                                                    WrapCrossAlignment.start,
+                                                direction: Axis.horizontal,
+                                                runAlignment:
+                                                    WrapAlignment.start,
+                                                verticalDirection:
+                                                    VerticalDirection.down,
+                                                clipBehavior: Clip.none,
+                                                children: [
+                                                  if (_model
+                                                          .lensPricingLoaded! &&
+                                                      ((_model.selectedLensType ==
+                                                              'Single Vision') ||
+                                                          (_model.selectedLensType ==
+                                                              'Progressive')))
                                                     Text(
-                                                      'UV Blue',
+                                                      '₹${(_model.selectedLensType == 'Progressive' ? _model.progressiveBlueCutRegularPrice : _model.singleVisionBlueCutRegularPrice)?.toString()}',
                                                       style:
                                                           FlutterFlowTheme.of(
                                                                   context)
-                                                              .bodyLarge
+                                                              .labelSmall
                                                               .override(
                                                                 font:
                                                                     GoogleFonts
                                                                         .inter(
                                                                   fontWeight: FlutterFlowTheme.of(
                                                                           context)
-                                                                      .bodyLarge
+                                                                      .labelSmall
                                                                       .fontWeight,
                                                                   fontStyle: FlutterFlowTheme.of(
                                                                           context)
-                                                                      .bodyLarge
-                                                                      .fontStyle,
-                                                                ),
-                                                                color: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .lensInk,
-                                                                letterSpacing:
-                                                                    0.0,
-                                                                fontWeight: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .bodyLarge
-                                                                    .fontWeight,
-                                                                fontStyle: FlutterFlowTheme.of(
-                                                                        context)
-                                                                    .bodyLarge
-                                                                    .fontStyle,
-                                                              ),
-                                                    ),
-                                                    Text(
-                                                      'Everyday protection with a modern blue finish.',
-                                                      maxLines: 2,
-                                                      style:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelMedium
-                                                              .override(
-                                                                font:
-                                                                    GoogleFonts
-                                                                        .inter(
-                                                                  fontWeight: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .labelMedium
-                                                                      .fontWeight,
-                                                                  fontStyle: FlutterFlowTheme.of(
-                                                                          context)
-                                                                      .labelMedium
+                                                                      .labelSmall
                                                                       .fontStyle,
                                                                 ),
                                                                 color: FlutterFlowTheme.of(
@@ -2065,144 +2127,584 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                                                     0.0,
                                                                 fontWeight: FlutterFlowTheme.of(
                                                                         context)
-                                                                    .labelMedium
+                                                                    .labelSmall
                                                                     .fontWeight,
                                                                 fontStyle: FlutterFlowTheme.of(
                                                                         context)
-                                                                    .labelMedium
+                                                                    .labelSmall
+                                                                    .fontStyle,
+                                                                decoration:
+                                                                    TextDecoration
+                                                                        .lineThrough,
+                                                              ),
+                                                    ),
+                                                  if (_model
+                                                          .lensPricingLoaded! &&
+                                                      ((_model.selectedLensType ==
+                                                              'Single Vision') ||
+                                                          (_model.selectedLensType ==
+                                                              'Progressive')))
+                                                    Text(
+                                                      '₹${(_model.selectedLensType == 'Progressive' ? _model.progressiveBlueCutOfferPrice : _model.singleVisionBlueCutOfferPrice)?.toString()}',
+                                                      style: FlutterFlowTheme
+                                                              .of(context)
+                                                          .titleSmall
+                                                          .override(
+                                                            font: GoogleFonts
+                                                                .inter(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold,
+                                                              fontStyle:
+                                                                  FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .titleSmall
+                                                                      .fontStyle,
+                                                            ),
+                                                            color: FlutterFlowTheme
+                                                                    .of(context)
+                                                                .lensBlue,
+                                                            fontSize: 18.0,
+                                                            letterSpacing: 0.0,
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                            fontStyle:
+                                                                FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .titleSmall
+                                                                    .fontStyle,
+                                                          ),
+                                                    ),
+                                                  if (_model
+                                                          .lensPricingLoaded! &&
+                                                      (_model.singleVisionBlueCutBadge !=
+                                                          '') &&
+                                                      (_model.singleVisionBlueCutBadge !=
+                                                          'null') &&
+                                                      (_model.pricingBrand ==
+                                                          'albert') &&
+                                                      (_model.selectedLensType !=
+                                                          'Progressive'))
+                                                    Container(
+                                                      decoration: BoxDecoration(
+                                                        color:
+                                                            Color(0xFFEAF0FC),
+                                                        borderRadius:
+                                                            BorderRadius
+                                                                .circular(12.0),
+                                                      ),
+                                                      child: Padding(
+                                                        padding:
+                                                            EdgeInsetsDirectional
+                                                                .fromSTEB(
+                                                                    8.0,
+                                                                    4.0,
+                                                                    8.0,
+                                                                    4.0),
+                                                        child: Text(
+                                                          _model
+                                                              .singleVisionBlueCutBadge!,
+                                                          style: FlutterFlowTheme
+                                                                  .of(context)
+                                                              .labelSmall
+                                                              .override(
+                                                                font:
+                                                                    GoogleFonts
+                                                                        .inter(
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontStyle,
+                                                                ),
+                                                                color: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .lensBlue,
+                                                                letterSpacing:
+                                                                    0.0,
+                                                                fontWeight: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .labelSmall
+                                                                    .fontWeight,
+                                                                fontStyle: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .labelSmall
+                                                                    .fontStyle,
+                                                              ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  if (_model
+                                                          .lensPricingLoading! ||
+                                                      _model.lensPricingFailed!)
+                                                    Text(
+                                                      () {
+                                                        if (_model
+                                                            .lensPricingLoading!) {
+                                                          return 'Loading lens price...';
+                                                        } else if (_model
+                                                            .lensPricingFailed!) {
+                                                          return 'Lens pricing unavailable';
+                                                        } else {
+                                                          return '';
+                                                        }
+                                                      }(),
+                                                      style:
+                                                          FlutterFlowTheme.of(
+                                                                  context)
+                                                              .labelSmall
+                                                              .override(
+                                                                font:
+                                                                    GoogleFonts
+                                                                        .inter(
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontStyle,
+                                                                ),
+                                                                color: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .secondaryText,
+                                                                letterSpacing:
+                                                                    0.0,
+                                                                fontWeight: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .labelSmall
+                                                                    .fontWeight,
+                                                                fontStyle: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .labelSmall
                                                                     .fontStyle,
                                                               ),
                                                     ),
-                                                  ].divide(
-                                                      SizedBox(height: 4.0)),
-                                                ),
+                                                ],
                                               ),
-                                              Container(
-                                                width: 24.0,
-                                                height: 24.0,
-                                                child: Stack(
-                                                  alignment:
-                                                      AlignmentDirectional(
-                                                          0.0, 0.0),
-                                                  children: [
-                                                    if (_model
-                                                            .selectedPackage ==
-                                                        'UV Blue')
-                                                      Icon(
-                                                        Icons
-                                                            .check_circle_rounded,
-                                                        color:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .lensBlue,
-                                                        size: 24.0,
-                                                      ),
-                                                    if (_model
-                                                            .selectedPackage !=
-                                                        'UV Blue')
-                                                      Icon(
-                                                        Icons
-                                                            .radio_button_unchecked_rounded,
-                                                        color:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .lensBorder,
-                                                        size: 24.0,
-                                                      ),
-                                                  ],
-                                                ),
-                                              ),
-                                            ].divide(SizedBox(width: 12.0)),
-                                          ),
-                                          Row(
-                                            mainAxisSize: MainAxisSize.max,
-                                            mainAxisAlignment:
-                                                (FFMainAxisAlignment.start)
-                                                    .flutterValue,
-                                            crossAxisAlignment:
-                                                (FFCrossAxisAlignment.center)
-                                                    .flutterValue,
-                                            textBaseline:
-                                                TextBaseline.alphabetic,
-                                            children: [
-                                              Text(
-                                                'A versatile layer for daily wear',
-                                                style: FlutterFlowTheme.of(
-                                                        context)
-                                                    .labelMedium
-                                                    .override(
-                                                      font: GoogleFonts.inter(
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelMedium
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelMedium
-                                                                .fontStyle,
-                                                      ),
-                                                      color:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .lensMuted,
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelMedium
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelMedium
-                                                              .fontStyle,
-                                                    ),
-                                              ),
-                                              Spacer(),
-                                              Text(
-                                                'Price shown at checkout',
-                                                style: FlutterFlowTheme.of(
-                                                        context)
-                                                    .labelSmall
-                                                    .override(
-                                                      font: GoogleFonts.inter(
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelSmall
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelSmall
-                                                                .fontStyle,
-                                                      ),
-                                                      color:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .lensBlue,
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelSmall
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelSmall
-                                                              .fontStyle,
-                                                    ),
-                                              ),
-                                            ].divide(SizedBox(width: 8.0)),
+                                            ].divide(SizedBox(height: 8.0)),
                                           ),
                                         ].divide(SizedBox(height: 12.0)),
                                       ),
                                     ),
                                   ),
                                 ),
+                                if (_model.selectedLensType != 'Progressive')
+                                  InkWell(
+                                    splashColor: Colors.transparent,
+                                    focusColor: Colors.transparent,
+                                    hoverColor: Colors.transparent,
+                                    highlightColor: Colors.transparent,
+                                    onTap: () async {
+                                      logFirebaseEvent(
+                                          'SELECT_LENS_PAGE_PAGE_Container_ON_TAP');
+                                      logFirebaseEvent(
+                                          'Container_update_page_state');
+                                      _model.selectedPackage = 'UV';
+                                      safeSetState(() {});
+                                      logFirebaseEvent(
+                                          'Container_action_block');
+                                      await _model
+                                          .updateSelectedLensPrice(context);
+                                    },
+                                    child: Container(
+                                      decoration: BoxDecoration(
+                                        color:
+                                            (_model.selectedPackage == 'UV') ||
+                                                    (_model.selectedPackage ==
+                                                        'UV Blue')
+                                                ? Color(0xFFF7F9FF)
+                                                : FlutterFlowTheme.of(context)
+                                                    .lensSurface,
+                                        borderRadius:
+                                            BorderRadius.circular(16.0),
+                                        border: Border.all(
+                                          color: (_model.selectedPackage ==
+                                                      'UV') ||
+                                                  (_model.selectedPackage ==
+                                                      'UV Blue')
+                                              ? FlutterFlowTheme.of(context)
+                                                  .lensBlue
+                                              : FlutterFlowTheme.of(context)
+                                                  .lensBorder,
+                                          width: 1.0,
+                                        ),
+                                      ),
+                                      child: Padding(
+                                        padding: EdgeInsets.all(14.0),
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.max,
+                                          mainAxisAlignment:
+                                              (FFMainAxisAlignment.start)
+                                                  .flutterValue,
+                                          crossAxisAlignment:
+                                              (FFCrossAxisAlignment.center)
+                                                  .flutterValue,
+                                          textBaseline: TextBaseline.alphabetic,
+                                          children: [
+                                            Row(
+                                              mainAxisSize: MainAxisSize.max,
+                                              mainAxisAlignment:
+                                                  (FFMainAxisAlignment.start)
+                                                      .flutterValue,
+                                              crossAxisAlignment:
+                                                  (FFCrossAxisAlignment.center)
+                                                      .flutterValue,
+                                              textBaseline:
+                                                  TextBaseline.alphabetic,
+                                              children: [
+                                                Container(
+                                                  width: 54.0,
+                                                  height: 54.0,
+                                                  decoration: BoxDecoration(
+                                                    color: Color(0xFFEAF0FC),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            12.0),
+                                                  ),
+                                                  alignment:
+                                                      AlignmentDirectional(
+                                                          0.0, 0.0),
+                                                  child: Icon(
+                                                    Icons.wb_sunny_outlined,
+                                                    color: FlutterFlowTheme.of(
+                                                            context)
+                                                        .lensBlue,
+                                                    size: 24.0,
+                                                  ),
+                                                ),
+                                                Expanded(
+                                                  child: Column(
+                                                    mainAxisSize:
+                                                        MainAxisSize.max,
+                                                    mainAxisAlignment:
+                                                        (FFMainAxisAlignment
+                                                                .start)
+                                                            .flutterValue,
+                                                    crossAxisAlignment:
+                                                        (FFCrossAxisAlignment
+                                                                .start)
+                                                            .flutterValue,
+                                                    textBaseline:
+                                                        TextBaseline.alphabetic,
+                                                    children: [
+                                                      Text(
+                                                        'UV',
+                                                        style:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .bodyLarge
+                                                                .override(
+                                                                  font:
+                                                                      GoogleFonts
+                                                                          .inter(
+                                                                    fontWeight: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .bodyLarge
+                                                                        .fontWeight,
+                                                                    fontStyle: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .bodyLarge
+                                                                        .fontStyle,
+                                                                  ),
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .lensInk,
+                                                                  letterSpacing:
+                                                                      0.0,
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodyLarge
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodyLarge
+                                                                      .fontStyle,
+                                                                ),
+                                                      ),
+                                                      Text(
+                                                        'Everyday protection with a modern blue finish.',
+                                                        maxLines: 2,
+                                                        style:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .labelMedium
+                                                                .override(
+                                                                  font:
+                                                                      GoogleFonts
+                                                                          .inter(
+                                                                    fontWeight: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .labelMedium
+                                                                        .fontWeight,
+                                                                    fontStyle: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .labelMedium
+                                                                        .fontStyle,
+                                                                  ),
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .lensMuted,
+                                                                  letterSpacing:
+                                                                      0.0,
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelMedium
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelMedium
+                                                                      .fontStyle,
+                                                                ),
+                                                      ),
+                                                    ].divide(
+                                                        SizedBox(height: 4.0)),
+                                                  ),
+                                                ),
+                                                Container(
+                                                  width: 24.0,
+                                                  height: 24.0,
+                                                  child: Stack(
+                                                    alignment:
+                                                        AlignmentDirectional(
+                                                            0.0, 0.0),
+                                                    children: [
+                                                      if ((_model.selectedPackage ==
+                                                              'UV') ||
+                                                          (_model.selectedPackage ==
+                                                              'UV Blue'))
+                                                        Icon(
+                                                          Icons
+                                                              .check_circle_rounded,
+                                                          color: FlutterFlowTheme
+                                                                  .of(context)
+                                                              .lensBlue,
+                                                          size: 24.0,
+                                                        ),
+                                                      if ((_model.selectedPackage !=
+                                                              'UV') &&
+                                                          (_model.selectedPackage !=
+                                                              'UV Blue'))
+                                                        Icon(
+                                                          Icons
+                                                              .radio_button_unchecked_rounded,
+                                                          color: FlutterFlowTheme
+                                                                  .of(context)
+                                                              .lensBorder,
+                                                          size: 24.0,
+                                                        ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ].divide(SizedBox(width: 12.0)),
+                                            ),
+                                            Column(
+                                              mainAxisSize: MainAxisSize.max,
+                                              mainAxisAlignment:
+                                                  (FFMainAxisAlignment.start)
+                                                      .flutterValue,
+                                              crossAxisAlignment:
+                                                  (FFCrossAxisAlignment.start)
+                                                      .flutterValue,
+                                              textBaseline:
+                                                  TextBaseline.alphabetic,
+                                              children: [
+                                                Text(
+                                                  'A versatile layer for daily wear',
+                                                  style: FlutterFlowTheme.of(
+                                                          context)
+                                                      .labelMedium
+                                                      .override(
+                                                        font: GoogleFonts.inter(
+                                                          fontWeight:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .labelMedium
+                                                                  .fontWeight,
+                                                          fontStyle:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .labelMedium
+                                                                  .fontStyle,
+                                                        ),
+                                                        color:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .lensMuted,
+                                                        letterSpacing: 0.0,
+                                                        fontWeight:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .labelMedium
+                                                                .fontWeight,
+                                                        fontStyle:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .labelMedium
+                                                                .fontStyle,
+                                                      ),
+                                                ),
+                                                Wrap(
+                                                  spacing: 10.0,
+                                                  runSpacing: 6.0,
+                                                  alignment:
+                                                      WrapAlignment.start,
+                                                  crossAxisAlignment:
+                                                      WrapCrossAlignment.start,
+                                                  direction: Axis.horizontal,
+                                                  runAlignment:
+                                                      WrapAlignment.start,
+                                                  verticalDirection:
+                                                      VerticalDirection.down,
+                                                  clipBehavior: Clip.none,
+                                                  children: [
+                                                    if (_model
+                                                            .lensPricingLoaded! &&
+                                                        (_model.selectedLensType ==
+                                                            'Single Vision'))
+                                                      Text(
+                                                        '₹${_model.singleVisionUvRegularPrice?.toString()}',
+                                                        style:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .labelSmall
+                                                                .override(
+                                                                  font:
+                                                                      GoogleFonts
+                                                                          .inter(
+                                                                    fontWeight: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .labelSmall
+                                                                        .fontWeight,
+                                                                    fontStyle: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .labelSmall
+                                                                        .fontStyle,
+                                                                  ),
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .lensMuted,
+                                                                  letterSpacing:
+                                                                      0.0,
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontStyle,
+                                                                  decoration:
+                                                                      TextDecoration
+                                                                          .lineThrough,
+                                                                ),
+                                                      ),
+                                                    if (_model
+                                                            .lensPricingLoaded! &&
+                                                        (_model.selectedLensType ==
+                                                            'Single Vision'))
+                                                      Text(
+                                                        '₹${_model.singleVisionUvOfferPrice?.toString()}',
+                                                        style:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .titleSmall
+                                                                .override(
+                                                                  font:
+                                                                      GoogleFonts
+                                                                          .inter(
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .bold,
+                                                                    fontStyle: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .titleSmall
+                                                                        .fontStyle,
+                                                                  ),
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .lensBlue,
+                                                                  fontSize:
+                                                                      18.0,
+                                                                  letterSpacing:
+                                                                      0.0,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .bold,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .titleSmall
+                                                                      .fontStyle,
+                                                                ),
+                                                      ),
+                                                    if (_model.lensPricingLoading! ||
+                                                        _model
+                                                            .lensPricingFailed! ||
+                                                        (_model.lensPricingLoaded! &&
+                                                            (_model.selectedLensType !=
+                                                                'Single Vision')))
+                                                      Text(
+                                                        () {
+                                                          if (_model
+                                                              .lensPricingLoading!) {
+                                                            return 'Loading lens price...';
+                                                          } else if (_model
+                                                              .lensPricingFailed!) {
+                                                            return 'Lens pricing unavailable';
+                                                          } else if (_model
+                                                                  .lensPricingLoaded! &&
+                                                              (_model.selectedLensType !=
+                                                                  'Single Vision')) {
+                                                            return 'Price unavailable for this lens type';
+                                                          } else {
+                                                            return '';
+                                                          }
+                                                        }(),
+                                                        style:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .labelSmall
+                                                                .override(
+                                                                  font:
+                                                                      GoogleFonts
+                                                                          .inter(
+                                                                    fontWeight: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .labelSmall
+                                                                        .fontWeight,
+                                                                    fontStyle: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .labelSmall
+                                                                        .fontStyle,
+                                                                  ),
+                                                                  color: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .secondaryText,
+                                                                  letterSpacing:
+                                                                      0.0,
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontStyle,
+                                                                ),
+                                                      ),
+                                                  ],
+                                                ),
+                                              ].divide(SizedBox(height: 8.0)),
+                                            ),
+                                          ].divide(SizedBox(height: 12.0)),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                 InkWell(
                                   splashColor: Colors.transparent,
                                   focusColor: Colors.transparent,
@@ -2213,20 +2715,30 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                         'SELECT_LENS_PAGE_PAGE_Container_ON_TAP');
                                     logFirebaseEvent(
                                         'Container_update_page_state');
-                                    _model.selectedPackage = 'Super Thin';
+                                    _model.selectedPackage =
+                                        _model.selectedLensType == 'Progressive'
+                                            ? 'Extra Wide'
+                                            : 'Super Thin';
                                     safeSetState(() {});
+                                    logFirebaseEvent('Container_action_block');
+                                    await _model
+                                        .updateSelectedLensPrice(context);
                                   },
                                   child: Container(
                                     decoration: BoxDecoration(
-                                      color:
-                                          _model.selectedPackage == 'Super Thin'
-                                              ? Color(0xFFF7F9FF)
-                                              : FlutterFlowTheme.of(context)
-                                                  .lensSurface,
+                                      color: (_model.selectedPackage ==
+                                                  'Super Thin') ||
+                                              (_model.selectedPackage ==
+                                                  'Extra Wide')
+                                          ? Color(0xFFF7F9FF)
+                                          : FlutterFlowTheme.of(context)
+                                              .lensSurface,
                                       borderRadius: BorderRadius.circular(16.0),
                                       border: Border.all(
-                                        color: _model.selectedPackage ==
-                                                'Super Thin'
+                                        color: (_model.selectedPackage ==
+                                                    'Super Thin') ||
+                                                (_model.selectedPackage ==
+                                                    'Extra Wide')
                                             ? FlutterFlowTheme.of(context)
                                                 .lensBlue
                                             : FlutterFlowTheme.of(context)
@@ -2293,7 +2805,10 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                                       TextBaseline.alphabetic,
                                                   children: [
                                                     Text(
-                                                      'Super Thin',
+                                                      _model.selectedLensType ==
+                                                              'Progressive'
+                                                          ? 'Extra Wide'
+                                                          : 'Super Thin',
                                                       style:
                                                           FlutterFlowTheme.of(
                                                                   context)
@@ -2373,9 +2888,10 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                                       AlignmentDirectional(
                                                           0.0, 0.0),
                                                   children: [
-                                                    if (_model
-                                                            .selectedPackage ==
-                                                        'Super Thin')
+                                                    if ((_model.selectedPackage ==
+                                                            'Super Thin') ||
+                                                        (_model.selectedPackage ==
+                                                            'Extra Wide'))
                                                       Icon(
                                                         Icons
                                                             .check_circle_rounded,
@@ -2385,9 +2901,10 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                                                 .lensBlue,
                                                         size: 24.0,
                                                       ),
-                                                    if (_model
-                                                            .selectedPackage !=
-                                                        'Super Thin')
+                                                    if ((_model.selectedPackage !=
+                                                            'Super Thin') &&
+                                                        (_model.selectedPackage !=
+                                                            'Extra Wide'))
                                                       Icon(
                                                         Icons
                                                             .radio_button_unchecked_rounded,
@@ -2402,13 +2919,13 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                               ),
                                             ].divide(SizedBox(width: 12.0)),
                                           ),
-                                          Row(
+                                          Column(
                                             mainAxisSize: MainAxisSize.max,
                                             mainAxisAlignment:
                                                 (FFMainAxisAlignment.start)
                                                     .flutterValue,
                                             crossAxisAlignment:
-                                                (FFCrossAxisAlignment.center)
+                                                (FFCrossAxisAlignment.start)
                                                     .flutterValue,
                                             textBaseline:
                                                 TextBaseline.alphabetic,
@@ -2448,43 +2965,161 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                                               .fontStyle,
                                                     ),
                                               ),
-                                              Spacer(),
-                                              Text(
-                                                'Price shown at checkout',
-                                                style: FlutterFlowTheme.of(
-                                                        context)
-                                                    .labelSmall
-                                                    .override(
-                                                      font: GoogleFonts.inter(
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelSmall
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelSmall
-                                                                .fontStyle,
-                                                      ),
-                                                      color:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .lensBlue,
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
+                                              Wrap(
+                                                spacing: 10.0,
+                                                runSpacing: 6.0,
+                                                alignment: WrapAlignment.start,
+                                                crossAxisAlignment:
+                                                    WrapCrossAlignment.start,
+                                                direction: Axis.horizontal,
+                                                runAlignment:
+                                                    WrapAlignment.start,
+                                                verticalDirection:
+                                                    VerticalDirection.down,
+                                                clipBehavior: Clip.none,
+                                                children: [
+                                                  if (_model
+                                                          .lensPricingLoaded! &&
+                                                      ((_model.selectedLensType ==
+                                                              'Single Vision') ||
+                                                          (_model.selectedLensType ==
+                                                              'Progressive')))
+                                                    Text(
+                                                      '₹${(_model.selectedLensType == 'Progressive' ? _model.progressiveExtraWideRegularPrice : _model.singleVisionSuperRegularPrice)?.toString()}',
+                                                      style:
                                                           FlutterFlowTheme.of(
                                                                   context)
                                                               .labelSmall
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .labelSmall
-                                                              .fontStyle,
+                                                              .override(
+                                                                font:
+                                                                    GoogleFonts
+                                                                        .inter(
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontStyle,
+                                                                ),
+                                                                color: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .lensMuted,
+                                                                letterSpacing:
+                                                                    0.0,
+                                                                fontWeight: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .labelSmall
+                                                                    .fontWeight,
+                                                                fontStyle: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .labelSmall
+                                                                    .fontStyle,
+                                                                decoration:
+                                                                    TextDecoration
+                                                                        .lineThrough,
+                                                              ),
                                                     ),
+                                                  if (_model
+                                                          .lensPricingLoaded! &&
+                                                      ((_model.selectedLensType ==
+                                                              'Single Vision') ||
+                                                          (_model.selectedLensType ==
+                                                              'Progressive')))
+                                                    Text(
+                                                      '₹${(_model.selectedLensType == 'Progressive' ? _model.progressiveExtraWideOfferPrice : _model.singleVisionSuperOfferPrice)?.toString()}',
+                                                      style: FlutterFlowTheme
+                                                              .of(context)
+                                                          .titleSmall
+                                                          .override(
+                                                            font: GoogleFonts
+                                                                .inter(
+                                                              fontWeight:
+                                                                  FontWeight
+                                                                      .bold,
+                                                              fontStyle:
+                                                                  FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .titleSmall
+                                                                      .fontStyle,
+                                                            ),
+                                                            color: FlutterFlowTheme
+                                                                    .of(context)
+                                                                .lensBlue,
+                                                            fontSize: 18.0,
+                                                            letterSpacing: 0.0,
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                            fontStyle:
+                                                                FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .titleSmall
+                                                                    .fontStyle,
+                                                          ),
+                                                    ),
+                                                  if (_model.lensPricingLoading! ||
+                                                      _model
+                                                          .lensPricingFailed! ||
+                                                      (_model.lensPricingLoaded! &&
+                                                          (_model.selectedLensType !=
+                                                              'Single Vision') &&
+                                                          (_model.selectedLensType !=
+                                                              'Progressive')))
+                                                    Text(
+                                                      () {
+                                                        if (_model
+                                                            .lensPricingLoading!) {
+                                                          return 'Loading lens price...';
+                                                        } else if (_model
+                                                            .lensPricingFailed!) {
+                                                          return 'Lens pricing unavailable';
+                                                        } else if (_model
+                                                                .lensPricingLoaded! &&
+                                                            (_model.selectedLensType !=
+                                                                'Single Vision') &&
+                                                            (_model.selectedLensType !=
+                                                                'Progressive')) {
+                                                          return 'Price unavailable for this lens type';
+                                                        } else {
+                                                          return '';
+                                                        }
+                                                      }(),
+                                                      style:
+                                                          FlutterFlowTheme.of(
+                                                                  context)
+                                                              .labelSmall
+                                                              .override(
+                                                                font:
+                                                                    GoogleFonts
+                                                                        .inter(
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontStyle,
+                                                                ),
+                                                                color: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .lensMuted,
+                                                                letterSpacing:
+                                                                    0.0,
+                                                                fontWeight: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .labelSmall
+                                                                    .fontWeight,
+                                                                fontStyle: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .labelSmall
+                                                                    .fontStyle,
+                                                              ),
+                                                    ),
+                                                ],
                                               ),
-                                            ].divide(SizedBox(width: 8.0)),
+                                            ].divide(SizedBox(height: 8.0)),
                                           ),
                                         ].divide(SizedBox(height: 12.0)),
                                       ),
@@ -3766,10 +4401,25 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                       children: [
                                         Expanded(
                                           child: TextFormField(
-                                            controller:
-                                                _model.textFieldTextController1,
+                                            controller: _model
+                                                .rightAxisInputTextController,
                                             focusNode:
-                                                _model.textFieldFocusNode1,
+                                                _model.rightAxisInputFocusNode,
+                                            onChanged: (_) =>
+                                                EasyDebounce.debounce(
+                                              '_model.rightAxisInputTextController',
+                                              Duration(milliseconds: 2000),
+                                              () async {
+                                                logFirebaseEvent(
+                                                    'SELECT_LENS_rightAxisInput_ON_TEXTFIELD_');
+                                                logFirebaseEvent(
+                                                    'rightAxisInput_update_page_state');
+                                                _model.rightAxis = _model
+                                                    .rightAxisInputTextController
+                                                    .text;
+                                                safeSetState(() {});
+                                              },
+                                            ),
                                             obscureText: false,
                                             decoration: InputDecoration(
                                               labelText: 'Axis',
@@ -3820,16 +4470,31 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                                 (FFKeyboardType.number)
                                                     .flutterValue,
                                             validator: _model
-                                                .textFieldTextController1Validator
+                                                .rightAxisInputTextControllerValidator
                                                 .asValidator(context),
                                           ),
                                         ),
                                         Expanded(
                                           child: TextFormField(
-                                            controller:
-                                                _model.textFieldTextController2,
+                                            controller: _model
+                                                .leftAxisInputTextController,
                                             focusNode:
-                                                _model.textFieldFocusNode2,
+                                                _model.leftAxisInputFocusNode,
+                                            onChanged: (_) =>
+                                                EasyDebounce.debounce(
+                                              '_model.leftAxisInputTextController',
+                                              Duration(milliseconds: 2000),
+                                              () async {
+                                                logFirebaseEvent(
+                                                    'SELECT_LENS_leftAxisInput_ON_TEXTFIELD_C');
+                                                logFirebaseEvent(
+                                                    'leftAxisInput_update_page_state');
+                                                _model.leftAxis = _model
+                                                    .leftAxisInputTextController
+                                                    .text;
+                                                safeSetState(() {});
+                                              },
+                                            ),
                                             obscureText: false,
                                             decoration: InputDecoration(
                                               labelText: 'Axis',
@@ -3880,16 +4545,193 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                                 (FFKeyboardType.number)
                                                     .flutterValue,
                                             validator: _model
-                                                .textFieldTextController2Validator
+                                                .leftAxisInputTextControllerValidator
+                                                .asValidator(context),
+                                          ),
+                                        ),
+                                      ].divide(SizedBox(width: 10.0)),
+                                    ),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.max,
+                                      mainAxisAlignment:
+                                          (FFMainAxisAlignment.start)
+                                              .flutterValue,
+                                      crossAxisAlignment:
+                                          (FFCrossAxisAlignment.center)
+                                              .flutterValue,
+                                      textBaseline: TextBaseline.alphabetic,
+                                      children: [
+                                        Expanded(
+                                          child: TextFormField(
+                                            controller: _model
+                                                .rightAddInputTextController,
+                                            focusNode:
+                                                _model.rightAddInputFocusNode,
+                                            onChanged: (_) =>
+                                                EasyDebounce.debounce(
+                                              '_model.rightAddInputTextController',
+                                              Duration(milliseconds: 2000),
+                                              () async {
+                                                logFirebaseEvent(
+                                                    'SELECT_LENS_rightAddInput_ON_TEXTFIELD_C');
+                                                logFirebaseEvent(
+                                                    'rightAddInput_update_page_state');
+                                                _model.rightAdd = _model
+                                                    .rightAddInputTextController
+                                                    .text;
+                                                safeSetState(() {});
+                                              },
+                                            ),
+                                            obscureText: false,
+                                            decoration: InputDecoration(
+                                              labelText: 'ADD',
+                                              hintText: '+0.75 to +3.50',
+                                              enabledBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .lensBorder,
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              focusedBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .lensBlue,
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              errorBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: Color(0x00000000),
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              focusedErrorBorder:
+                                                  OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: Color(0x00000000),
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              filled: true,
+                                              fillColor: Colors.white,
+                                            ),
+                                            style: TextStyle(),
+                                            maxLines: null,
+                                            keyboardType:
+                                                (FFKeyboardType.decimal)
+                                                    .flutterValue,
+                                            validator: _model
+                                                .rightAddInputTextControllerValidator
+                                                .asValidator(context),
+                                          ),
+                                        ),
+                                        Expanded(
+                                          child: TextFormField(
+                                            controller: _model
+                                                .leftAddInputTextController,
+                                            focusNode:
+                                                _model.leftAddInputFocusNode,
+                                            onChanged: (_) =>
+                                                EasyDebounce.debounce(
+                                              '_model.leftAddInputTextController',
+                                              Duration(milliseconds: 2000),
+                                              () async {
+                                                logFirebaseEvent(
+                                                    'SELECT_LENS_leftAddInput_ON_TEXTFIELD_CH');
+                                                logFirebaseEvent(
+                                                    'leftAddInput_update_page_state');
+                                                _model.leftAdd = _model
+                                                    .leftAddInputTextController
+                                                    .text;
+                                                safeSetState(() {});
+                                              },
+                                            ),
+                                            obscureText: false,
+                                            decoration: InputDecoration(
+                                              labelText: 'ADD',
+                                              hintText: '+0.75 to +3.50',
+                                              enabledBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .lensBorder,
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              focusedBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .lensBlue,
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              errorBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: Color(0x00000000),
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              focusedErrorBorder:
+                                                  OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: Color(0x00000000),
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              filled: true,
+                                              fillColor: Colors.white,
+                                            ),
+                                            style: TextStyle(),
+                                            maxLines: null,
+                                            keyboardType:
+                                                (FFKeyboardType.decimal)
+                                                    .flutterValue,
+                                            validator: _model
+                                                .leftAddInputTextControllerValidator
                                                 .asValidator(context),
                                           ),
                                         ),
                                       ].divide(SizedBox(width: 10.0)),
                                     ),
                                     TextFormField(
-                                      controller:
-                                          _model.textFieldTextController3,
-                                      focusNode: _model.textFieldFocusNode3,
+                                      controller: _model
+                                          .prescriptionPdInputTextController,
+                                      focusNode:
+                                          _model.prescriptionPdInputFocusNode,
+                                      onChanged: (_) => EasyDebounce.debounce(
+                                        '_model.prescriptionPdInputTextController',
+                                        Duration(milliseconds: 2000),
+                                        () async {
+                                          logFirebaseEvent(
+                                              'SELECT_LENS_prescriptionPdInput_ON_TEXTF');
+                                          logFirebaseEvent(
+                                              'prescriptionPdInput_update_page_state');
+                                          _model.prescriptionPd = _model
+                                              .prescriptionPdInputTextController
+                                              .text;
+                                          safeSetState(() {});
+                                        },
+                                      ),
                                       obscureText: false,
                                       decoration: InputDecoration(
                                         labelText: 'PD (Pupillary Distance)',
@@ -3936,7 +4778,7 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                       keyboardType:
                                           (FFKeyboardType.decimal).flutterValue,
                                       validator: _model
-                                          .textFieldTextController3Validator
+                                          .prescriptionPdInputTextControllerValidator
                                           .asValidator(context),
                                     ),
                                   ].divide(SizedBox(height: 12.0)),
@@ -3958,7 +4800,7 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                               ),
                               alignment: AlignmentDirectional(0.0, 0.0),
                               child: Padding(
-                                padding: EdgeInsets.all(22.0),
+                                padding: EdgeInsets.all(16.0),
                                 child: Column(
                                   mainAxisSize: MainAxisSize.max,
                                   mainAxisAlignment:
@@ -3968,14 +4810,8 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                           .flutterValue,
                                   textBaseline: TextBaseline.alphabetic,
                                   children: [
-                                    Icon(
-                                      Icons.cloud_upload_outlined,
-                                      color:
-                                          FlutterFlowTheme.of(context).lensBlue,
-                                      size: 34.0,
-                                    ),
                                     Text(
-                                      'Upload your prescription',
+                                      'Upload prescription',
                                       style: FlutterFlowTheme.of(context)
                                           .titleSmall
                                           .override(
@@ -4003,7 +4839,8 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                           ),
                                     ),
                                     Text(
-                                      'Choose a photo or document from your device',
+                                      'Choose JPG, JPEG, PNG or PDF (max 5 MB). Your file is uploaded securely.',
+                                      maxLines: 3,
                                       style: FlutterFlowTheme.of(context)
                                           .labelMedium
                                           .override(
@@ -4030,8 +4867,493 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                                     .fontStyle,
                                           ),
                                     ),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.max,
+                                      mainAxisAlignment:
+                                          (FFMainAxisAlignment.start)
+                                              .flutterValue,
+                                      crossAxisAlignment:
+                                          (FFCrossAxisAlignment.center)
+                                              .flutterValue,
+                                      textBaseline: TextBaseline.alphabetic,
+                                      children: [
+                                        Expanded(
+                                          child: FFButtonWidget(
+                                            onPressed: () async {
+                                              logFirebaseEvent(
+                                                  'SELECT_LENS_PAGE_PAGE_Button_ON_TAP');
+                                              logFirebaseEvent(
+                                                  'Button_store_media_for_upload');
+                                              final selectedFiles =
+                                                  await selectFiles(
+                                                multiFile: false,
+                                              );
+                                              if (selectedFiles != null) {
+                                                safeSetState(() => _model
+                                                        .isDataUploading_prescriptionGallery =
+                                                    true);
+                                                var selectedUploadedFiles =
+                                                    <FFUploadedFile>[];
+
+                                                try {
+                                                  selectedUploadedFiles =
+                                                      selectedFiles
+                                                          .map((m) =>
+                                                              FFUploadedFile(
+                                                                name: m
+                                                                    .storagePath
+                                                                    .split('/')
+                                                                    .last,
+                                                                bytes: m.bytes,
+                                                                originalFilename:
+                                                                    m.originalFilename,
+                                                              ))
+                                                          .toList();
+                                                } finally {
+                                                  _model.isDataUploading_prescriptionGallery =
+                                                      false;
+                                                }
+                                                if (selectedUploadedFiles
+                                                        .length ==
+                                                    selectedFiles.length) {
+                                                  safeSetState(() {
+                                                    _model.uploadedLocalFile_prescriptionGallery =
+                                                        selectedUploadedFiles
+                                                            .first;
+                                                  });
+                                                } else {
+                                                  safeSetState(() {});
+                                                  return;
+                                                }
+                                              }
+
+                                              logFirebaseEvent(
+                                                  'Button_update_page_state');
+                                              _model.prescriptionLocalFile = _model
+                                                  .uploadedLocalFile_prescriptionGallery;
+                                              safeSetState(() {});
+                                              if (_model.prescriptionLocalFile !=
+                                                      null &&
+                                                  (_model.prescriptionLocalFile
+                                                          ?.bytes?.isNotEmpty ??
+                                                      false)) {
+                                                logFirebaseEvent(
+                                                    'Button_custom_action');
+                                                _model.prescriptionJwt =
+                                                    await actions.getWooJwt(
+                                                  context,
+                                                );
+                                                if ((_model.prescriptionJwt ==
+                                                            null ||
+                                                        _model.prescriptionJwt ==
+                                                            '') ||
+                                                    (_model.prescriptionJwt ==
+                                                        '')) {
+                                                  logFirebaseEvent(
+                                                      'Button_show_snack_bar');
+                                                  ScaffoldMessenger.of(context)
+                                                      .showSnackBar(
+                                                    SnackBar(
+                                                      content: Text(
+                                                        'Please login again',
+                                                        style: TextStyle(),
+                                                      ),
+                                                      duration: Duration(
+                                                          milliseconds: 4000),
+                                                    ),
+                                                  );
+                                                } else {
+                                                  logFirebaseEvent(
+                                                      'Button_custom_action');
+                                                  _model.galleryUploadResult =
+                                                      await actions
+                                                          .uploadPrescription(
+                                                    context,
+                                                    _model
+                                                        .prescriptionLocalFile,
+                                                    _model.prescriptionJwt!,
+                                                  );
+                                                  if (functions.uploadResultSuccess(
+                                                          _model
+                                                              .galleryUploadResult!) &&
+                                                      (functions.uploadResultFileId(
+                                                              _model
+                                                                  .galleryUploadResult!) !=
+                                                          '')) {
+                                                    logFirebaseEvent(
+                                                        'Button_update_page_state');
+                                                    _model.prescriptionUrl = functions
+                                                        .uploadResultFileId(_model
+                                                            .galleryUploadResult!);
+                                                    safeSetState(() {});
+                                                    logFirebaseEvent(
+                                                        'Button_update_page_state');
+                                                    _model.hasPrescriptionFile =
+                                                        true;
+                                                    safeSetState(() {});
+                                                  } else {
+                                                    logFirebaseEvent(
+                                                        'Button_update_page_state');
+                                                    _model.prescriptionUrl = '';
+                                                    safeSetState(() {});
+                                                    logFirebaseEvent(
+                                                        'Button_update_page_state');
+                                                    _model.hasPrescriptionFile =
+                                                        false;
+                                                    safeSetState(() {});
+                                                    logFirebaseEvent(
+                                                        'Button_show_snack_bar');
+                                                    ScaffoldMessenger.of(
+                                                            context)
+                                                        .showSnackBar(
+                                                      SnackBar(
+                                                        content: Text(
+                                                          'Upload failed: ${functions.uploadResultError(_model.galleryUploadResult!)} (HTTP ${functions.uploadResultStatusCode(_model.galleryUploadResult!).toString()})',
+                                                          style: TextStyle(),
+                                                        ),
+                                                        duration: Duration(
+                                                            milliseconds: 4000),
+                                                      ),
+                                                    );
+                                                  }
+                                                }
+                                              }
+
+                                              safeSetState(() {});
+                                            },
+                                            text: 'Upload prescription',
+                                            options: FFButtonOptions(
+                                              height: 48.0,
+                                              padding: EdgeInsetsDirectional
+                                                  .fromSTEB(0.0, 0.0, 0.0, 0.0),
+                                              iconPadding: EdgeInsetsDirectional
+                                                  .fromSTEB(0.0, 0.0, 0.0, 0.0),
+                                              color: Colors.transparent,
+                                              textStyle: TextStyle(
+                                                color:
+                                                    FlutterFlowTheme.of(context)
+                                                        .lensBlue,
+                                              ),
+                                              elevation: 0.0,
+                                              borderSide: BorderSide(
+                                                color:
+                                                    FlutterFlowTheme.of(context)
+                                                        .lensBlue,
+                                                width: 1.0,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(12.0),
+                                            ),
+                                          ),
+                                        ),
+                                      ].divide(SizedBox(width: 8.0)),
+                                    ),
+                                    if (_model.hasPrescriptionFile ?? true)
+                                      Column(
+                                        mainAxisSize: MainAxisSize.max,
+                                        mainAxisAlignment:
+                                            (FFMainAxisAlignment.start)
+                                                .flutterValue,
+                                        crossAxisAlignment:
+                                            (FFCrossAxisAlignment.center)
+                                                .flutterValue,
+                                        textBaseline: TextBaseline.alphabetic,
+                                        children: [
+                                          if (_model.hasPrescriptionFile ??
+                                              true)
+                                            ClipRRect(
+                                              borderRadius:
+                                                  BorderRadius.circular(10.0),
+                                              child: Image.memory(
+                                                _model.prescriptionLocalFile
+                                                        ?.bytes ??
+                                                    Uint8List.fromList([]),
+                                                height: 160.0,
+                                                fit: BoxFit.contain,
+                                              ),
+                                            ),
+                                          if (_model.hasPrescriptionFile ??
+                                              true)
+                                            Row(
+                                              mainAxisSize: MainAxisSize.max,
+                                              mainAxisAlignment:
+                                                  (FFMainAxisAlignment.start)
+                                                      .flutterValue,
+                                              crossAxisAlignment:
+                                                  (FFCrossAxisAlignment.center)
+                                                      .flutterValue,
+                                              textBaseline:
+                                                  TextBaseline.alphabetic,
+                                              children: [
+                                                Icon(
+                                                  Icons.verified_rounded,
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .lensBlue,
+                                                  size: 24.0,
+                                                ),
+                                                Text(
+                                                  'Prescription uploaded',
+                                                  style: TextStyle(
+                                                    color: FlutterFlowTheme.of(
+                                                            context)
+                                                        .lensInk,
+                                                  ),
+                                                ),
+                                              ].divide(SizedBox(width: 8.0)),
+                                            ),
+                                        ].divide(SizedBox(height: 8.0)),
+                                      ),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.max,
+                                      mainAxisAlignment:
+                                          (FFMainAxisAlignment.start)
+                                              .flutterValue,
+                                      crossAxisAlignment:
+                                          (FFCrossAxisAlignment.center)
+                                              .flutterValue,
+                                      textBaseline: TextBaseline.alphabetic,
+                                      children: [
+                                        if (_model.hasPrescriptionFile ?? true)
+                                          FFButtonWidget(
+                                            onPressed: () async {
+                                              logFirebaseEvent(
+                                                  'SELECT_LENS_PAGE_PAGE_Button_ON_TAP');
+                                              logFirebaseEvent(
+                                                  'Button_store_file_for_upload');
+                                              final selectedFiles =
+                                                  await selectFiles(
+                                                multiFile: false,
+                                              );
+                                              if (selectedFiles != null) {
+                                                safeSetState(() => _model
+                                                        .isDataUploading_prescriptionChange =
+                                                    true);
+                                                var selectedUploadedFiles =
+                                                    <FFUploadedFile>[];
+
+                                                try {
+                                                  selectedUploadedFiles =
+                                                      selectedFiles
+                                                          .map((m) =>
+                                                              FFUploadedFile(
+                                                                name: m
+                                                                    .storagePath
+                                                                    .split('/')
+                                                                    .last,
+                                                                bytes: m.bytes,
+                                                                originalFilename:
+                                                                    m.originalFilename,
+                                                              ))
+                                                          .toList();
+                                                } finally {
+                                                  _model.isDataUploading_prescriptionChange =
+                                                      false;
+                                                }
+                                                if (selectedUploadedFiles
+                                                        .length ==
+                                                    selectedFiles.length) {
+                                                  safeSetState(() {
+                                                    _model.uploadedLocalFile_prescriptionChange =
+                                                        selectedUploadedFiles
+                                                            .first;
+                                                  });
+                                                } else {
+                                                  safeSetState(() {});
+                                                  return;
+                                                }
+                                              }
+
+                                              logFirebaseEvent(
+                                                  'Button_update_page_state');
+                                              _model.prescriptionLocalFile = _model
+                                                  .uploadedLocalFile_prescriptionChange;
+                                              safeSetState(() {});
+                                              if (_model.prescriptionLocalFile !=
+                                                      null &&
+                                                  (_model.prescriptionLocalFile
+                                                          ?.bytes?.isNotEmpty ??
+                                                      false)) {
+                                                logFirebaseEvent(
+                                                    'Button_custom_action');
+                                                _model.prescriptionJwt3 =
+                                                    await actions.getWooJwt(
+                                                  context,
+                                                );
+                                                if ((_model.prescriptionJwt3 ==
+                                                            null ||
+                                                        _model.prescriptionJwt3 ==
+                                                            '') ||
+                                                    (_model.prescriptionJwt3 ==
+                                                        '')) {
+                                                  logFirebaseEvent(
+                                                      'Button_show_snack_bar');
+                                                  ScaffoldMessenger.of(context)
+                                                      .showSnackBar(
+                                                    SnackBar(
+                                                      content: Text(
+                                                        'Please login again',
+                                                        style: TextStyle(),
+                                                      ),
+                                                      duration: Duration(
+                                                          milliseconds: 4000),
+                                                    ),
+                                                  );
+                                                } else {
+                                                  logFirebaseEvent(
+                                                      'Button_custom_action');
+                                                  _model.changeUploadResult =
+                                                      await actions
+                                                          .uploadPrescription(
+                                                    context,
+                                                    _model
+                                                        .prescriptionLocalFile,
+                                                    _model.prescriptionJwt3!,
+                                                  );
+                                                  if (functions.uploadResultSuccess(
+                                                          _model
+                                                              .changeUploadResult!) &&
+                                                      (functions.uploadResultFileId(
+                                                              _model
+                                                                  .changeUploadResult!) !=
+                                                          '')) {
+                                                    logFirebaseEvent(
+                                                        'Button_update_page_state');
+                                                    _model.prescriptionUrl = functions
+                                                        .uploadResultFileId(_model
+                                                            .changeUploadResult!);
+                                                    safeSetState(() {});
+                                                    logFirebaseEvent(
+                                                        'Button_update_page_state');
+                                                    _model.hasPrescriptionFile =
+                                                        true;
+                                                    safeSetState(() {});
+                                                  } else {
+                                                    logFirebaseEvent(
+                                                        'Button_update_page_state');
+                                                    _model.prescriptionUrl = '';
+                                                    safeSetState(() {});
+                                                    logFirebaseEvent(
+                                                        'Button_update_page_state');
+                                                    _model.hasPrescriptionFile =
+                                                        false;
+                                                    safeSetState(() {});
+                                                    logFirebaseEvent(
+                                                        'Button_show_snack_bar');
+                                                    ScaffoldMessenger.of(
+                                                            context)
+                                                        .showSnackBar(
+                                                      SnackBar(
+                                                        content: Text(
+                                                          'Upload failed: ${functions.uploadResultError(_model.changeUploadResult!)} (HTTP ${functions.uploadResultStatusCode(_model.changeUploadResult!).toString()})',
+                                                          style: TextStyle(),
+                                                        ),
+                                                        duration: Duration(
+                                                            milliseconds: 4000),
+                                                      ),
+                                                    );
+                                                  }
+                                                }
+                                              }
+
+                                              safeSetState(() {});
+                                            },
+                                            text: 'Change',
+                                            options: FFButtonOptions(
+                                              height: 44.0,
+                                              padding: EdgeInsetsDirectional
+                                                  .fromSTEB(0.0, 0.0, 0.0, 0.0),
+                                              iconPadding: EdgeInsetsDirectional
+                                                  .fromSTEB(0.0, 0.0, 0.0, 0.0),
+                                              color: Colors.transparent,
+                                              textStyle: TextStyle(
+                                                color:
+                                                    FlutterFlowTheme.of(context)
+                                                        .lensBlue,
+                                              ),
+                                              elevation: 0.0,
+                                              borderSide: BorderSide(
+                                                color:
+                                                    FlutterFlowTheme.of(context)
+                                                        .lensBlue,
+                                                width: 1.0,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(12.0),
+                                            ),
+                                          ),
+                                        if (_model.hasPrescriptionFile ?? true)
+                                          FFButtonWidget(
+                                            onPressed: () async {
+                                              logFirebaseEvent(
+                                                  'SELECT_LENS_PAGE_PAGE_Button_ON_TAP');
+                                              logFirebaseEvent(
+                                                  'Button_clear_uploaded_data');
+                                              safeSetState(() {
+                                                _model.isDataUploading_prescriptionGallery =
+                                                    false;
+                                                _model.uploadedLocalFile_prescriptionGallery =
+                                                    FFUploadedFile(
+                                                        bytes:
+                                                            Uint8List.fromList(
+                                                                []),
+                                                        originalFilename: '');
+                                              });
+
+                                              logFirebaseEvent(
+                                                  'Button_clear_uploaded_data');
+                                              safeSetState(() {
+                                                _model.isDataUploading_prescriptionChange =
+                                                    false;
+                                                _model.uploadedLocalFile_prescriptionChange =
+                                                    FFUploadedFile(
+                                                        bytes:
+                                                            Uint8List.fromList(
+                                                                []),
+                                                        originalFilename: '');
+                                              });
+
+                                              logFirebaseEvent(
+                                                  'Button_update_page_state');
+                                              _model.prescriptionUrl = '';
+                                              safeSetState(() {});
+                                              logFirebaseEvent(
+                                                  'Button_update_page_state');
+                                              _model.hasPrescriptionFile =
+                                                  false;
+                                              safeSetState(() {});
+                                            },
+                                            text: 'Remove',
+                                            options: FFButtonOptions(
+                                              height: 44.0,
+                                              padding: EdgeInsetsDirectional
+                                                  .fromSTEB(0.0, 0.0, 0.0, 0.0),
+                                              iconPadding: EdgeInsetsDirectional
+                                                  .fromSTEB(0.0, 0.0, 0.0, 0.0),
+                                              color: Colors.transparent,
+                                              textStyle: TextStyle(
+                                                color:
+                                                    FlutterFlowTheme.of(context)
+                                                        .lensMuted,
+                                              ),
+                                              elevation: 0.0,
+                                              borderSide: BorderSide(
+                                                color:
+                                                    FlutterFlowTheme.of(context)
+                                                        .lensMuted,
+                                                width: 1.0,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(12.0),
+                                            ),
+                                          ),
+                                      ].divide(SizedBox(width: 8.0)),
+                                    ),
                                     Text(
-                                      'UPLOAD PLACEHOLDER',
+                                      _model.prescriptionUrl != ''
+                                          ? 'Uploaded'
+                                          : '',
+                                      maxLines: 3,
                                       style: FlutterFlowTheme.of(context)
                                           .labelSmall
                                           .override(
@@ -4046,8 +5368,8 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                                       .fontStyle,
                                             ),
                                             color: FlutterFlowTheme.of(context)
-                                                .lensBlue,
-                                            letterSpacing: 1.0,
+                                                .lensMuted,
+                                            letterSpacing: 0.0,
                                             fontWeight:
                                                 FlutterFlowTheme.of(context)
                                                     .labelSmall
@@ -4058,7 +5380,7 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                                     .fontStyle,
                                           ),
                                     ),
-                                  ].divide(SizedBox(height: 10.0)),
+                                  ].divide(SizedBox(height: 12.0)),
                                 ),
                               ),
                             ),
@@ -4298,8 +5620,282 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                         _model.currentStep! + 1;
                                     safeSetState(() {});
                                   } else {
-                                    logFirebaseEvent('Button_navigate_back');
-                                    context.pop();
+                                    if (((_model.selectedLensType ==
+                                                'Single Vision') ||
+                                            (_model.selectedLensType ==
+                                                'Progressive')) &&
+                                        (!_model.lensPricingLoaded! ||
+                                            (_model.selectedOfferPrice ==
+                                                ''))) {
+                                      logFirebaseEvent('Button_show_snack_bar');
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Lens pricing is not ready. Please try again.',
+                                            style: TextStyle(),
+                                          ),
+                                          duration:
+                                              Duration(milliseconds: 4000),
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                    if (_model.selectedPrescription == '') {
+                                      logFirebaseEvent('Button_show_snack_bar');
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Please enter your prescription, upload your prescription, or select Later to continue.',
+                                            style: TextStyle(),
+                                          ),
+                                          duration:
+                                              Duration(milliseconds: 4000),
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                    if ((_model.selectedPrescription ==
+                                            'Enter Power') &&
+                                        (_model.rightSphere == '') &&
+                                        (_model.rightCylinder == '')) {
+                                      logFirebaseEvent('Button_show_snack_bar');
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Enter a Right Eye SPH or CYL value. AXIS cannot be entered without CYL.',
+                                            style: TextStyle(),
+                                          ),
+                                          duration:
+                                              Duration(milliseconds: 4000),
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                    if ((_model.selectedPrescription ==
+                                            'Enter Power') &&
+                                        (_model.rightAxis != '') &&
+                                        (_model.rightCylinder == '')) {
+                                      logFirebaseEvent('Button_show_snack_bar');
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Right Eye AXIS requires a CYL value.',
+                                            style: TextStyle(),
+                                          ),
+                                          duration:
+                                              Duration(milliseconds: 4000),
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                    if ((_model.selectedPrescription ==
+                                            'Enter Power') &&
+                                        (_model.leftSphere == '') &&
+                                        (_model.leftCylinder == '')) {
+                                      logFirebaseEvent('Button_show_snack_bar');
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Enter a Left Eye SPH or CYL value. AXIS cannot be entered without CYL.',
+                                            style: TextStyle(),
+                                          ),
+                                          duration:
+                                              Duration(milliseconds: 4000),
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                    if ((_model.selectedPrescription ==
+                                            'Enter Power') &&
+                                        (_model.leftAxis != '') &&
+                                        (_model.leftCylinder == '')) {
+                                      logFirebaseEvent('Button_show_snack_bar');
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Left Eye AXIS requires a CYL value.',
+                                            style: TextStyle(),
+                                          ),
+                                          duration:
+                                              Duration(milliseconds: 4000),
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                    if ((_model.selectedPrescription ==
+                                            'Upload Prescription') &&
+                                        (!_model.hasPrescriptionFile! ||
+                                            (_model.prescriptionUrl == ''))) {
+                                      logFirebaseEvent('Button_show_snack_bar');
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Please upload a prescription to continue.',
+                                            style: TextStyle(),
+                                          ),
+                                          duration:
+                                              Duration(milliseconds: 4000),
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                    logFirebaseEvent('Button_update_app_state');
+                                    FFAppState().selectedLensProductId =
+                                        valueOrDefault<int>(
+                                      widget!.productId,
+                                      0,
+                                    );
+                                    safeSetState(() {});
+                                    logFirebaseEvent('Button_update_app_state');
+                                    FFAppState().selectedLensBrand =
+                                        _model.pricingBrand!;
+                                    safeSetState(() {});
+                                    logFirebaseEvent('Button_update_app_state');
+                                    FFAppState().selectedLensType =
+                                        _model.selectedLensType!;
+                                    safeSetState(() {});
+                                    logFirebaseEvent('Button_update_app_state');
+                                    FFAppState().selectedLensPackage =
+                                        _model.selectedPackage!;
+                                    safeSetState(() {});
+                                    logFirebaseEvent('Button_action_block');
+                                    await _model
+                                        .updateSelectedLensPrice(context);
+                                    logFirebaseEvent('Button_update_app_state');
+                                    FFAppState().selectedLensRegularPrice =
+                                        _model.selectedRegularPrice!;
+                                    safeSetState(() {});
+                                    logFirebaseEvent('Button_update_app_state');
+                                    FFAppState().selectedLensOfferPrice =
+                                        _model.selectedOfferPrice!;
+                                    safeSetState(() {});
+                                    logFirebaseEvent('Button_update_app_state');
+                                    FFAppState().selectedPrescriptionMethod =
+                                        _model.selectedPrescription ==
+                                                'I\'ll Send Later'
+                                            ? 'later'
+                                            : _model.selectedPrescription!;
+                                    safeSetState(() {});
+                                    logFirebaseEvent('Button_update_app_state');
+                                    FFAppState().selectedPrescriptionUrl =
+                                        _model.prescriptionUrl!;
+                                    safeSetState(() {});
+                                    logFirebaseEvent('Button_update_app_state');
+                                    FFAppState()
+                                            .selectedPrescriptionRightSphere =
+                                        _model.rightSphere!;
+                                    safeSetState(() {});
+                                    logFirebaseEvent('Button_update_app_state');
+                                    FFAppState()
+                                            .selectedPrescriptionLeftSphere =
+                                        _model.leftSphere!;
+                                    safeSetState(() {});
+                                    logFirebaseEvent('Button_update_app_state');
+                                    FFAppState()
+                                            .selectedPrescriptionRightCylinder =
+                                        _model.rightCylinder!;
+                                    safeSetState(() {});
+                                    logFirebaseEvent('Button_update_app_state');
+                                    FFAppState()
+                                            .selectedPrescriptionLeftCylinder =
+                                        _model.leftCylinder!;
+                                    safeSetState(() {});
+                                    if (_model.selectedPrescription ==
+                                        'Enter Power') {
+                                      logFirebaseEvent(
+                                          'Button_update_app_state');
+                                      FFAppState()
+                                              .selectedPrescriptionRightAxis =
+                                          _model.rightAxis!;
+                                      safeSetState(() {});
+                                      logFirebaseEvent(
+                                          'Button_update_app_state');
+                                      FFAppState()
+                                              .selectedPrescriptionLeftAxis =
+                                          _model.leftAxis!;
+                                      safeSetState(() {});
+                                      logFirebaseEvent(
+                                          'Button_update_app_state');
+                                      FFAppState()
+                                              .selectedPrescriptionRightAdd =
+                                          _model.rightAdd!;
+                                      safeSetState(() {});
+                                      logFirebaseEvent(
+                                          'Button_update_app_state');
+                                      FFAppState().selectedPrescriptionLeftAdd =
+                                          _model.leftAdd!;
+                                      safeSetState(() {});
+                                      logFirebaseEvent(
+                                          'Button_update_app_state');
+                                      FFAppState().selectedPrescriptionPd =
+                                          _model.prescriptionPd!;
+                                      safeSetState(() {});
+                                    } else {
+                                      logFirebaseEvent(
+                                          'Button_update_app_state');
+                                      FFAppState()
+                                          .selectedPrescriptionRightAxis = '';
+                                      safeSetState(() {});
+                                      logFirebaseEvent(
+                                          'Button_update_app_state');
+                                      FFAppState()
+                                          .selectedPrescriptionLeftAxis = '';
+                                      safeSetState(() {});
+                                      logFirebaseEvent(
+                                          'Button_update_app_state');
+                                      FFAppState()
+                                          .selectedPrescriptionRightAdd = '';
+                                      safeSetState(() {});
+                                      logFirebaseEvent(
+                                          'Button_update_app_state');
+                                      FFAppState().selectedPrescriptionLeftAdd =
+                                          '';
+                                      safeSetState(() {});
+                                      logFirebaseEvent(
+                                          'Button_update_app_state');
+                                      FFAppState().selectedPrescriptionPd = '';
+                                      safeSetState(() {});
+                                    }
+
+                                    logFirebaseEvent('Button_update_app_state');
+                                    FFAppState()
+                                            .selectedPrescriptionAcknowledged =
+                                        _model.prescriptionAcknowledged!;
+                                    safeSetState(() {});
+                                    logFirebaseEvent('Button_custom_action');
+                                    await actions.wooAddCartItem(
+                                      context,
+                                      widget!.productId!,
+                                      1,
+                                      FFAppState().cartToken,
+                                      true,
+                                      FFAppState().selectedLensType,
+                                      FFAppState().selectedLensBrand,
+                                      FFAppState().selectedLensPackage,
+                                      FFAppState().selectedPrescriptionMethod,
+                                      FFAppState()
+                                          .selectedPrescriptionRightSphere,
+                                      FFAppState()
+                                          .selectedPrescriptionRightCylinder,
+                                      FFAppState()
+                                          .selectedPrescriptionRightAxis,
+                                      FFAppState().selectedPrescriptionRightAdd,
+                                      FFAppState()
+                                          .selectedPrescriptionLeftSphere,
+                                      FFAppState()
+                                          .selectedPrescriptionLeftCylinder,
+                                      FFAppState().selectedPrescriptionLeftAxis,
+                                      FFAppState().selectedPrescriptionLeftAdd,
+                                      FFAppState().selectedPrescriptionPd,
+                                      FFAppState().selectedPrescriptionUrl,
+                                    );
                                   }
                                 },
                           text: _model.currentStep == 3

@@ -174,19 +174,9 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
               builder: (context, params) => BookeyetestpageWidget(),
             ),
             FFRoute(
-              name: SavedAddressWidget.routeName,
-              path: SavedAddressWidget.routePath,
-              builder: (context, params) => SavedAddressWidget(),
-            ),
-            FFRoute(
               name: HelpSupporWidget.routeName,
               path: HelpSupporWidget.routePath,
               builder: (context, params) => HelpSupporWidget(),
-            ),
-            FFRoute(
-              name: AddNewAddressWidget.routeName,
-              path: AddNewAddressWidget.routePath,
-              builder: (context, params) => AddNewAddressWidget(),
             ),
             FFRoute(
               name: ContactSupportWidget.routeName,
@@ -273,6 +263,10 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
                   'productId',
                   ParamType.int,
                 ),
+                brand: params.getParam(
+                  'brand',
+                  ParamType.String,
+                ),
               ),
             ),
             FFRoute(
@@ -289,6 +283,36 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
               name: ProductCategoryWidget.routeName,
               path: ProductCategoryWidget.routePath,
               builder: (context, params) => ProductCategoryWidget(),
+            ),
+            FFRoute(
+              name: AddNewAddressNewWidget.routeName,
+              path: AddNewAddressNewWidget.routePath,
+              builder: (context, params) => AddNewAddressNewWidget(
+                address: params.getParam(
+                  'address',
+                  ParamType.DataStruct,
+                  isList: false,
+                  structBuilder: AddressDataStruct.fromSerializableMap,
+                ),
+                addressId: params.getParam(
+                  'addressId',
+                  ParamType.String,
+                ),
+                returnToCheckout: params.getParam(
+                  'returnToCheckout',
+                  ParamType.bool,
+                ),
+              ),
+            ),
+            FFRoute(
+              name: SavedAddressWidget.routeName,
+              path: SavedAddressWidget.routePath,
+              builder: (context, params) => SavedAddressWidget(
+                returnToCheckout: params.getParam(
+                  'returnToCheckout',
+                  ParamType.bool,
+                ),
+              ),
             )
           ].map((r) => r.toRoute(appStateNotifier)).toList(),
         ),

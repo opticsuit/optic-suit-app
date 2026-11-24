@@ -1,10 +1,8 @@
-import '/auth/firebase_auth/auth_util.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
 import '/index.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -83,6 +81,8 @@ class _ProfileHeaderWidgetState extends State<ProfileHeaderWidget> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<FFAppState>();
+
     return Container(
       decoration: BoxDecoration(
         color: Colors.white,
@@ -101,18 +101,30 @@ class _ProfileHeaderWidgetState extends State<ProfileHeaderWidget> {
             mainAxisAlignment: MainAxisAlignment.start,
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              AuthUserStreamWidget(
-                builder: (context) => ClipRRect(
-                  borderRadius: BorderRadius.circular(9999.0),
-                  child: CachedNetworkImage(
-                    fadeInDuration: Duration(milliseconds: 0),
-                    fadeOutDuration: Duration(milliseconds: 0),
-                    imageUrl: currentUserPhoto,
-                    width: 72.0,
-                    height: 72.0,
-                    fit: BoxFit.cover,
-                    alignment: Alignment(0.0, 0.0),
-                  ),
+              Container(
+                width: 72.0,
+                height: 72.0,
+                decoration: BoxDecoration(
+                  color: Color(0xFFF5F6F8),
+                  borderRadius: BorderRadius.circular(36.0),
+                ),
+                alignment: AlignmentDirectional(0.0, 0.0),
+                child: Stack(
+                  alignment: AlignmentDirectional(0.0, 0.0),
+                  children: [
+                    if (FFAppState().profileAvatar == 'female')
+                      Icon(
+                        Icons.face_6,
+                        color: FlutterFlowTheme.of(context).lensBlue,
+                        size: 44.0,
+                      ),
+                    if (!(FFAppState().profileAvatar == 'female'))
+                      Icon(
+                        Icons.face_3,
+                        color: FlutterFlowTheme.of(context).lensBlue,
+                        size: 44.0,
+                      ),
+                  ],
                 ),
               ),
               Expanded(
@@ -123,7 +135,8 @@ class _ProfileHeaderWidgetState extends State<ProfileHeaderWidget> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      widget!.title,
+                      FFAppState().profileFullName,
+                      maxLines: 2,
                       style: FlutterFlowTheme.of(context).bodyMedium.override(
                             font: GoogleFonts.inter(
                               fontWeight: FontWeight.w600,
@@ -132,7 +145,7 @@ class _ProfileHeaderWidgetState extends State<ProfileHeaderWidget> {
                                   .fontStyle,
                             ),
                             color: Color(0xFF222222),
-                            fontSize: 18.0,
+                            fontSize: 16.0,
                             letterSpacing: 0.0,
                             fontWeight: FontWeight.w600,
                             fontStyle: FlutterFlowTheme.of(context)

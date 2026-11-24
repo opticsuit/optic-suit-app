@@ -62,6 +62,13 @@ abstract class FlutterFlowTheme {
   late Color lensSurface;
   late Color lensCanvas;
   late Color lensBorder;
+  late Color checkoutNavy;
+  late Color checkoutBlack;
+  late Color checkoutGrey;
+  late Color checkoutMuted;
+  late Color checkoutPlaceholder;
+  late Color checkoutError;
+  late Color checkoutSuccess;
 
   FFDesignTokens get designToken => FFDesignTokens(this);
 
@@ -174,6 +181,13 @@ class LightModeTheme extends FlutterFlowTheme {
   late Color lensSurface = const Color(0xFFFFFFFF);
   late Color lensCanvas = const Color(0xFFF7F9FC);
   late Color lensBorder = const Color(0xFFE3E8F0);
+  late Color checkoutNavy = const Color(0xFF243F8B);
+  late Color checkoutBlack = const Color(0xFF222222);
+  late Color checkoutGrey = const Color(0xFF444444);
+  late Color checkoutMuted = const Color(0xFF666666);
+  late Color checkoutPlaceholder = const Color(0xFF767676);
+  late Color checkoutError = const Color(0xFFD32F2F);
+  late Color checkoutSuccess = const Color(0xFF2E7D32);
 }
 
 abstract class Typography {
@@ -367,6 +381,13 @@ class DarkModeTheme extends FlutterFlowTheme {
   late Color lensSurface = const Color(0xFFFFFFFF);
   late Color lensCanvas = const Color(0xFFF7F9FC);
   late Color lensBorder = const Color(0xFFE3E8F0);
+  late Color checkoutNavy = const Color(0xFF243F8B);
+  late Color checkoutBlack = const Color(0xFF222222);
+  late Color checkoutGrey = const Color(0xFF444444);
+  late Color checkoutMuted = const Color(0xFF666666);
+  late Color checkoutPlaceholder = const Color(0xFF767676);
+  late Color checkoutError = const Color(0xFFD32F2F);
+  late Color checkoutSuccess = const Color(0xFF2E7D32);
 }
 
 class FFDesignTokens {

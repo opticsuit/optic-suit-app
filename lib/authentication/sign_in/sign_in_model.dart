@@ -60,6 +60,8 @@ class SignInModel extends FlutterFlowModel<SignInWidget> {
 
   // Stores action output result for [Backend Call - API (WooLogin)] action in Button widget.
   ApiCallResponse? wooLoginDslRes0;
+  // Stores action output result for [Custom Action - getWooJwt] action in Button widget.
+  String? jwtAvailabilityTest;
 
   @override
   void initState(BuildContext context) {

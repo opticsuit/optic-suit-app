@@ -6,10 +6,12 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
 import '/backend/schema/structs/index.dart';
+import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -39,6 +41,15 @@ class _WishlistPageWidgetState extends State<WishlistPageWidget> {
 
     logFirebaseEvent('screen_view',
         parameters: {'screen_name': 'WishlistPage'});
+    // On page load action.
+    SchedulerBinding.instance.addPostFrameCallback((_) async {
+      logFirebaseEvent('WISHLIST_WishlistPage_ON_INIT_STATE');
+      logFirebaseEvent('WishlistPage_custom_action');
+      await actions.initializeCartToken(
+        context,
+      );
+    });
+
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
 
@@ -737,90 +748,44 @@ class _WishlistPageWidgetState extends State<WishlistPageWidget> {
                                                               .lensBlue,
                                                           size: 21.0,
                                                         ),
-                                                        onPressed: _model
-                                                                .addingItem!
-                                                            ? null
-                                                            : () async {
-                                                                logFirebaseEvent(
-                                                                    'WISHLIST_PAGE_PAGE_IconButton_ON_TAP');
-                                                                var _shouldSetState =
-                                                                    false;
-                                                                if (FFAppState()
-                                                                        .cartToken ==
-                                                                    '') {
-                                                                  logFirebaseEvent(
-                                                                      'IconButton_update_page_state');
-                                                                  _model.cartMessage =
-                                                                      'Cart session is not ready. Please try again.';
-                                                                  safeSetState(
-                                                                      () {});
-                                                                  if (_shouldSetState)
+                                                        onPressed:
+                                                            _model.addingItem!
+                                                                ? null
+                                                                : () async {
+                                                                    logFirebaseEvent(
+                                                                        'WISHLIST_PAGE_PAGE_IconButton_ON_TAP');
+                                                                    logFirebaseEvent(
+                                                                        'IconButton_update_page_state');
+                                                                    _model.addingItem =
+                                                                        true;
                                                                     safeSetState(
                                                                         () {});
-                                                                  return;
-                                                                }
-                                                                logFirebaseEvent(
-                                                                    'IconButton_update_page_state');
-                                                                _model.addingItem =
-                                                                    true;
-                                                                safeSetState(
-                                                                    () {});
-                                                                logFirebaseEvent(
-                                                                    'IconButton_backend_call');
-                                                                _model.addToCartDslRes0 =
-                                                                    await AddToCartCall
-                                                                        .call(
-                                                                  quantity: 1,
-                                                                  id: productIdItem,
-                                                                  cartToken:
+                                                                    logFirebaseEvent(
+                                                                        'IconButton_custom_action');
+                                                                    await actions
+                                                                        .wooAddCartItem(
+                                                                      context,
+                                                                      productIdItem,
+                                                                      1,
                                                                       FFAppState()
                                                                           .cartToken,
-                                                                );
-
-                                                                _shouldSetState =
-                                                                    true;
-                                                                if ((_model
-                                                                        .addToCartDslRes0
-                                                                        ?.succeeded ??
-                                                                    true)) {
-                                                                  logFirebaseEvent(
-                                                                      'IconButton_update_app_state');
-                                                                  FFAppState()
-                                                                      .removeFromWishlistProductIds(
-                                                                          productIdItem);
-                                                                  safeSetState(
-                                                                      () {});
-                                                                  logFirebaseEvent(
-                                                                      'IconButton_update_page_state');
-                                                                  _model.addingItem =
-                                                                      false;
-                                                                  safeSetState(
-                                                                      () {});
-                                                                  logFirebaseEvent(
-                                                                      'IconButton_update_page_state');
-                                                                  _model.cartMessage =
-                                                                      'Added to cart';
-                                                                  safeSetState(
-                                                                      () {});
-                                                                } else {
-                                                                  logFirebaseEvent(
-                                                                      'IconButton_update_page_state');
-                                                                  _model.addingItem =
-                                                                      false;
-                                                                  safeSetState(
-                                                                      () {});
-                                                                  logFirebaseEvent(
-                                                                      'IconButton_update_page_state');
-                                                                  _model.cartMessage =
-                                                                      'Could not add this item. Please try again.';
-                                                                  safeSetState(
-                                                                      () {});
-                                                                }
-
-                                                                if (_shouldSetState)
-                                                                  safeSetState(
-                                                                      () {});
-                                                              },
+                                                                      false,
+                                                                      '',
+                                                                      '',
+                                                                      '',
+                                                                      '',
+                                                                      '',
+                                                                      '',
+                                                                      '',
+                                                                      '',
+                                                                      '',
+                                                                      '',
+                                                                      '',
+                                                                      '',
+                                                                      '',
+                                                                      '',
+                                                                    );
+                                                                  },
                                                       ),
                                                       Builder(
                                                         builder: (context) =>
