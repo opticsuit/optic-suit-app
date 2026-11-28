@@ -13,6 +13,7 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import 'flutter_flow/flutter_flow_util.dart';
 import 'flutter_flow/internationalization.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:google_nav_bar/google_nav_bar.dart';
 import 'flutter_flow/nav/nav.dart';
 import 'index.dart';
 
@@ -22,8 +23,6 @@ void main() async {
   usePathUrlStrategy();
 
   await initFirebase();
-
-  await FlutterFlowTheme.initialize();
 
   final appState = FFAppState(); // Initialize FFAppState
   await appState.initializePersistedState();
@@ -55,7 +54,7 @@ class MyAppScrollBehavior extends MaterialScrollBehavior {
 class _MyAppState extends State<MyApp> {
   Locale? _locale;
 
-  ThemeMode _themeMode = FlutterFlowTheme.themeMode;
+  ThemeMode _themeMode = ThemeMode.system;
 
   late AppStateNotifier _appStateNotifier;
   late GoRouter _router;
@@ -106,7 +105,6 @@ class _MyAppState extends State<MyApp> {
 
   void setThemeMode(ThemeMode mode) => safeSetState(() {
         _themeMode = mode;
-        FlutterFlowTheme.saveThemeMode(mode);
       });
 
   @override
@@ -129,10 +127,6 @@ class _MyAppState extends State<MyApp> {
       ],
       theme: ThemeData(
         brightness: Brightness.light,
-        useMaterial3: false,
-      ),
-      darkTheme: ThemeData(
-        brightness: Brightness.dark,
         useMaterial3: false,
       ),
       themeMode: _themeMode,
@@ -159,7 +153,7 @@ class NavBarPage extends StatefulWidget {
 
 /// This is the private State class that goes with NavBarPage.
 class _NavBarPageState extends State<NavBarPage> {
-  String _currentPageName = 'OpticSuitHomePage';
+  String _currentPageName = 'OpticSuitNewHomePage';
   late Widget? _currentPage;
 
   @override
@@ -172,55 +166,62 @@ class _NavBarPageState extends State<NavBarPage> {
   @override
   Widget build(BuildContext context) {
     final tabs = {
-      'Profile': ProfileWidget(),
-      'OpticSuitHomePage': OpticSuitHomePageWidget(),
+      'OpticSuitNewHomePage': OpticSuitNewHomePageWidget(),
+      'ProductCategory': ProductCategoryWidget(),
+      'MyCartPage': MyCartPageWidget(),
       'Shop': ShopWidget(),
+      'Profile': ProfileWidget(),
     };
     final currentIndex = tabs.keys.toList().indexOf(_currentPageName);
 
     return Scaffold(
       resizeToAvoidBottomInset: !widget.disableResizeToAvoidBottomInset,
       body: _currentPage ?? tabs[_currentPageName],
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: currentIndex,
-        onTap: (i) => safeSetState(() {
-          _currentPage = null;
-          _currentPageName = tabs.keys.toList()[i];
-        }),
-        backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
-        selectedItemColor: Color(0xFF173177),
-        unselectedItemColor: FlutterFlowTheme.of(context).secondaryText,
-        showSelectedLabels: true,
-        showUnselectedLabels: true,
-        type: BottomNavigationBarType.fixed,
-        items: <BottomNavigationBarItem>[
-          BottomNavigationBarItem(
-            icon: Icon(
-              Icons.person_outline_rounded,
-              size: 24.0,
-            ),
-            activeIcon: Icon(
-              Icons.person_rounded,
-              size: 24.0,
-            ),
-            label: 'Profile',
-            tooltip: '',
+      bottomNavigationBar: Container(
+        color: Colors.white,
+        child: SafeArea(
+          child: GNav(
+            selectedIndex: currentIndex,
+            onTabChange: (i) => safeSetState(() {
+              _currentPage = null;
+              _currentPageName = tabs.keys.toList()[i];
+            }),
+            backgroundColor: Colors.white,
+            color: Color(0xFF8A94A6),
+            activeColor: Color(0xFF1F3A87),
+            tabBackgroundColor: Color(0x00000000),
+            tabBorderRadius: 100.0,
+            tabMargin: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 0.0),
+            padding: EdgeInsetsDirectional.fromSTEB(5.0, 10.0, 5.0, 10.0),
+            gap: 5.0,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            duration: Duration(milliseconds: 500),
+            haptic: false,
+            tabs: [
+              GButton(
+                icon: Icons.home,
+                text: '',
+              ),
+              GButton(
+                icon: Icons.grid_view,
+                text: 'Category',
+              ),
+              GButton(
+                icon: Icons.shopping_cart_outlined,
+                text: 'Cart',
+              ),
+              GButton(
+                icon: Icons.shopping_bag,
+                text: 'Shop',
+              ),
+              GButton(
+                icon: currentIndex == 4 ? Icons.person_rounded : Icons.person,
+                text: 'Profile',
+                iconSize: 24.0,
+              )
+            ],
           ),
-          BottomNavigationBarItem(
-            icon: Icon(
-              Icons.home,
-            ),
-            label: 'Home',
-            tooltip: '',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(
-              Icons.shopping_bag,
-            ),
-            label: '',
-            tooltip: '',
-          )
-        ],
+        ),
       ),
     );
   }

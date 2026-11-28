@@ -5,7 +5,6 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
-import '/backend/schema/structs/index.dart';
 import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
@@ -49,7 +48,11 @@ class MyCartPageModel extends FlutterFlowModel<MyCartPageWidget> {
 
   String? cartTotal = '0';
 
+  String? cartTax = '0';
+
   String? cartCurrencySymbol = '₹';
+
+  bool? checkingCheckoutAddress = false;
 
   ///  State fields for stateful widgets in this page.
 
@@ -64,6 +67,10 @@ class MyCartPageModel extends FlutterFlowModel<MyCartPageWidget> {
   TextEditingController? couponCodeInputTextController;
   String? Function(BuildContext, String?)?
       couponCodeInputTextControllerValidator;
+  // Stores action output result for [Custom Action - getWooJwt] action in Button widget.
+  String? cartCheckoutJwt;
+  // Stores action output result for [Backend Call - API (GetShippingAddress)] action in Button widget.
+  ApiCallResponse? cartCheckoutAddress;
 
   @override
   void initState(BuildContext context) {}
@@ -93,13 +100,6 @@ class MyCartPageModel extends FlutterFlowModel<MyCartPageWidget> {
     logFirebaseEvent('updateCartQuantity_update_page_state');
     cartUpdateError = '';
     updatePage(() {});
-    logFirebaseEvent('updateCartQuantity_custom_action');
-    await actions.wooUpdateCartItem(
-      context,
-      itemKey!,
-      functions.wooUpdatedCartQuantity(currentQuantity!, delta!),
-      FFAppState().cartToken,
-    );
     logFirebaseEvent('updateCartQuantity_backend_call');
     updateCartItemDslRes0 = await UpdateCartItemCall.call(
       key: itemKey,
@@ -133,28 +133,23 @@ class MyCartPageModel extends FlutterFlowModel<MyCartPageWidget> {
         FFAppState().cartBadgeCount = cartItemCount!;
         updatePage(() {});
         logFirebaseEvent('updateCartQuantity_update_page_state');
-        cartSubtotal =
-            WooCartResponseStruct.maybeFromMap((getCartDslRes1?.jsonBody ?? ''))
-                ?.totals
-                ?.totalItems;
+        cartSubtotal = functions
+            .wooCartMajorItemsIncludingTax((getCartDslRes1?.jsonBody ?? ''));
         updatePage(() {});
         logFirebaseEvent('updateCartQuantity_update_page_state');
-        cartDelivery =
-            WooCartResponseStruct.maybeFromMap((getCartDslRes1?.jsonBody ?? ''))
-                ?.totals
-                ?.totalShipping;
+        cartDelivery = functions.wooCartMajorAmount(
+            (getCartDslRes1?.jsonBody ?? ''), 'total_shipping');
         updatePage(() {});
         logFirebaseEvent('updateCartQuantity_update_page_state');
-        cartDiscount =
-            WooCartResponseStruct.maybeFromMap((getCartDslRes1?.jsonBody ?? ''))
-                ?.totals
-                ?.totalDiscount;
+        cartDiscount = functions.wooCartMajorAmount(
+            (getCartDslRes1?.jsonBody ?? ''), 'total_discount');
         updatePage(() {});
         logFirebaseEvent('updateCartQuantity_update_page_state');
         cartTotal =
-            WooCartResponseStruct.maybeFromMap((getCartDslRes1?.jsonBody ?? ''))
-                ?.totals
-                ?.totalPrice;
+            functions.wooCartSummaryTotal((getCartDslRes1?.jsonBody ?? ''));
+        updatePage(() {});
+        logFirebaseEvent('updateCartQuantity_update_page_state');
+        cartTax = functions.wooCartSummaryTax((getCartDslRes1?.jsonBody ?? ''));
         updatePage(() {});
         logFirebaseEvent('updateCartQuantity_update_page_state');
         loadingCart = false;

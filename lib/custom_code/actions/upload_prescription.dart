@@ -10,9 +10,11 @@ import 'package:flutter/material.dart' hide RepeatMode;
 // Begin custom action code
 // DO NOT REMOVE OR MODIFY THE CODE ABOVE!
 
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:image/image.dart' as img;
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
@@ -40,30 +42,75 @@ Future<String> uploadPrescription(
   }
 
   try {
+    var uploadBytes = Uint8List.fromList(bytes);
+    var uploadFilename = selectedFile.name?.trim().isNotEmpty == true
+        ? selectedFile.name!.trim()
+        : 'prescription';
+    final lowerFilename = uploadFilename.toLowerCase();
+    final isPdf = lowerFilename.endsWith('.pdf');
+    final isImage = lowerFilename.endsWith('.jpg') ||
+        lowerFilename.endsWith('.jpeg') ||
+        lowerFilename.endsWith('.png') ||
+        lowerFilename.endsWith('.heic') ||
+        lowerFilename.endsWith('.heif') ||
+        lowerFilename.endsWith('.webp');
+
+    if (isImage) {
+      final decoded = img.decodeImage(uploadBytes);
+      if (decoded == null) {
+        return result(
+            statusCode: 415,
+            errorMessage: 'This image format could not be compressed');
+      }
+      final longestSide =
+          decoded.width > decoded.height ? decoded.width : decoded.height;
+      final resized = longestSide > 1600
+          ? img.copyResize(
+              decoded,
+              width: (decoded.width * 1600 / longestSide).round(),
+              height: (decoded.height * 1600 / longestSide).round(),
+            )
+          : decoded;
+      uploadBytes = Uint8List.fromList(img.encodeJpg(resized, quality: 80));
+      final baseName = uploadFilename.replaceFirst(RegExp(r'\.[^.]+$'), '');
+      uploadFilename = '$baseName.jpg';
+    }
+
+    if (uploadBytes.length > 5 * 1024 * 1024) {
+      return result(
+        statusCode: 413,
+        errorMessage:
+            'This file is too large. Please choose a file smaller than 5 MB.',
+      );
+    }
+
     final uri = Uri.parse('https://opticsuit.com/api/upload.php');
     final request = http.MultipartRequest('POST', uri)
       ..headers['Authorization'] = 'Bearer $token'
       ..files.add(
         http.MultipartFile.fromBytes(
           'file',
-          Uint8List.fromList(bytes),
-          filename: (selectedFile.name?.trim().isNotEmpty ?? false)
-              ? selectedFile.name!.trim()
-              : 'prescription',
-          contentType: selectedFile.name?.toLowerCase().endsWith('.jpg') ==
-                      true ||
-                  selectedFile.name?.toLowerCase().endsWith('.jpeg') == true
+          uploadBytes,
+          filename: uploadFilename,
+          contentType: isImage
               ? MediaType('image', 'jpeg')
-              : selectedFile.name?.toLowerCase().endsWith('.png') == true
-                  ? MediaType('image', 'png')
-                  : selectedFile.name?.toLowerCase().endsWith('.pdf') == true
-                      ? MediaType('application', 'pdf')
-                      : null,
+              : lowerFilename.endsWith('.jpg') ||
+                      lowerFilename.endsWith('.jpeg')
+                  ? MediaType('image', 'jpeg')
+                  : lowerFilename.endsWith('.png')
+                      ? MediaType('image', 'png')
+                      : isPdf
+                          ? MediaType('application', 'pdf')
+                          : null,
         ),
       );
 
-    final streamedResponse = await request.send();
-    final response = await http.Response.fromStream(streamedResponse);
+    final streamedResponse = await request.send().timeout(
+          const Duration(seconds: 60),
+        );
+    final response = await http.Response.fromStream(streamedResponse).timeout(
+      const Duration(seconds: 60),
+    );
     final dynamic decoded = jsonDecode(response.body);
     final body = decoded is Map ? decoded : <String, dynamic>{};
     var safeServerMessage = (body['error'] ??
@@ -101,12 +148,16 @@ Future<String> uploadPrescription(
       return result(
         statusCode: response.statusCode,
         success: true,
-        fileId: fileId.trim(),
+        fileId:
+            '${fileId.trim()}~${(selectedFile.name ?? 'prescription').replaceAll('~', ' ')}',
       );
     }
     return result(
         statusCode: response.statusCode, errorMessage: safeServerMessage);
+  } on TimeoutException {
+    return result(
+        statusCode: 408, errorMessage: 'Upload timed out after 60 seconds');
   } catch (error) {
-    return result(errorMessage: error.toString());
+    return result(statusCode: 0, errorMessage: error.toString());
   }
 }

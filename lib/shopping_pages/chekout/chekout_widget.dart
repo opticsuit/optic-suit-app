@@ -262,19 +262,18 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
         }
       }
 
-      logFirebaseEvent('Chekout_custom_action');
-      await actions.initializeCartToken(
-        context,
-      );
+      if (FFAppState().cartToken == '') {
+        logFirebaseEvent('Chekout_custom_action');
+        await actions.initializeCartToken(
+          context,
+        );
+      }
       logFirebaseEvent('Chekout_backend_call');
       _model.checkoutCart = await GetCartCall.call(
         cartToken: FFAppState().cartToken,
       );
 
       if ((_model.checkoutCart?.succeeded ?? true)) {
-        logFirebaseEvent('Chekout_update_page_state');
-        _model.loadingCart = false;
-        safeSetState(() {});
         logFirebaseEvent('Chekout_update_page_state');
         _model.cartItems = GetCartCall.items(
           (_model.checkoutCart?.jsonBody ?? ''),
@@ -283,27 +282,35 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
             .cast<dynamic>();
         safeSetState(() {});
         logFirebaseEvent('Chekout_update_page_state');
-        _model.cartSubtotal = functions.wooCartTotalValue(
-            (_model.checkoutCart?.jsonBody ?? ''), 'total_items');
+        _model.cartSubtotal = functions.wooCartMajorItemsIncludingTax(
+            (_model.checkoutCart?.jsonBody ?? ''));
         safeSetState(() {});
         logFirebaseEvent('Chekout_update_page_state');
-        _model.cartDiscount = functions.wooCartTotalValue(
+        _model.cartDiscount = functions.wooCartMajorAmount(
             (_model.checkoutCart?.jsonBody ?? ''), 'total_discount');
         safeSetState(() {});
         logFirebaseEvent('Chekout_update_page_state');
-        _model.cartShipping = functions.wooCartTotalValue(
+        _model.cartShipping = functions.wooCartMajorAmount(
             (_model.checkoutCart?.jsonBody ?? ''), 'total_shipping');
         safeSetState(() {});
         logFirebaseEvent('Chekout_update_page_state');
-        _model.cartTax =
-            functions.wooCartTaxValue((_model.checkoutCart?.jsonBody ?? ''));
+        _model.cartCodCharge = functions
+            .wooCartCodChargeValue((_model.checkoutCart?.jsonBody ?? ''));
+        safeSetState(() {});
+        logFirebaseEvent('Chekout_update_page_state');
+        _model.cartTax = functions
+            .wooCartMajorTaxAmount((_model.checkoutCart?.jsonBody ?? ''));
         safeSetState(() {});
         logFirebaseEvent('Chekout_update_page_state');
         _model.hasTax = functions.hasPositiveAmount(_model.cartTax!);
         safeSetState(() {});
         logFirebaseEvent('Chekout_update_page_state');
-        _model.cartTotal = functions.wooCartTotalValue(
-            (_model.checkoutCart?.jsonBody ?? ''), 'total_price');
+        _model.cartTotal = functions.checkoutPayableMinorUnits(
+            _model.cartSubtotal,
+            _model.cartShipping,
+            _model.cartDiscount,
+            _model.cartCodCharge,
+            _model.selectedPaymentMethod == 'cod');
         safeSetState(() {});
         logFirebaseEvent('Chekout_update_page_state');
         _model.currencySymbol = functions.wooCartTotalValue(
@@ -319,12 +326,72 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
           (_model.checkoutCart?.jsonBody ?? ''),
         )?.toList());
         safeSetState(() {});
+        logFirebaseEvent('Chekout_update_page_state');
+        _model.loadingCart = false;
+        safeSetState(() {});
+        logFirebaseEvent('Chekout_update_page_state');
+        _model.totalsFailed = false;
+        safeSetState(() {});
+        logFirebaseEvent('Chekout_update_page_state');
+        _model.totalsErrorMessage = '';
+        safeSetState(() {});
+        if ((_model.cartItems.toList().isEmpty)!) {
+          logFirebaseEvent('Chekout_update_page_state');
+          _model.loadingTotals = false;
+          safeSetState(() {});
+          logFirebaseEvent('Chekout_update_page_state');
+          _model.totalsLoaded = true;
+          safeSetState(() {});
+          return;
+        }
+        logFirebaseEvent('Chekout_update_page_state');
+        _model.loadingTotals = false;
+        safeSetState(() {});
+        logFirebaseEvent('Chekout_update_page_state');
+        _model.totalsLoaded = true;
+        safeSetState(() {});
       } else {
         logFirebaseEvent('Chekout_update_page_state');
         _model.loadingCart = false;
         safeSetState(() {});
         logFirebaseEvent('Chekout_update_page_state');
         _model.cartFailed = true;
+        safeSetState(() {});
+        logFirebaseEvent('Chekout_update_page_state');
+        _model.loadingTotals = false;
+        safeSetState(() {});
+        logFirebaseEvent('Chekout_update_page_state');
+        _model.totalsLoaded = false;
+        safeSetState(() {});
+        logFirebaseEvent('Chekout_update_page_state');
+        _model.totalsFailed = true;
+        safeSetState(() {});
+        logFirebaseEvent('Chekout_update_page_state');
+        _model.totalsErrorMessage =
+            'HTTP ${(_model.checkoutCart?.statusCode ?? 200).toString()}, ${valueOrDefault<String>(
+          GetCartCall.errorCode(
+            (_model.checkoutCart?.jsonBody ?? ''),
+          ),
+          'request_failed',
+        )}: ${(GetCartCall.errorMessage(
+                  (_model.checkoutCart?.jsonBody ?? ''),
+                ) != null && GetCartCall.errorMessage(
+                  (_model.checkoutCart?.jsonBody ?? ''),
+                ) != '' ? GetCartCall.errorMessage(
+                (_model.checkoutCart?.jsonBody ?? ''),
+              ) : (_model.checkoutCart?.exceptionMessage ?? '')) != null && (GetCartCall.errorMessage(
+                  (_model.checkoutCart?.jsonBody ?? ''),
+                ) != null && GetCartCall.errorMessage(
+                  (_model.checkoutCart?.jsonBody ?? ''),
+                ) != '' ? GetCartCall.errorMessage(
+                (_model.checkoutCart?.jsonBody ?? ''),
+              ) : (_model.checkoutCart?.exceptionMessage ?? '')) != '' ? (GetCartCall.errorMessage(
+                  (_model.checkoutCart?.jsonBody ?? ''),
+                ) != null && GetCartCall.errorMessage(
+                  (_model.checkoutCart?.jsonBody ?? ''),
+                ) != '' ? GetCartCall.errorMessage(
+                (_model.checkoutCart?.jsonBody ?? ''),
+              ) : (_model.checkoutCart?.exceptionMessage ?? '')) : (_model.checkoutCart?.bodyText ?? '')}';
         safeSetState(() {});
       }
     });
@@ -923,11 +990,13 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
                                   ),
                             ),
                           if (valueOrDefault<bool>(
-                            _model.cartFailed,
+                            _model.totalsFailed,
                             false,
                           ))
                             Text(
-                              'Cart could not be loaded. Return to your cart and try again.',
+                              _model.totalsErrorMessage != ''
+                                  ? _model.totalsErrorMessage!
+                                  : 'Cart totals could not be loaded. Retry the request.',
                               style: FlutterFlowTheme.of(context)
                                   .bodyMedium
                                   .override(
@@ -950,8 +1019,33 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
                                   ),
                             ),
                           if (valueOrDefault<bool>(
+                            _model.totalsFailed,
+                            false,
+                          ))
+                            FFButtonWidget(
+                              onPressed: () async {
+                                logFirebaseEvent('CHEKOUT_PAGE_Button_ON_TAP');
+                                logFirebaseEvent('Button_navigate_to');
+                                if (Navigator.of(context).canPop()) {
+                                  context.pop();
+                                }
+                                context.pushNamed(ChekoutWidget.routeName);
+                              },
+                              text: 'Retry totals',
+                              options: FFButtonOptions(
+                                padding: EdgeInsetsDirectional.fromSTEB(
+                                    0.0, 0.0, 0.0, 0.0),
+                                iconPadding: EdgeInsetsDirectional.fromSTEB(
+                                    0.0, 0.0, 0.0, 0.0),
+                                color: FlutterFlowTheme.of(context).lensBlue,
+                                textStyle: TextStyle(
+                                  color: Colors.white,
+                                ),
+                                borderRadius: BorderRadius.circular(8.0),
+                              ),
+                            ),
+                          if (valueOrDefault<bool>(
                             !_model.loadingCart! &&
-                                !_model.cartFailed! &&
                                 (_model.cartItems.length == 0),
                             false,
                           ))
@@ -980,7 +1074,9 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
                                   ),
                             ),
                           if (valueOrDefault<bool>(
-                            !_model.loadingCart! && !_model.cartFailed!,
+                            !_model.loadingCart! &&
+                                !_model.cartFailed! &&
+                                (_model.cartItems.length > 0),
                             false,
                           ))
                             Builder(
@@ -1674,7 +1770,7 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
                                             ),
                                             Text(
                                               functions.formatWooPrice(
-                                                  functions.wooCartItemPrice(
+                                                  functions.cartLineUnitPrice(
                                                       cartItemItem),
                                                   _model.currencySymbol)!,
                                               style:
@@ -1718,29 +1814,6 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
                                 );
                               },
                             ),
-                          Text(
-                            'Frame, lens and prescription selections appear when supplied in the WooCommerce cart.',
-                            style: FlutterFlowTheme.of(context)
-                                .labelSmall
-                                .override(
-                                  font: GoogleFonts.inter(
-                                    fontWeight: FlutterFlowTheme.of(context)
-                                        .labelSmall
-                                        .fontWeight,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .labelSmall
-                                        .fontStyle,
-                                  ),
-                                  color: FlutterFlowTheme.of(context).lensMuted,
-                                  letterSpacing: 0.0,
-                                  fontWeight: FlutterFlowTheme.of(context)
-                                      .labelSmall
-                                      .fontWeight,
-                                  fontStyle: FlutterFlowTheme.of(context)
-                                      .labelSmall
-                                      .fontStyle,
-                                ),
-                          ),
                         ].divide(SizedBox(height: 12.0)),
                       ),
                       Column(
@@ -1774,6 +1847,34 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
                                       .fontStyle,
                                 ),
                           ),
+                          if (valueOrDefault<bool>(
+                            _model.loadingTotals,
+                            false,
+                          ))
+                            Text(
+                              'Loading price details...',
+                              style: FlutterFlowTheme.of(context)
+                                  .bodySmall
+                                  .override(
+                                    font: GoogleFonts.inter(
+                                      fontWeight: FlutterFlowTheme.of(context)
+                                          .bodySmall
+                                          .fontWeight,
+                                      fontStyle: FlutterFlowTheme.of(context)
+                                          .bodySmall
+                                          .fontStyle,
+                                    ),
+                                    color:
+                                        FlutterFlowTheme.of(context).lensMuted,
+                                    letterSpacing: 0.0,
+                                    fontWeight: FlutterFlowTheme.of(context)
+                                        .bodySmall
+                                        .fontWeight,
+                                    fontStyle: FlutterFlowTheme.of(context)
+                                        .bodySmall
+                                        .fontStyle,
+                                  ),
+                            ),
                           Row(
                             mainAxisSize: MainAxisSize.max,
                             mainAxisAlignment:
@@ -1915,187 +2016,9 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
                                       .fontStyle,
                                 ),
                           ),
-                          Row(
-                            mainAxisSize: MainAxisSize.max,
-                            mainAxisAlignment:
-                                (FFMainAxisAlignment.start).flutterValue,
-                            crossAxisAlignment:
-                                (FFCrossAxisAlignment.center).flutterValue,
-                            textBaseline: TextBaseline.alphabetic,
-                            children: [
-                              Text(
-                                'Subtotal',
-                                style: FlutterFlowTheme.of(context)
-                                    .bodyMedium
-                                    .override(
-                                      font: GoogleFonts.inter(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontStyle,
-                                      ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .checkoutMuted,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontStyle,
-                                    ),
-                              ),
-                              Spacer(),
-                              Text(
-                                functions.formatWooPrice(_model.cartSubtotal,
-                                    _model.currencySymbol)!,
-                                style: FlutterFlowTheme.of(context)
-                                    .bodyMedium
-                                    .override(
-                                      font: GoogleFonts.inter(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontStyle,
-                                      ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .checkoutNavy,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontStyle,
-                                    ),
-                              ),
-                            ],
-                          ),
-                          Row(
-                            mainAxisSize: MainAxisSize.max,
-                            mainAxisAlignment:
-                                (FFMainAxisAlignment.start).flutterValue,
-                            crossAxisAlignment:
-                                (FFCrossAxisAlignment.center).flutterValue,
-                            textBaseline: TextBaseline.alphabetic,
-                            children: [
-                              Text(
-                                'Discount',
-                                style: FlutterFlowTheme.of(context)
-                                    .bodyMedium
-                                    .override(
-                                      font: GoogleFonts.inter(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontStyle,
-                                      ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .checkoutMuted,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontStyle,
-                                    ),
-                              ),
-                              Spacer(),
-                              Text(
-                                functions.formatWooPrice(_model.cartDiscount,
-                                    _model.currencySymbol)!,
-                                style: FlutterFlowTheme.of(context)
-                                    .bodyMedium
-                                    .override(
-                                      font: GoogleFonts.inter(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontStyle,
-                                      ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .checkoutNavy,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontStyle,
-                                    ),
-                              ),
-                            ],
-                          ),
-                          Row(
-                            mainAxisSize: MainAxisSize.max,
-                            mainAxisAlignment:
-                                (FFMainAxisAlignment.start).flutterValue,
-                            crossAxisAlignment:
-                                (FFCrossAxisAlignment.center).flutterValue,
-                            textBaseline: TextBaseline.alphabetic,
-                            children: [
-                              Text(
-                                'Delivery',
-                                style: FlutterFlowTheme.of(context)
-                                    .bodyMedium
-                                    .override(
-                                      font: GoogleFonts.inter(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontStyle,
-                                      ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .checkoutMuted,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontStyle,
-                                    ),
-                              ),
-                              Spacer(),
-                              Text(
-                                functions.formatWooPrice(_model.cartShipping,
-                                    _model.currencySymbol)!,
-                                style: FlutterFlowTheme.of(context)
-                                    .bodyMedium
-                                    .override(
-                                      font: GoogleFonts.inter(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontStyle,
-                                      ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .checkoutNavy,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontStyle,
-                                    ),
-                              ),
-                            ],
-                          ),
-                          if (_model.cartTax != '')
+                          if (_model.totalsLoaded! &&
+                              !_model.loadingTotals! &&
+                              (_model.cartItems.toList().isNotEmpty)!)
                             Row(
                               mainAxisSize: MainAxisSize.max,
                               mainAxisAlignment:
@@ -2105,7 +2028,7 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
                               textBaseline: TextBaseline.alphabetic,
                               children: [
                                 Text(
-                                  'GST (included in prices)',
+                                  'Items (incl. GST)',
                                   style: FlutterFlowTheme.of(context)
                                       .bodyMedium
                                       .override(
@@ -2132,8 +2055,215 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
                                 ),
                                 Spacer(),
                                 Text(
-                                  functions.formatWooPrice(
-                                      _model.cartTax, _model.currencySymbol)!,
+                                  functions.formatCheckoutMajorPrice(
+                                      _model.cartSubtotal,
+                                      _model.currencySymbol),
+                                  style: FlutterFlowTheme.of(context)
+                                      .bodyMedium
+                                      .override(
+                                        font: GoogleFonts.inter(
+                                          fontWeight:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodyMedium
+                                                  .fontWeight,
+                                          fontStyle:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodyMedium
+                                                  .fontStyle,
+                                        ),
+                                        color: FlutterFlowTheme.of(context)
+                                            .checkoutNavy,
+                                        letterSpacing: 0.0,
+                                        fontWeight: FlutterFlowTheme.of(context)
+                                            .bodyMedium
+                                            .fontWeight,
+                                        fontStyle: FlutterFlowTheme.of(context)
+                                            .bodyMedium
+                                            .fontStyle,
+                                      ),
+                                ),
+                              ],
+                            ),
+                          if (_model.totalsLoaded! &&
+                              !_model.loadingTotals! &&
+                              functions.hasPositiveAmount(_model.cartDiscount!))
+                            Row(
+                              mainAxisSize: MainAxisSize.max,
+                              mainAxisAlignment:
+                                  (FFMainAxisAlignment.start).flutterValue,
+                              crossAxisAlignment:
+                                  (FFCrossAxisAlignment.center).flutterValue,
+                              textBaseline: TextBaseline.alphabetic,
+                              children: [
+                                Text(
+                                  'Discount',
+                                  style: FlutterFlowTheme.of(context)
+                                      .bodyMedium
+                                      .override(
+                                        font: GoogleFonts.inter(
+                                          fontWeight:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodyMedium
+                                                  .fontWeight,
+                                          fontStyle:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodyMedium
+                                                  .fontStyle,
+                                        ),
+                                        color: FlutterFlowTheme.of(context)
+                                            .checkoutMuted,
+                                        letterSpacing: 0.0,
+                                        fontWeight: FlutterFlowTheme.of(context)
+                                            .bodyMedium
+                                            .fontWeight,
+                                        fontStyle: FlutterFlowTheme.of(context)
+                                            .bodyMedium
+                                            .fontStyle,
+                                      ),
+                                ),
+                                Spacer(),
+                                Text(
+                                  functions.formatCheckoutMajorPrice(
+                                      _model.cartDiscount,
+                                      _model.currencySymbol),
+                                  style: FlutterFlowTheme.of(context)
+                                      .bodyMedium
+                                      .override(
+                                        font: GoogleFonts.inter(
+                                          fontWeight:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodyMedium
+                                                  .fontWeight,
+                                          fontStyle:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodyMedium
+                                                  .fontStyle,
+                                        ),
+                                        color: FlutterFlowTheme.of(context)
+                                            .checkoutNavy,
+                                        letterSpacing: 0.0,
+                                        fontWeight: FlutterFlowTheme.of(context)
+                                            .bodyMedium
+                                            .fontWeight,
+                                        fontStyle: FlutterFlowTheme.of(context)
+                                            .bodyMedium
+                                            .fontStyle,
+                                      ),
+                                ),
+                              ],
+                            ),
+                          if (_model.totalsLoaded! &&
+                              !_model.loadingTotals! &&
+                              (_model.cartItems.toList().isNotEmpty)!)
+                            Row(
+                              mainAxisSize: MainAxisSize.max,
+                              mainAxisAlignment:
+                                  (FFMainAxisAlignment.start).flutterValue,
+                              crossAxisAlignment:
+                                  (FFCrossAxisAlignment.center).flutterValue,
+                              textBaseline: TextBaseline.alphabetic,
+                              children: [
+                                Text(
+                                  'Delivery',
+                                  style: FlutterFlowTheme.of(context)
+                                      .bodyMedium
+                                      .override(
+                                        font: GoogleFonts.inter(
+                                          fontWeight:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodyMedium
+                                                  .fontWeight,
+                                          fontStyle:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodyMedium
+                                                  .fontStyle,
+                                        ),
+                                        color: FlutterFlowTheme.of(context)
+                                            .checkoutMuted,
+                                        letterSpacing: 0.0,
+                                        fontWeight: FlutterFlowTheme.of(context)
+                                            .bodyMedium
+                                            .fontWeight,
+                                        fontStyle: FlutterFlowTheme.of(context)
+                                            .bodyMedium
+                                            .fontStyle,
+                                      ),
+                                ),
+                                Spacer(),
+                                Text(
+                                  functions.formatCheckoutMajorPrice(
+                                      _model.cartShipping,
+                                      _model.currencySymbol),
+                                  style: FlutterFlowTheme.of(context)
+                                      .bodyMedium
+                                      .override(
+                                        font: GoogleFonts.inter(
+                                          fontWeight:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodyMedium
+                                                  .fontWeight,
+                                          fontStyle:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodyMedium
+                                                  .fontStyle,
+                                        ),
+                                        color: FlutterFlowTheme.of(context)
+                                            .checkoutNavy,
+                                        letterSpacing: 0.0,
+                                        fontWeight: FlutterFlowTheme.of(context)
+                                            .bodyMedium
+                                            .fontWeight,
+                                        fontStyle: FlutterFlowTheme.of(context)
+                                            .bodyMedium
+                                            .fontStyle,
+                                      ),
+                                ),
+                              ],
+                            ),
+                          if (_model.totalsLoaded! &&
+                              !_model.loadingTotals! &&
+                              (_model.selectedPaymentMethod == 'cod') &&
+                              functions
+                                  .hasPositiveAmount(_model.cartCodCharge!))
+                            Row(
+                              mainAxisSize: MainAxisSize.max,
+                              mainAxisAlignment:
+                                  (FFMainAxisAlignment.start).flutterValue,
+                              crossAxisAlignment:
+                                  (FFCrossAxisAlignment.center).flutterValue,
+                              textBaseline: TextBaseline.alphabetic,
+                              children: [
+                                Text(
+                                  'COD charge',
+                                  style: FlutterFlowTheme.of(context)
+                                      .bodyMedium
+                                      .override(
+                                        font: GoogleFonts.inter(
+                                          fontWeight:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodyMedium
+                                                  .fontWeight,
+                                          fontStyle:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodyMedium
+                                                  .fontStyle,
+                                        ),
+                                        color: FlutterFlowTheme.of(context)
+                                            .checkoutMuted,
+                                        letterSpacing: 0.0,
+                                        fontWeight: FlutterFlowTheme.of(context)
+                                            .bodyMedium
+                                            .fontWeight,
+                                        fontStyle: FlutterFlowTheme.of(context)
+                                            .bodyMedium
+                                            .fontStyle,
+                                      ),
+                                ),
+                                Spacer(),
+                                Text(
+                                  functions.formatCheckoutMajorPrice(
+                                      _model.cartCodCharge,
+                                      _model.currencySymbol),
                                   style: FlutterFlowTheme.of(context)
                                       .bodyMedium
                                       .override(
@@ -2165,20 +2295,35 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
                             thickness: 1.0,
                             color: FlutterFlowTheme.of(context).lensBorder,
                           ),
-                          Row(
-                            mainAxisSize: MainAxisSize.max,
-                            mainAxisAlignment:
-                                (FFMainAxisAlignment.start).flutterValue,
-                            crossAxisAlignment:
-                                (FFCrossAxisAlignment.center).flutterValue,
-                            textBaseline: TextBaseline.alphabetic,
-                            children: [
-                              Text(
-                                'Total payable',
-                                style: FlutterFlowTheme.of(context)
-                                    .titleSmall
-                                    .override(
-                                      font: GoogleFonts.inter(
+                          if (_model.totalsLoaded! &&
+                              !_model.loadingTotals! &&
+                              (_model.cartItems.toList().isNotEmpty)!)
+                            Row(
+                              mainAxisSize: MainAxisSize.max,
+                              mainAxisAlignment:
+                                  (FFMainAxisAlignment.start).flutterValue,
+                              crossAxisAlignment:
+                                  (FFCrossAxisAlignment.center).flutterValue,
+                              textBaseline: TextBaseline.alphabetic,
+                              children: [
+                                Text(
+                                  'Total payable',
+                                  style: FlutterFlowTheme.of(context)
+                                      .titleSmall
+                                      .override(
+                                        font: GoogleFonts.inter(
+                                          fontWeight:
+                                              FlutterFlowTheme.of(context)
+                                                  .titleSmall
+                                                  .fontWeight,
+                                          fontStyle:
+                                              FlutterFlowTheme.of(context)
+                                                  .titleSmall
+                                                  .fontStyle,
+                                        ),
+                                        color: FlutterFlowTheme.of(context)
+                                            .checkoutNavy,
+                                        letterSpacing: 0.0,
                                         fontWeight: FlutterFlowTheme.of(context)
                                             .titleSmall
                                             .fontWeight,
@@ -2186,25 +2331,27 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
                                             .titleSmall
                                             .fontStyle,
                                       ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .checkoutNavy,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .titleSmall
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .titleSmall
-                                          .fontStyle,
-                                    ),
-                              ),
-                              Spacer(),
-                              Text(
-                                functions.formatWooPrice(
-                                    _model.cartTotal, _model.currencySymbol)!,
-                                style: FlutterFlowTheme.of(context)
-                                    .titleMedium
-                                    .override(
-                                      font: GoogleFonts.inter(
+                                ),
+                                Spacer(),
+                                Text(
+                                  functions.formatCheckoutMajorPrice(
+                                      _model.cartTotal, _model.currencySymbol),
+                                  style: FlutterFlowTheme.of(context)
+                                      .titleMedium
+                                      .override(
+                                        font: GoogleFonts.inter(
+                                          fontWeight:
+                                              FlutterFlowTheme.of(context)
+                                                  .titleMedium
+                                                  .fontWeight,
+                                          fontStyle:
+                                              FlutterFlowTheme.of(context)
+                                                  .titleMedium
+                                                  .fontStyle,
+                                        ),
+                                        color: FlutterFlowTheme.of(context)
+                                            .checkoutNavy,
+                                        letterSpacing: 0.0,
                                         fontWeight: FlutterFlowTheme.of(context)
                                             .titleMedium
                                             .fontWeight,
@@ -2212,19 +2359,36 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
                                             .titleMedium
                                             .fontStyle,
                                       ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .checkoutNavy,
-                                      letterSpacing: 0.0,
+                                ),
+                              ],
+                            ),
+                          if (_model.totalsLoaded! &&
+                              !_model.loadingTotals! &&
+                              _model.hasTax!)
+                            Text(
+                              'Includes GST ${functions.formatCheckoutMajorPrice(_model.cartTax, _model.currencySymbol)}',
+                              style: FlutterFlowTheme.of(context)
+                                  .labelSmall
+                                  .override(
+                                    font: GoogleFonts.inter(
                                       fontWeight: FlutterFlowTheme.of(context)
-                                          .titleMedium
+                                          .labelSmall
                                           .fontWeight,
                                       fontStyle: FlutterFlowTheme.of(context)
-                                          .titleMedium
+                                          .labelSmall
                                           .fontStyle,
                                     ),
-                              ),
-                            ],
-                          ),
+                                    color:
+                                        FlutterFlowTheme.of(context).lensMuted,
+                                    letterSpacing: 0.0,
+                                    fontWeight: FlutterFlowTheme.of(context)
+                                        .labelSmall
+                                        .fontWeight,
+                                    fontStyle: FlutterFlowTheme.of(context)
+                                        .labelSmall
+                                        .fontStyle,
+                                  ),
+                            ),
                         ].divide(SizedBox(height: 12.0)),
                       ),
                       Column(
@@ -2268,6 +2432,21 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
                               logFirebaseEvent('CHEKOUT_PAGE_Container_ON_TAP');
                               logFirebaseEvent('Container_update_page_state');
                               _model.selectedPaymentMethod = 'cod';
+                              safeSetState(() {});
+                              logFirebaseEvent('Container_update_page_state');
+                              _model.loadingTotals = false;
+                              safeSetState(() {});
+                              logFirebaseEvent('Container_update_page_state');
+                              _model.totalsLoaded = true;
+                              safeSetState(() {});
+                              logFirebaseEvent('Container_update_page_state');
+                              _model.cartTotal =
+                                  functions.checkoutPayableMinorUnits(
+                                      _model.cartSubtotal,
+                                      _model.cartShipping,
+                                      _model.cartDiscount,
+                                      _model.cartCodCharge,
+                                      true);
                               safeSetState(() {});
                             },
                             child: Container(
@@ -2430,6 +2609,21 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
                               logFirebaseEvent('CHEKOUT_PAGE_Container_ON_TAP');
                               logFirebaseEvent('Container_update_page_state');
                               _model.selectedPaymentMethod = 'razorpay';
+                              safeSetState(() {});
+                              logFirebaseEvent('Container_update_page_state');
+                              _model.loadingTotals = false;
+                              safeSetState(() {});
+                              logFirebaseEvent('Container_update_page_state');
+                              _model.totalsLoaded = true;
+                              safeSetState(() {});
+                              logFirebaseEvent('Container_update_page_state');
+                              _model.cartTotal =
+                                  functions.checkoutPayableMinorUnits(
+                                      _model.cartSubtotal,
+                                      _model.cartShipping,
+                                      _model.cartDiscount,
+                                      _model.cartCodCharge,
+                                      false);
                               safeSetState(() {});
                             },
                             child: Container(
@@ -2650,64 +2844,26 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
                         (FFCrossAxisAlignment.stretch).flutterValue,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.max,
-                        mainAxisAlignment:
-                            (FFMainAxisAlignment.start).flutterValue,
-                        crossAxisAlignment:
-                            (FFCrossAxisAlignment.center).flutterValue,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Text(
-                            'Total',
-                            style: FlutterFlowTheme.of(context)
-                                .labelSmall
-                                .override(
-                                  font: GoogleFonts.inter(
-                                    fontWeight: FlutterFlowTheme.of(context)
-                                        .labelSmall
-                                        .fontWeight,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .labelSmall
-                                        .fontStyle,
-                                  ),
-                                  color: FlutterFlowTheme.of(context).lensMuted,
-                                  letterSpacing: 0.0,
-                                  fontWeight: FlutterFlowTheme.of(context)
-                                      .labelSmall
-                                      .fontWeight,
-                                  fontStyle: FlutterFlowTheme.of(context)
-                                      .labelSmall
-                                      .fontStyle,
-                                ),
-                          ),
-                          Spacer(),
-                          Text(
-                            functions.formatWooPrice(
-                                _model.cartTotal, _model.currencySymbol)!,
-                            style: FlutterFlowTheme.of(context)
-                                .titleMedium
-                                .override(
-                                  font: GoogleFonts.inter(
-                                    fontWeight: FlutterFlowTheme.of(context)
-                                        .titleMedium
-                                        .fontWeight,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .titleMedium
-                                        .fontStyle,
-                                  ),
-                                  color:
-                                      FlutterFlowTheme.of(context).checkoutNavy,
-                                  letterSpacing: 0.0,
-                                  fontWeight: FlutterFlowTheme.of(context)
-                                      .titleMedium
-                                      .fontWeight,
-                                  fontStyle: FlutterFlowTheme.of(context)
-                                      .titleMedium
-                                      .fontStyle,
-                                ),
-                          ),
-                        ],
+                      Text(
+                        'Frames and sunglasses without prescription lenses may be returned or exchanged within 7 days. Prescription lenses, frames fitted with prescription lenses and contact lenses cannot be returned.',
+                        style: FlutterFlowTheme.of(context).bodySmall.override(
+                              font: GoogleFonts.inter(
+                                fontWeight: FlutterFlowTheme.of(context)
+                                    .bodySmall
+                                    .fontWeight,
+                                fontStyle: FlutterFlowTheme.of(context)
+                                    .bodySmall
+                                    .fontStyle,
+                              ),
+                              color: FlutterFlowTheme.of(context).lensMuted,
+                              letterSpacing: 0.0,
+                              fontWeight: FlutterFlowTheme.of(context)
+                                  .bodySmall
+                                  .fontWeight,
+                              fontStyle: FlutterFlowTheme.of(context)
+                                  .bodySmall
+                                  .fontStyle,
+                            ),
                       ),
                       if ((_model.selectedPaymentMethod == 'cod') &&
                           !_model.placingOrder!)
@@ -2790,6 +2946,10 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
                                   logFirebaseEvent('Button_update_page_state');
                                   _model.placingOrder = true;
                                   safeSetState(() {});
+                                  logFirebaseEvent('Button_update_page_state');
+                                  _model.checkoutTotalSnapshot =
+                                      _model.cartTotal;
+                                  safeSetState(() {});
                                   logFirebaseEvent('Button_custom_action');
                                   _model.codCheckoutResult =
                                       await actions.wooPlaceCodOrder(
@@ -2834,34 +2994,68 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
                                               'order_id');
                                       safeSetState(() {});
                                     }
-                                    logFirebaseEvent('Button_show_snack_bar');
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          'Order placed successfully.',
-                                          style: TextStyle(),
+                                    logFirebaseEvent(
+                                        'Button_update_page_state');
+                                    _model.checkoutPaymentMethod =
+                                        functions.wooCodOrderValue(
+                                            _model.codOrderResponse!,
+                                            'payment_method');
+                                    safeSetState(() {});
+                                    logFirebaseEvent('Button_update_app_state');
+                                    FFAppState().cartBadgeCount = 0;
+                                    safeSetState(() {});
+                                    logFirebaseEvent('Button_custom_action');
+                                    await actions.initializeCartToken(
+                                      context,
+                                    );
+                                    logFirebaseEvent('Button_navigate_to');
+
+                                    context.pushNamed(
+                                      OrderSuccessWidget.routeName,
+                                      queryParameters: {
+                                        'orderId': serializeParam(
+                                          functions.wooCodOrderValue(
+                                              _model.codOrderResponse!,
+                                              'order_id'),
+                                          ParamType.String,
                                         ),
-                                        duration: Duration(milliseconds: 4000),
-                                      ),
+                                        'orderTotal': serializeParam(
+                                          _model.checkoutTotalSnapshot,
+                                          ParamType.String,
+                                        ),
+                                        'paymentMethod': serializeParam(
+                                          'Cash on Delivery',
+                                          ParamType.String,
+                                        ),
+                                        'orderDate': serializeParam(
+                                          dateTimeFormat(
+                                            "yMMMd",
+                                            getCurrentTimestamp,
+                                            locale: FFLocalizations.of(context)
+                                                .languageCode,
+                                          ),
+                                          ParamType.String,
+                                        ),
+                                        'itemSubtotal': serializeParam(
+                                          functions.formatCheckoutMajorPrice(
+                                              _model.cartSubtotal,
+                                              _model.currencySymbol),
+                                          ParamType.String,
+                                        ),
+                                      }.withoutNulls,
                                     );
                                   } else {
-                                    logFirebaseEvent('Button_show_snack_bar');
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          functions.wooCodOrderValue(
-                                                      _model.codOrderResponse!,
-                                                      'message') !=
-                                                  ''
-                                              ? functions.wooCodOrderValue(
-                                                  _model.codOrderResponse!,
-                                                  'message')
-                                              : 'Order was not confirmed. Your cart is unchanged.',
-                                          style: TextStyle(),
-                                        ),
-                                        duration: Duration(milliseconds: 4000),
-                                      ),
-                                    );
+                                    logFirebaseEvent(
+                                        'Button_update_page_state');
+                                    _model.checkoutFailureMessage = functions
+                                                .wooCodOrderValue(
+                                                    _model.codOrderResponse!,
+                                                    'message') !=
+                                            ''
+                                        ? functions.wooCodOrderValue(
+                                            _model.codOrderResponse!, 'message')
+                                        : 'Order was not confirmed. Your cart is unchanged.';
+                                    safeSetState(() {});
                                   }
 
                                   if (_shouldSetState) safeSetState(() {});
@@ -2903,6 +3097,31 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
                             ),
                             borderRadius: BorderRadius.circular(14.0),
                           ),
+                        ),
+                      if (_model.checkoutFailureMessage != '')
+                        Text(
+                          _model.checkoutFailureMessage!,
+                          style: FlutterFlowTheme.of(context)
+                              .bodyMedium
+                              .override(
+                                font: GoogleFonts.inter(
+                                  fontWeight: FlutterFlowTheme.of(context)
+                                      .bodyMedium
+                                      .fontWeight,
+                                  fontStyle: FlutterFlowTheme.of(context)
+                                      .bodyMedium
+                                      .fontStyle,
+                                ),
+                                color:
+                                    FlutterFlowTheme.of(context).checkoutError,
+                                letterSpacing: 0.0,
+                                fontWeight: FlutterFlowTheme.of(context)
+                                    .bodyMedium
+                                    .fontWeight,
+                                fontStyle: FlutterFlowTheme.of(context)
+                                    .bodyMedium
+                                    .fontStyle,
+                              ),
                         ),
                       if (_model.selectedPaymentMethod == 'razorpay')
                         FFButtonWidget(

@@ -10,6 +10,7 @@ import '/custom_code/actions/index.dart' as actions;
 import '/index.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -41,6 +42,23 @@ class _SignInWidgetState extends State<SignInWidget> {
     _model.setOnUpdate(onUpdate: () => safeSetState(() {}));
 
     logFirebaseEvent('screen_view', parameters: {'screen_name': 'SignIn'});
+    // On page load action.
+    SchedulerBinding.instance.addPostFrameCallback((_) async {
+      logFirebaseEvent('SIGN_IN_PAGE_SignIn_ON_INIT_STATE');
+      logFirebaseEvent('SignIn_custom_action');
+      _model.savedLoginToken = await actions.getWooJwt(
+        context,
+      );
+      if ((_model.savedLoginToken != null && _model.savedLoginToken != '') &&
+          (_model.savedLoginToken != '')) {
+        logFirebaseEvent('SignIn_navigate_to');
+        if (Navigator.of(context).canPop()) {
+          context.pop();
+        }
+        context.pushNamed(OpticSuitNewHomePageWidget.routeName);
+      }
+    });
+
     if (!isWeb) {
       _keyboardVisibilitySubscription =
           KeyboardVisibilityController().onChange.listen((bool visible) {
@@ -507,7 +525,59 @@ class _SignInWidgetState extends State<SignInWidget> {
                                             .showSnackBar(
                                           SnackBar(
                                             content: Text(
-                                              'Sign in failed. Check your email and password, then try again.',
+                                              () {
+                                                if ((WooLoginCall.code(
+                                                          (_model.wooLoginDslRes0
+                                                                  ?.jsonBody ??
+                                                              ''),
+                                                        ) ==
+                                                        'invalid_username') ||
+                                                    (WooLoginCall.code(
+                                                          (_model.wooLoginDslRes0
+                                                                  ?.jsonBody ??
+                                                              ''),
+                                                        ) ==
+                                                        'invalid_email') ||
+                                                    (WooLoginCall.code(
+                                                          (_model.wooLoginDslRes0
+                                                                  ?.jsonBody ??
+                                                              ''),
+                                                        ) ==
+                                                        'jwt_auth_invalid_username')) {
+                                                  return 'No account found with this email address.';
+                                                } else if ((WooLoginCall.code(
+                                                          (_model.wooLoginDslRes0
+                                                                  ?.jsonBody ??
+                                                              ''),
+                                                        ) ==
+                                                        'incorrect_password') ||
+                                                    (WooLoginCall.code(
+                                                          (_model.wooLoginDslRes0
+                                                                  ?.jsonBody ??
+                                                              ''),
+                                                        ) ==
+                                                        'jwt_auth_incorrect_password')) {
+                                                  return 'Incorrect password. Please try again.';
+                                                } else if (((_model
+                                                                .wooLoginDslRes0
+                                                                ?.statusCode ??
+                                                            200) ==
+                                                        401) ||
+                                                    ((_model.wooLoginDslRes0
+                                                                ?.statusCode ??
+                                                            200) ==
+                                                        403) ||
+                                                    (WooLoginCall.code(
+                                                          (_model.wooLoginDslRes0
+                                                                  ?.jsonBody ??
+                                                              ''),
+                                                        ) ==
+                                                        'invalid_credentials')) {
+                                                  return 'Incorrect email or password. Please try again.';
+                                                } else {
+                                                  return 'Something went wrong. Please try again later.';
+                                                }
+                                              }(),
                                               style: TextStyle(),
                                             ),
                                             duration:
@@ -520,18 +590,111 @@ class _SignInWidgetState extends State<SignInWidget> {
                                           'Button_update_page_state');
                                       _model.signingIn = false;
                                       safeSetState(() {});
-                                      logFirebaseEvent('Button_show_snack_bar');
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            'Sign in failed. Check your credentials or connection and try again.',
-                                            style: TextStyle(),
+                                      if (((_model.wooLoginDslRes0
+                                                      ?.statusCode ??
+                                                  200) ==
+                                              0) ||
+                                          ((_model.wooLoginDslRes0
+                                                      ?.exceptionMessage ??
+                                                  '') !=
+                                              '')) {
+                                        logFirebaseEvent(
+                                            'Button_show_snack_bar');
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              'Network error. Please check your internet connection.',
+                                              style: TextStyle(),
+                                            ),
+                                            duration:
+                                                Duration(milliseconds: 4000),
                                           ),
-                                          duration:
-                                              Duration(milliseconds: 4000),
-                                        ),
-                                      );
+                                        );
+                                      } else if ((_model.wooLoginDslRes0
+                                                  ?.statusCode ??
+                                              200) >=
+                                          500) {
+                                        logFirebaseEvent(
+                                            'Button_show_snack_bar');
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              'Something went wrong. Please try again later.',
+                                              style: TextStyle(),
+                                            ),
+                                            duration:
+                                                Duration(milliseconds: 4000),
+                                          ),
+                                        );
+                                      } else {
+                                        logFirebaseEvent(
+                                            'Button_show_snack_bar');
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              () {
+                                                if ((WooLoginCall.code(
+                                                          (_model.wooLoginDslRes0
+                                                                  ?.jsonBody ??
+                                                              ''),
+                                                        ) ==
+                                                        'invalid_username') ||
+                                                    (WooLoginCall.code(
+                                                          (_model.wooLoginDslRes0
+                                                                  ?.jsonBody ??
+                                                              ''),
+                                                        ) ==
+                                                        'invalid_email') ||
+                                                    (WooLoginCall.code(
+                                                          (_model.wooLoginDslRes0
+                                                                  ?.jsonBody ??
+                                                              ''),
+                                                        ) ==
+                                                        'jwt_auth_invalid_username')) {
+                                                  return 'No account found with this email address.';
+                                                } else if ((WooLoginCall.code(
+                                                          (_model.wooLoginDslRes0
+                                                                  ?.jsonBody ??
+                                                              ''),
+                                                        ) ==
+                                                        'incorrect_password') ||
+                                                    (WooLoginCall.code(
+                                                          (_model.wooLoginDslRes0
+                                                                  ?.jsonBody ??
+                                                              ''),
+                                                        ) ==
+                                                        'jwt_auth_incorrect_password')) {
+                                                  return 'Incorrect password. Please try again.';
+                                                } else if (((_model
+                                                                .wooLoginDslRes0
+                                                                ?.statusCode ??
+                                                            200) ==
+                                                        401) ||
+                                                    ((_model.wooLoginDslRes0
+                                                                ?.statusCode ??
+                                                            200) ==
+                                                        403) ||
+                                                    (WooLoginCall.code(
+                                                          (_model.wooLoginDslRes0
+                                                                  ?.jsonBody ??
+                                                              ''),
+                                                        ) ==
+                                                        'invalid_credentials')) {
+                                                  return 'Incorrect email or password. Please try again.';
+                                                } else {
+                                                  return 'Something went wrong. Please try again later.';
+                                                }
+                                              }(),
+                                              style: TextStyle(),
+                                            ),
+                                            duration:
+                                                Duration(milliseconds: 4000),
+                                          ),
+                                        );
+                                      }
                                     }
 
                                     if (_shouldSetState) safeSetState(() {});

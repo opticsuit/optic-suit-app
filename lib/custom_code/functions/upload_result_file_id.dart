@@ -17,5 +17,5 @@ import '/auth/firebase_auth/auth_util.dart';
 
 String uploadResultFileId(String result) {
   final parts = result.split('|');
-  return parts.length >= 4 ? parts[2] : '';
+  return parts.length >= 4 ? parts[2].split('~').first : '';
 }

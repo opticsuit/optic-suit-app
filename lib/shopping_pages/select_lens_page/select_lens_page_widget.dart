@@ -24,10 +24,14 @@ class SelectLensPageWidget extends StatefulWidget {
     super.key,
     this.productId,
     this.brand,
+    this.quantity,
+    this.buyNow,
   });
 
   final int? productId;
   final String? brand;
+  final int? quantity;
+  final bool? buyNow;
 
   static String routeName = 'SelectLensPage';
   static String routePath = 'select-lens';
@@ -4867,6 +4871,107 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                                     .fontStyle,
                                           ),
                                     ),
+                                    if (_model.prescriptionUploading ?? true)
+                                      Text(
+                                        'Uploading…',
+                                        style: FlutterFlowTheme.of(context)
+                                            .labelMedium
+                                            .override(
+                                              font: GoogleFonts.inter(
+                                                fontWeight:
+                                                    FlutterFlowTheme.of(context)
+                                                        .labelMedium
+                                                        .fontWeight,
+                                                fontStyle:
+                                                    FlutterFlowTheme.of(context)
+                                                        .labelMedium
+                                                        .fontStyle,
+                                              ),
+                                              color:
+                                                  FlutterFlowTheme.of(context)
+                                                      .lensBlue,
+                                              letterSpacing: 0.0,
+                                              fontWeight:
+                                                  FlutterFlowTheme.of(context)
+                                                      .labelMedium
+                                                      .fontWeight,
+                                              fontStyle:
+                                                  FlutterFlowTheme.of(context)
+                                                      .labelMedium
+                                                      .fontStyle,
+                                            ),
+                                      ),
+                                    if (_model.prescriptionUploadError != '')
+                                      Text(
+                                        _model.prescriptionUploadError!,
+                                        maxLines: 3,
+                                        style: FlutterFlowTheme.of(context)
+                                            .labelSmall
+                                            .override(
+                                              font: GoogleFonts.inter(
+                                                fontWeight:
+                                                    FlutterFlowTheme.of(context)
+                                                        .labelSmall
+                                                        .fontWeight,
+                                                fontStyle:
+                                                    FlutterFlowTheme.of(context)
+                                                        .labelSmall
+                                                        .fontStyle,
+                                              ),
+                                              color:
+                                                  FlutterFlowTheme.of(context)
+                                                      .primaryText,
+                                              letterSpacing: 0.0,
+                                              fontWeight:
+                                                  FlutterFlowTheme.of(context)
+                                                      .labelSmall
+                                                      .fontWeight,
+                                              fontStyle:
+                                                  FlutterFlowTheme.of(context)
+                                                      .labelSmall
+                                                      .fontStyle,
+                                            ),
+                                      ),
+                                    if ((_model.prescriptionUploadError !=
+                                            '') &&
+                                        (_model.prescriptionLocalFile != null &&
+                                            (_model.prescriptionLocalFile?.bytes
+                                                    ?.isNotEmpty ??
+                                                false)))
+                                      FFButtonWidget(
+                                        onPressed: () async {
+                                          logFirebaseEvent(
+                                              'SELECT_LENS_PAGE_PAGE_Button_ON_TAP');
+                                          logFirebaseEvent(
+                                              'Button_action_block');
+                                          await _model
+                                              .uploadSelectedPrescription(
+                                                  context);
+                                        },
+                                        text: 'Try again',
+                                        options: FFButtonOptions(
+                                          height: 44.0,
+                                          padding:
+                                              EdgeInsetsDirectional.fromSTEB(
+                                                  0.0, 0.0, 0.0, 0.0),
+                                          iconPadding:
+                                              EdgeInsetsDirectional.fromSTEB(
+                                                  0.0, 0.0, 0.0, 0.0),
+                                          color: Colors.transparent,
+                                          textStyle: TextStyle(
+                                            color: FlutterFlowTheme.of(context)
+                                                .lensBlue,
+                                          ),
+                                          elevation: 0.0,
+                                          borderSide: BorderSide(
+                                            color: FlutterFlowTheme.of(context)
+                                                .lensBlue,
+                                            width: 1.0,
+                                          ),
+                                          borderRadius:
+                                              BorderRadius.circular(12.0),
+                                        ),
+                                      ),
                                     Row(
                                       mainAxisSize: MainAxisSize.max,
                                       mainAxisAlignment:
@@ -4938,88 +5043,20 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                                           ?.bytes?.isNotEmpty ??
                                                       false)) {
                                                 logFirebaseEvent(
-                                                    'Button_custom_action');
-                                                _model.prescriptionJwt =
-                                                    await actions.getWooJwt(
-                                                  context,
-                                                );
-                                                if ((_model.prescriptionJwt ==
-                                                            null ||
-                                                        _model.prescriptionJwt ==
-                                                            '') ||
-                                                    (_model.prescriptionJwt ==
-                                                        '')) {
-                                                  logFirebaseEvent(
-                                                      'Button_show_snack_bar');
-                                                  ScaffoldMessenger.of(context)
-                                                      .showSnackBar(
-                                                    SnackBar(
-                                                      content: Text(
-                                                        'Please login again',
-                                                        style: TextStyle(),
-                                                      ),
-                                                      duration: Duration(
-                                                          milliseconds: 4000),
-                                                    ),
-                                                  );
-                                                } else {
-                                                  logFirebaseEvent(
-                                                      'Button_custom_action');
-                                                  _model.galleryUploadResult =
-                                                      await actions
-                                                          .uploadPrescription(
-                                                    context,
-                                                    _model
-                                                        .prescriptionLocalFile,
-                                                    _model.prescriptionJwt!,
-                                                  );
-                                                  if (functions.uploadResultSuccess(
-                                                          _model
-                                                              .galleryUploadResult!) &&
-                                                      (functions.uploadResultFileId(
-                                                              _model
-                                                                  .galleryUploadResult!) !=
-                                                          '')) {
-                                                    logFirebaseEvent(
-                                                        'Button_update_page_state');
-                                                    _model.prescriptionUrl = functions
-                                                        .uploadResultFileId(_model
-                                                            .galleryUploadResult!);
-                                                    safeSetState(() {});
-                                                    logFirebaseEvent(
-                                                        'Button_update_page_state');
-                                                    _model.hasPrescriptionFile =
-                                                        true;
-                                                    safeSetState(() {});
-                                                  } else {
-                                                    logFirebaseEvent(
-                                                        'Button_update_page_state');
-                                                    _model.prescriptionUrl = '';
-                                                    safeSetState(() {});
-                                                    logFirebaseEvent(
-                                                        'Button_update_page_state');
-                                                    _model.hasPrescriptionFile =
-                                                        false;
-                                                    safeSetState(() {});
-                                                    logFirebaseEvent(
-                                                        'Button_show_snack_bar');
-                                                    ScaffoldMessenger.of(
-                                                            context)
-                                                        .showSnackBar(
-                                                      SnackBar(
-                                                        content: Text(
-                                                          'Upload failed: ${functions.uploadResultError(_model.galleryUploadResult!)} (HTTP ${functions.uploadResultStatusCode(_model.galleryUploadResult!).toString()})',
-                                                          style: TextStyle(),
-                                                        ),
-                                                        duration: Duration(
-                                                            milliseconds: 4000),
-                                                      ),
-                                                    );
-                                                  }
-                                                }
+                                                    'Button_update_page_state');
+                                                _model.prescriptionUrl = '';
+                                                safeSetState(() {});
+                                                logFirebaseEvent(
+                                                    'Button_update_page_state');
+                                                _model.hasPrescriptionFile =
+                                                    false;
+                                                safeSetState(() {});
+                                                logFirebaseEvent(
+                                                    'Button_action_block');
+                                                await _model
+                                                    .uploadSelectedPrescription(
+                                                        context);
                                               }
-
-                                              safeSetState(() {});
                                             },
                                             text: 'Upload prescription',
                                             options: FFButtonOptions(
@@ -5115,6 +5152,41 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                       textBaseline: TextBaseline.alphabetic,
                                       children: [
                                         if (_model.hasPrescriptionFile ?? true)
+                                          Text(
+                                            '${_model.prescriptionFileName}',
+                                            maxLines: 1,
+                                            style: FlutterFlowTheme.of(context)
+                                                .labelSmall
+                                                .override(
+                                                  font: GoogleFonts.inter(
+                                                    fontWeight:
+                                                        FlutterFlowTheme.of(
+                                                                context)
+                                                            .labelSmall
+                                                            .fontWeight,
+                                                    fontStyle:
+                                                        FlutterFlowTheme.of(
+                                                                context)
+                                                            .labelSmall
+                                                            .fontStyle,
+                                                  ),
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .lensMuted,
+                                                  letterSpacing: 0.0,
+                                                  fontWeight:
+                                                      FlutterFlowTheme.of(
+                                                              context)
+                                                          .labelSmall
+                                                          .fontWeight,
+                                                  fontStyle:
+                                                      FlutterFlowTheme.of(
+                                                              context)
+                                                          .labelSmall
+                                                          .fontStyle,
+                                                ),
+                                          ),
+                                        if (_model.hasPrescriptionFile ?? true)
                                           FFButtonWidget(
                                             onPressed: () async {
                                               logFirebaseEvent(
@@ -5175,88 +5247,20 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                                           ?.bytes?.isNotEmpty ??
                                                       false)) {
                                                 logFirebaseEvent(
-                                                    'Button_custom_action');
-                                                _model.prescriptionJwt3 =
-                                                    await actions.getWooJwt(
-                                                  context,
-                                                );
-                                                if ((_model.prescriptionJwt3 ==
-                                                            null ||
-                                                        _model.prescriptionJwt3 ==
-                                                            '') ||
-                                                    (_model.prescriptionJwt3 ==
-                                                        '')) {
-                                                  logFirebaseEvent(
-                                                      'Button_show_snack_bar');
-                                                  ScaffoldMessenger.of(context)
-                                                      .showSnackBar(
-                                                    SnackBar(
-                                                      content: Text(
-                                                        'Please login again',
-                                                        style: TextStyle(),
-                                                      ),
-                                                      duration: Duration(
-                                                          milliseconds: 4000),
-                                                    ),
-                                                  );
-                                                } else {
-                                                  logFirebaseEvent(
-                                                      'Button_custom_action');
-                                                  _model.changeUploadResult =
-                                                      await actions
-                                                          .uploadPrescription(
-                                                    context,
-                                                    _model
-                                                        .prescriptionLocalFile,
-                                                    _model.prescriptionJwt3!,
-                                                  );
-                                                  if (functions.uploadResultSuccess(
-                                                          _model
-                                                              .changeUploadResult!) &&
-                                                      (functions.uploadResultFileId(
-                                                              _model
-                                                                  .changeUploadResult!) !=
-                                                          '')) {
-                                                    logFirebaseEvent(
-                                                        'Button_update_page_state');
-                                                    _model.prescriptionUrl = functions
-                                                        .uploadResultFileId(_model
-                                                            .changeUploadResult!);
-                                                    safeSetState(() {});
-                                                    logFirebaseEvent(
-                                                        'Button_update_page_state');
-                                                    _model.hasPrescriptionFile =
-                                                        true;
-                                                    safeSetState(() {});
-                                                  } else {
-                                                    logFirebaseEvent(
-                                                        'Button_update_page_state');
-                                                    _model.prescriptionUrl = '';
-                                                    safeSetState(() {});
-                                                    logFirebaseEvent(
-                                                        'Button_update_page_state');
-                                                    _model.hasPrescriptionFile =
-                                                        false;
-                                                    safeSetState(() {});
-                                                    logFirebaseEvent(
-                                                        'Button_show_snack_bar');
-                                                    ScaffoldMessenger.of(
-                                                            context)
-                                                        .showSnackBar(
-                                                      SnackBar(
-                                                        content: Text(
-                                                          'Upload failed: ${functions.uploadResultError(_model.changeUploadResult!)} (HTTP ${functions.uploadResultStatusCode(_model.changeUploadResult!).toString()})',
-                                                          style: TextStyle(),
-                                                        ),
-                                                        duration: Duration(
-                                                            milliseconds: 4000),
-                                                      ),
-                                                    );
-                                                  }
-                                                }
+                                                    'Button_update_page_state');
+                                                _model.prescriptionUrl = '';
+                                                safeSetState(() {});
+                                                logFirebaseEvent(
+                                                    'Button_update_page_state');
+                                                _model.hasPrescriptionFile =
+                                                    false;
+                                                safeSetState(() {});
+                                                logFirebaseEvent(
+                                                    'Button_action_block');
+                                                await _model
+                                                    .uploadSelectedPrescription(
+                                                        context);
                                               }
-
-                                              safeSetState(() {});
                                             },
                                             text: 'Change',
                                             options: FFButtonOptions(
@@ -5873,9 +5877,9 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                     await actions.wooAddCartItem(
                                       context,
                                       widget!.productId!,
-                                      1,
+                                      widget!.quantity!,
                                       FFAppState().cartToken,
-                                      true,
+                                      !widget!.buyNow!,
                                       FFAppState().selectedLensType,
                                       FFAppState().selectedLensBrand,
                                       FFAppState().selectedLensPackage,

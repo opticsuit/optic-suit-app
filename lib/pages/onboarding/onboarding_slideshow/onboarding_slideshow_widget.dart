@@ -272,7 +272,7 @@ class _OnboardingSlideshowWidgetState extends State<OnboardingSlideshowWidget>
                               children: [
                                 Padding(
                                   padding: EdgeInsetsDirectional.fromSTEB(
-                                      0.0, 0.0, 0.0, 50.0),
+                                      0.0, 0.0, 0.0, 42.0),
                                   child: PageView(
                                     controller: _model.pageViewController ??=
                                         PageController(initialPage: 0),
@@ -624,8 +624,8 @@ class _OnboardingSlideshowWidgetState extends State<OnboardingSlideshowWidget>
                             HapticFeedback.lightImpact();
                             logFirebaseEvent('Button_navigate_to');
 
-                            context
-                                .pushNamed(OpticSuitHomePageWidget.routeName);
+                            context.pushNamed(
+                                OpticSuitNewHomePageWidget.routeName);
                           } else {
                             logFirebaseEvent('Button_haptic_feedback');
                             HapticFeedback.lightImpact();
@@ -655,6 +655,7 @@ class _OnboardingSlideshowWidgetState extends State<OnboardingSlideshowWidget>
                                           .titleSmall
                                           .fontStyle,
                                     ),
+                                    color: Colors.white,
                                     letterSpacing: 0.0,
                                     fontWeight: FlutterFlowTheme.of(context)
                                         .titleSmall

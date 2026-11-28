@@ -42,8 +42,6 @@ export '/pages/profile/shipping_delivery/shipping_delivery_widget.dart'
 export '/pages/profile/personal_information_edit_page/personal_information_edit_page_widget.dart'
     show PersonalInformationEditPageWidget;
 export '/pages/profile/language/language_widget.dart' show LanguageWidget;
-export '/shopping_pages/optic_suit_home_page/optic_suit_home_page_widget.dart'
-    show OpticSuitHomePageWidget;
 export '/components/search/search_widget.dart' show SearchWidget;
 export '/pages/profile/delete_account_page/delete_account_page_widget.dart'
     show DeleteAccountPageWidget;
@@ -61,3 +59,15 @@ export '/address_support/add_new_address_new/add_new_address_new_widget.dart'
     show AddNewAddressNewWidget;
 export '/address_support/saved_address/saved_address_widget.dart'
     show SavedAddressWidget;
+export '/orders_bookings/order_details_page/order_details_page_widget.dart'
+    show OrderDetailsPageWidget;
+export '/orders_bookings/my_orders_new/my_orders_new_widget.dart'
+    show MyOrdersNewWidget;
+export '/pages/returns_exchange_policy_page/returns_exchange_policy_page_widget.dart'
+    show ReturnsExchangePolicyPageWidget;
+export '/shopping_pages/write_review_page/write_review_page_widget.dart'
+    show WriteReviewPageWidget;
+export '/shopping_pages/optic_suit_new_home_page/optic_suit_new_home_page_widget.dart'
+    show OpticSuitNewHomePageWidget;
+export '/address_support/help_topic_page/help_topic_page_widget.dart'
+    show HelpTopicPageWidget;

@@ -1,10 +1,21 @@
 export '/backend/schema/util/schema_util.dart';
 
 export 'address_data_struct.dart';
+export 'help_faq_struct.dart';
 export 'prescription_upload_result_struct.dart';
+export 'product_colour_struct.dart';
+export 'product_colours_response_struct.dart';
 export 'product_data_type_created_struct.dart';
+export 'product_review_struct.dart';
+export 'product_review_breakdown_struct.dart';
+export 'product_reviews_response_struct.dart';
 export 'woo_cart_image_struct.dart';
 export 'woo_cart_item_struct.dart';
 export 'woo_cart_item_prices_struct.dart';
 export 'woo_cart_response_struct.dart';
 export 'woo_cart_totals_struct.dart';
+export 'woo_order_struct.dart';
+export 'woo_order_address_struct.dart';
+export 'woo_order_image_struct.dart';
+export 'woo_order_item_struct.dart';
+export 'woo_order_line_item_struct.dart';

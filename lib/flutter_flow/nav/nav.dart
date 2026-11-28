@@ -113,13 +113,15 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
               builder: (context, params) => OnboardingCreateAccountWidget(),
             ),
             FFRoute(
-              name: ProfileWidget.routeName,
-              path: ProfileWidget.routePath,
-              requireAuth: true,
-              builder: (context, params) => params.isEmpty
-                  ? NavBarPage(initialPage: 'Profile')
-                  : ProfileWidget(),
-            ),
+                name: ProfileWidget.routeName,
+                path: ProfileWidget.routePath,
+                requireAuth: true,
+                builder: (context, params) => params.isEmpty
+                    ? NavBarPage(initialPage: 'Profile')
+                    : NavBarPage(
+                        initialPage: 'Profile',
+                        page: ProfileWidget(),
+                      )),
             FFRoute(
               name: EditProfileWidget.routeName,
               path: EditProfileWidget.routePath,
@@ -152,12 +154,14 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
               builder: (context, params) => OrderTrackingPageWidget(),
             ),
             FFRoute(
-              name: ShopWidget.routeName,
-              path: ShopWidget.routePath,
-              builder: (context, params) => params.isEmpty
-                  ? NavBarPage(initialPage: 'Shop')
-                  : ShopWidget(),
-            ),
+                name: ShopWidget.routeName,
+                path: ShopWidget.routePath,
+                builder: (context, params) => params.isEmpty
+                    ? NavBarPage(initialPage: 'Shop')
+                    : NavBarPage(
+                        initialPage: 'Shop',
+                        page: ShopWidget(),
+                      )),
             FFRoute(
               name: MyOrdersPageWidget.routeName,
               path: MyOrdersPageWidget.routePath,
@@ -201,7 +205,28 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
             FFRoute(
               name: OrderSuccessWidget.routeName,
               path: OrderSuccessWidget.routePath,
-              builder: (context, params) => OrderSuccessWidget(),
+              builder: (context, params) => OrderSuccessWidget(
+                orderId: params.getParam(
+                  'orderId',
+                  ParamType.String,
+                ),
+                orderTotal: params.getParam(
+                  'orderTotal',
+                  ParamType.String,
+                ),
+                paymentMethod: params.getParam(
+                  'paymentMethod',
+                  ParamType.String,
+                ),
+                orderDate: params.getParam(
+                  'orderDate',
+                  ParamType.String,
+                ),
+                itemSubtotal: params.getParam(
+                  'itemSubtotal',
+                  ParamType.String,
+                ),
+              ),
             ),
             FFRoute(
               name: PrivacyPolicyWidget.routeName,
@@ -227,13 +252,6 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
               name: LanguageWidget.routeName,
               path: LanguageWidget.routePath,
               builder: (context, params) => LanguageWidget(),
-            ),
-            FFRoute(
-              name: OpticSuitHomePageWidget.routeName,
-              path: OpticSuitHomePageWidget.routePath,
-              builder: (context, params) => params.isEmpty
-                  ? NavBarPage(initialPage: 'OpticSuitHomePage')
-                  : OpticSuitHomePageWidget(),
             ),
             FFRoute(
               name: SearchWidget.routeName,
@@ -267,23 +285,39 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
                   'brand',
                   ParamType.String,
                 ),
+                quantity: params.getParam(
+                  'quantity',
+                  ParamType.int,
+                ),
+                buyNow: params.getParam(
+                  'buyNow',
+                  ParamType.bool,
+                ),
               ),
             ),
             FFRoute(
-              name: MyCartPageWidget.routeName,
-              path: MyCartPageWidget.routePath,
-              builder: (context, params) => MyCartPageWidget(),
-            ),
+                name: MyCartPageWidget.routeName,
+                path: MyCartPageWidget.routePath,
+                builder: (context, params) => params.isEmpty
+                    ? NavBarPage(initialPage: 'MyCartPage')
+                    : NavBarPage(
+                        initialPage: 'MyCartPage',
+                        page: MyCartPageWidget(),
+                      )),
             FFRoute(
               name: WishlistPageWidget.routeName,
               path: WishlistPageWidget.routePath,
               builder: (context, params) => WishlistPageWidget(),
             ),
             FFRoute(
-              name: ProductCategoryWidget.routeName,
-              path: ProductCategoryWidget.routePath,
-              builder: (context, params) => ProductCategoryWidget(),
-            ),
+                name: ProductCategoryWidget.routeName,
+                path: ProductCategoryWidget.routePath,
+                builder: (context, params) => params.isEmpty
+                    ? NavBarPage(initialPage: 'ProductCategory')
+                    : NavBarPage(
+                        initialPage: 'ProductCategory',
+                        page: ProductCategoryWidget(),
+                      )),
             FFRoute(
               name: AddNewAddressNewWidget.routeName,
               path: AddNewAddressNewWidget.routePath,
@@ -311,6 +345,75 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
                 returnToCheckout: params.getParam(
                   'returnToCheckout',
                   ParamType.bool,
+                ),
+              ),
+            ),
+            FFRoute(
+                name: OrderDetailsPageWidget.routeName,
+                path: OrderDetailsPageWidget.routePath,
+                builder: (context, params) => NavBarPage(
+                      initialPage: '',
+                      page: OrderDetailsPageWidget(
+                        order: params.getParam(
+                          'order',
+                          ParamType.DataStruct,
+                          isList: false,
+                          structBuilder: WooOrderStruct.fromSerializableMap,
+                        ),
+                      ),
+                    )),
+            FFRoute(
+                name: MyOrdersNewWidget.routeName,
+                path: MyOrdersNewWidget.routePath,
+                builder: (context, params) => NavBarPage(
+                      initialPage: '',
+                      page: MyOrdersNewWidget(),
+                    )),
+            FFRoute(
+              name: ReturnsExchangePolicyPageWidget.routeName,
+              path: ReturnsExchangePolicyPageWidget.routePath,
+              builder: (context, params) => ReturnsExchangePolicyPageWidget(),
+            ),
+            FFRoute(
+              name: WriteReviewPageWidget.routeName,
+              path: WriteReviewPageWidget.routePath,
+              builder: (context, params) => WriteReviewPageWidget(
+                productId: params.getParam(
+                  'productId',
+                  ParamType.int,
+                ),
+                productName: params.getParam(
+                  'productName',
+                  ParamType.String,
+                ),
+                productImage: params.getParam(
+                  'productImage',
+                  ParamType.String,
+                ),
+              ),
+            ),
+            FFRoute(
+              name: OpticSuitNewHomePageWidget.routeName,
+              path: OpticSuitNewHomePageWidget.routePath,
+              builder: (context, params) => params.isEmpty
+                  ? NavBarPage(initialPage: 'OpticSuitNewHomePage')
+                  : OpticSuitNewHomePageWidget(),
+            ),
+            FFRoute(
+              name: HelpTopicPageWidget.routeName,
+              path: HelpTopicPageWidget.routePath,
+              builder: (context, params) => HelpTopicPageWidget(
+                topicName: params.getParam(
+                  'topicName',
+                  ParamType.String,
+                ),
+                selectedQuestion: params.getParam(
+                  'selectedQuestion',
+                  ParamType.String,
+                ),
+                questionText: params.getParam(
+                  'questionText',
+                  ParamType.String,
                 ),
               ),
             )

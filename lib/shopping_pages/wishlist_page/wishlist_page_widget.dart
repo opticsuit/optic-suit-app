@@ -120,7 +120,7 @@ class _WishlistPageWidgetState extends State<WishlistPageWidget> {
                         height: 25.0,
                         child: CircularProgressIndicator(
                           valueColor: AlwaysStoppedAnimation<Color>(
-                            FlutterFlowTheme.of(context).primary,
+                            Color(0xFF1F0A93),
                           ),
                         ),
                       ),
@@ -299,8 +299,7 @@ class _WishlistPageWidgetState extends State<WishlistPageWidget> {
                                           child: CircularProgressIndicator(
                                             valueColor:
                                                 AlwaysStoppedAnimation<Color>(
-                                              FlutterFlowTheme.of(context)
-                                                  .primary,
+                                              Color(0xFF1F0A93),
                                             ),
                                           ),
                                         ),
@@ -523,11 +522,12 @@ class _WishlistPageWidgetState extends State<WishlistPageWidget> {
                                                     );
                                                   },
                                                   child: Text(
-                                                    getJsonField(
+                                                    functions.decodeHtml(
+                                                        getJsonField(
                                                       containerProductDetailsResponse
                                                           .jsonBody,
                                                       r'''$.name''',
-                                                    ).toString(),
+                                                    ).toString()),
                                                     maxLines: 2,
                                                     style: FlutterFlowTheme.of(
                                                             context)

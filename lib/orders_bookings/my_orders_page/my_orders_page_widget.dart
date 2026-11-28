@@ -1,10 +1,18 @@
+import '/backend/api_requests/api_calls.dart';
+import '/backend/backend.dart';
+import '/backend/schema/structs/index.dart';
 import '/components/filter_chip_widget.dart';
-import '/components/order_card_widget.dart';
+import '/components/order_empty_state/order_empty_state_widget.dart';
+import '/components/status_badge_widget.dart';
+import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
+import '/custom_code/actions/index.dart' as actions;
+import '/index.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -389,8 +397,148 @@ class _MyOrdersPageWidgetState extends State<MyOrdersPageWidget> {
     // On page load action.
     SchedulerBinding.instance.addPostFrameCallback((_) async {
       logFirebaseEvent('MY_ORDERS_MyOrdersPage_ON_INIT_STATE');
-      logFirebaseEvent('MyOrdersPage_navigate_back');
-      context.safePop();
+      logFirebaseEvent('MyOrdersPage_custom_action');
+      _model.ordersJwt = await actions.getWooJwt(
+        context,
+      );
+      if ((_model.ordersJwt == null || _model.ordersJwt == '') ||
+          (_model.ordersJwt == '')) {
+        logFirebaseEvent('MyOrdersPage_update_page_state');
+        _model.loadingOrders = false;
+        safeSetState(() {});
+        logFirebaseEvent('MyOrdersPage_navigate_to');
+        if (Navigator.of(context).canPop()) {
+          context.pop();
+        }
+        context.pushNamed(SignInWidget.routeName);
+
+        return;
+      }
+      logFirebaseEvent('MyOrdersPage_backend_call');
+      _model.ordersProfile = await WooGetProfileCall.call(
+        token: _model.ordersJwt,
+      );
+
+      if ((_model.ordersProfile?.succeeded ?? true)) {
+        if (((_model.ordersProfile?.statusCode ?? 200) == 401 ||
+            (_model.ordersProfile?.statusCode ?? 200) == 403)!) {
+          logFirebaseEvent('MyOrdersPage_update_page_state');
+          _model.loadingOrders = false;
+          safeSetState(() {});
+          logFirebaseEvent('MyOrdersPage_action_block');
+          await _model.handleExpiredOrdersToken(context);
+        }
+        if (((_model.ordersProfile?.statusCode ?? 200) != 401) &&
+            ((_model.ordersProfile?.statusCode ?? 200) != 403) &&
+            ((_model.ordersProfile?.statusCode ?? 200) == 200) &&
+            (WooGetProfileCall.success(
+                  (_model.ordersProfile?.jsonBody ?? ''),
+                ) ==
+                true) &&
+            (WooGetProfileCall.customerId(
+                  (_model.ordersProfile?.jsonBody ?? ''),
+                ) !=
+                null)) {
+          logFirebaseEvent('MyOrdersPage_backend_call');
+          _model.customerOrders = await GetOrdersCall.call(
+            token: _model.ordersJwt,
+            customerId: WooGetProfileCall.customerId(
+              (_model.ordersProfile?.jsonBody ?? ''),
+            ),
+          );
+
+          if ((_model.customerOrders?.succeeded ?? true)) {
+            if ((GetOrdersCall.code(
+                      (_model.customerOrders?.jsonBody ?? ''),
+                    ) ==
+                    'jwt_auth_invalid_token') ||
+                (GetOrdersCall.code(
+                      (_model.customerOrders?.jsonBody ?? ''),
+                    ) ==
+                    'jwt_auth_expired_token')) {
+              logFirebaseEvent('MyOrdersPage_update_page_state');
+              _model.loadingOrders = false;
+              safeSetState(() {});
+              logFirebaseEvent('MyOrdersPage_action_block');
+              await _model.handleExpiredOrdersToken(context);
+            } else if ((_model.customerOrders?.statusCode ?? 200) == 200) {
+              logFirebaseEvent('MyOrdersPage_update_page_state');
+              _model.orders = ((_model.customerOrders?.jsonBody ?? '')
+                      .toList()
+                      .map<WooOrderStruct?>(WooOrderStruct.maybeFromMap)
+                      .toList() as Iterable<WooOrderStruct?>)
+                  .withoutNulls
+                  .toList()
+                  .cast<WooOrderStruct>();
+              safeSetState(() {});
+              logFirebaseEvent('MyOrdersPage_update_page_state');
+              _model.ordersError = '';
+              safeSetState(() {});
+              logFirebaseEvent('MyOrdersPage_update_page_state');
+              _model.loadingOrders = false;
+              safeSetState(() {});
+            } else {
+              logFirebaseEvent('MyOrdersPage_update_page_state');
+              _model.ordersError =
+                  'Orders request failed (HTTP ${(_model.customerOrders?.statusCode ?? 200).toString()}, ${GetOrdersCall.code(
+                (_model.customerOrders?.jsonBody ?? ''),
+              )}): ${GetOrdersCall.message(
+                (_model.customerOrders?.jsonBody ?? ''),
+              )}';
+              safeSetState(() {});
+              logFirebaseEvent('MyOrdersPage_update_page_state');
+              _model.loadingOrders = false;
+              safeSetState(() {});
+            }
+          } else {
+            logFirebaseEvent('MyOrdersPage_update_page_state');
+            _model.loadingOrders = false;
+            safeSetState(() {});
+            if ((GetOrdersCall.code(
+                      (_model.customerOrders?.jsonBody ?? ''),
+                    ) ==
+                    'jwt_auth_invalid_token') ||
+                (GetOrdersCall.code(
+                      (_model.customerOrders?.jsonBody ?? ''),
+                    ) ==
+                    'jwt_auth_expired_token')) {
+              logFirebaseEvent('MyOrdersPage_action_block');
+              await _model.handleExpiredOrdersToken(context);
+            } else {
+              logFirebaseEvent('MyOrdersPage_update_page_state');
+              _model.ordersError =
+                  'Orders request failed (HTTP ${(_model.customerOrders?.statusCode ?? 200).toString()}, ${GetOrdersCall.code(
+                (_model.customerOrders?.jsonBody ?? ''),
+              )}): ${GetOrdersCall.message(
+                (_model.customerOrders?.jsonBody ?? ''),
+              )} ${(_model.customerOrders?.exceptionMessage ?? '')}';
+              safeSetState(() {});
+            }
+          }
+        } else {
+          logFirebaseEvent('MyOrdersPage_update_page_state');
+          _model.loadingOrders = false;
+          safeSetState(() {});
+          if ((_model.ordersProfile?.statusCode ?? 200) == 404) {
+            logFirebaseEvent('MyOrdersPage_update_page_state');
+            _model.ordersError =
+                'Orders endpoint not found (HTTP 404): ${(_model.ordersProfile?.bodyText ?? '')}';
+            safeSetState(() {});
+          } else {
+            logFirebaseEvent('MyOrdersPage_update_page_state');
+            _model.ordersError =
+                'Account lookup failed (HTTP ${(_model.ordersProfile?.statusCode ?? 200).toString()}): ${(_model.ordersProfile?.bodyText ?? '')}';
+            safeSetState(() {});
+          }
+        }
+      } else {
+        logFirebaseEvent('MyOrdersPage_update_page_state');
+        _model.loadingOrders = false;
+        safeSetState(() {});
+        logFirebaseEvent('MyOrdersPage_update_page_state');
+        _model.ordersError = 'Unable to verify your account. Please try again.';
+        safeSetState(() {});
+      }
     });
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
@@ -412,7 +560,7 @@ class _MyOrdersPageWidgetState extends State<MyOrdersPageWidget> {
       },
       child: Scaffold(
         key: scaffoldKey,
-        backgroundColor: Color(0xFFF5F7FA),
+        backgroundColor: FlutterFlowTheme.of(context).primaryBackground,
         body: SafeArea(
           top: true,
           child: Column(
@@ -497,7 +645,7 @@ class _MyOrdersPageWidgetState extends State<MyOrdersPageWidget> {
               Container(
                 height: 56.0,
                 decoration: BoxDecoration(
-                  color: Color(0xFFF5F7FA),
+                  color: FlutterFlowTheme.of(context).secondaryBackground,
                 ),
                 child: Padding(
                   padding: EdgeInsetsDirectional.fromSTEB(0.0, 8.0, 0.0, 8.0),
@@ -654,99 +802,342 @@ class _MyOrdersPageWidgetState extends State<MyOrdersPageWidget> {
               ),
               Expanded(
                 flex: 1,
-                child: Container(
-                  child: SingleChildScrollView(
-                    primary: false,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      mainAxisAlignment: MainAxisAlignment.start,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Padding(
-                          padding: EdgeInsets.all(16.0),
-                          child: Container(
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment: MainAxisAlignment.start,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: [
-                                if ((_model.selectedStatus == 'All') ||
-                                    (_model.selectedStatus == 'Delivered'))
-                                  wrapWithModel(
-                                    model: _model.orderCardModel1,
-                                    updateCallback: () => safeSetState(() {}),
-                                    child: OrderCardWidget(
-                                      id: '',
-                                      date: '05 Oct 2026',
-                                      status: 'Delivered',
-                                      imgDesc:
-                                          'https://dimg.dreamflow.cloud/v1/image/black%20rectangular%20eyeglasses',
-                                      product: 'Jet Premium Eyeglasses',
-                                      qty: '1',
-                                      price: '₹1,499',
-                                    ),
-                                  ),
-                                if ((_model.selectedStatus == 'All') ||
-                                    (_model.selectedStatus == 'Shipped'))
-                                  wrapWithModel(
-                                    model: _model.orderCardModel2,
-                                    updateCallback: () => safeSetState(() {}),
-                                    child: OrderCardWidget(
-                                      id: '',
-                                      date: '03 Oct 2026',
-                                      status: 'Shipped',
-                                      imgDesc:
-                                          'https://dimg.dreamflow.cloud/v1/image/blue%20rimmed%20glasses',
-                                      product: 'O3 Eyeglasses - Blue Light',
-                                      qty: '1',
-                                      price: '₹1,299',
-                                    ),
-                                  ),
-                                if ((_model.selectedStatus == 'All') ||
-                                    (_model.selectedStatus == 'Processing'))
-                                  wrapWithModel(
-                                    model: _model.orderCardModel3,
-                                    updateCallback: () => safeSetState(() {}),
-                                    child: OrderCardWidget(
-                                      id: '',
-                                      date: '28 Sep 2026',
-                                      status: 'Processing',
-                                      imgDesc:
-                                          'https://dimg.dreamflow.cloud/v1/image/titanium%20frame%20aviator%20sunglasses',
-                                      product: 'Titanium Aviators',
-                                      qty: '1',
-                                      price: '₹2,850',
-                                    ),
-                                  ),
-                                if ((_model.selectedStatus == 'All') ||
-                                    (_model.selectedStatus == 'Cancelled'))
-                                  wrapWithModel(
-                                    model: _model.orderCardModel4,
-                                    updateCallback: () => safeSetState(() {}),
-                                    child: OrderCardWidget(
-                                      id: '',
-                                      date: '25 Sep 2026',
-                                      status: 'Cancelled',
-                                      imgDesc:
-                                          'https://dimg.dreamflow.cloud/v1/image/round%20tortoise%20shell%20glasses',
-                                      product: 'Retro Round Frames',
-                                      qty: '2',
-                                      price: '₹999',
-                                    ),
-                                  ),
-                                Container(
-                                  height: 20.0,
+                child: Builder(
+                  builder: (context) {
+                    final order = _model.orders.toList();
+                    if (order.isEmpty) {
+                      return OrderEmptyStateWidget(
+                        message: _model.loadingOrders!
+                            ? 'Loading your orders...'
+                            : (_model.ordersError != ''
+                                ? _model.ordersError
+                                : 'No orders found.'),
+                      );
+                    }
+
+                    return ListView.separated(
+                      padding: EdgeInsets.zero,
+                      primary: false,
+                      scrollDirection: Axis.vertical,
+                      itemCount: order.length,
+                      separatorBuilder: (_, __) => SizedBox(height: 8.0),
+                      itemBuilder: (context, orderIndex) {
+                        final orderItem = order[orderIndex];
+                        return Visibility(
+                          visible: (_model.selectedStatus == 'All') ||
+                              ((_model.selectedStatus == 'Processing') &&
+                                  (orderItem.status == 'processing')) ||
+                              ((_model.selectedStatus == 'Shipped') &&
+                                  ((orderItem.status == 'shipped') ||
+                                      (orderItem.status == 'wc-shipped'))) ||
+                              ((_model.selectedStatus == 'Delivered') &&
+                                  (orderItem.status == 'completed')) ||
+                              ((_model.selectedStatus == 'Cancelled') &&
+                                  (orderItem.status == 'cancelled')),
+                          child: Padding(
+                            padding: EdgeInsets.all(16.0),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: FlutterFlowTheme.of(context)
+                                    .secondaryBackground,
+                                borderRadius: BorderRadius.circular(16.0),
+                                border: Border.all(
+                                  color: Color(0xFFE5E7EB),
+                                  width: 1.0,
                                 ),
-                              ].divide(SizedBox(height: 16.0)),
+                              ),
+                              child: Padding(
+                                padding: EdgeInsets.all(16.0),
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.max,
+                                  mainAxisAlignment:
+                                      (FFMainAxisAlignment.start).flutterValue,
+                                  crossAxisAlignment:
+                                      (FFCrossAxisAlignment.start).flutterValue,
+                                  textBaseline: TextBaseline.alphabetic,
+                                  children: [
+                                    Row(
+                                      mainAxisSize: MainAxisSize.max,
+                                      mainAxisAlignment:
+                                          (FFMainAxisAlignment.spaceBetween)
+                                              .flutterValue,
+                                      crossAxisAlignment:
+                                          (FFCrossAxisAlignment.center)
+                                              .flutterValue,
+                                      textBaseline: TextBaseline.alphabetic,
+                                      children: [
+                                        Text(
+                                          'Order #${orderItem.number}',
+                                          style: FlutterFlowTheme.of(context)
+                                              .titleMedium
+                                              .override(
+                                                font: GoogleFonts.inter(
+                                                  fontWeight:
+                                                      FlutterFlowTheme.of(
+                                                              context)
+                                                          .titleMedium
+                                                          .fontWeight,
+                                                  fontStyle:
+                                                      FlutterFlowTheme.of(
+                                                              context)
+                                                          .titleMedium
+                                                          .fontStyle,
+                                                ),
+                                                color:
+                                                    FlutterFlowTheme.of(context)
+                                                        .primaryText,
+                                                letterSpacing: 0.0,
+                                                fontWeight:
+                                                    FlutterFlowTheme.of(context)
+                                                        .titleMedium
+                                                        .fontWeight,
+                                                fontStyle:
+                                                    FlutterFlowTheme.of(context)
+                                                        .titleMedium
+                                                        .fontStyle,
+                                              ),
+                                        ),
+                                        wrapWithModel(
+                                          model:
+                                              _model.statusBadgeModels.getModel(
+                                            orderIndex.toString(),
+                                            orderIndex,
+                                          ),
+                                          updateCallback: () =>
+                                              safeSetState(() {}),
+                                          child: StatusBadgeWidget(
+                                            key: Key(
+                                              'Keyu0i_${orderIndex.toString()}',
+                                            ),
+                                            status: orderItem.status,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    Text(
+                                      orderItem.dateCreated,
+                                      style: FlutterFlowTheme.of(context)
+                                          .bodyMedium
+                                          .override(
+                                            font: GoogleFonts.inter(
+                                              fontWeight:
+                                                  FlutterFlowTheme.of(context)
+                                                      .bodyMedium
+                                                      .fontWeight,
+                                              fontStyle:
+                                                  FlutterFlowTheme.of(context)
+                                                      .bodyMedium
+                                                      .fontStyle,
+                                            ),
+                                            color: FlutterFlowTheme.of(context)
+                                                .primaryText,
+                                            letterSpacing: 0.0,
+                                            fontWeight:
+                                                FlutterFlowTheme.of(context)
+                                                    .bodyMedium
+                                                    .fontWeight,
+                                            fontStyle:
+                                                FlutterFlowTheme.of(context)
+                                                    .bodyMedium
+                                                    .fontStyle,
+                                          ),
+                                    ),
+                                    Text(
+                                      orderItem.status,
+                                      style: FlutterFlowTheme.of(context)
+                                          .bodyMedium
+                                          .override(
+                                            font: GoogleFonts.inter(
+                                              fontWeight:
+                                                  FlutterFlowTheme.of(context)
+                                                      .bodyMedium
+                                                      .fontWeight,
+                                              fontStyle:
+                                                  FlutterFlowTheme.of(context)
+                                                      .bodyMedium
+                                                      .fontStyle,
+                                            ),
+                                            color: FlutterFlowTheme.of(context)
+                                                .primaryText,
+                                            letterSpacing: 0.0,
+                                            fontWeight:
+                                                FlutterFlowTheme.of(context)
+                                                    .bodyMedium
+                                                    .fontWeight,
+                                            fontStyle:
+                                                FlutterFlowTheme.of(context)
+                                                    .bodyMedium
+                                                    .fontStyle,
+                                          ),
+                                    ),
+                                    CachedNetworkImage(
+                                      fadeInDuration:
+                                          Duration(milliseconds: 500),
+                                      fadeOutDuration:
+                                          Duration(milliseconds: 500),
+                                      imageUrl: orderItem
+                                          .lineItems.firstOrNull!.image.src,
+                                      width: 72.0,
+                                      height: 72.0,
+                                      fit: BoxFit.cover,
+                                    ),
+                                    Text(
+                                      orderItem.lineItems.firstOrNull!.name,
+                                      style: FlutterFlowTheme.of(context)
+                                          .bodyLarge
+                                          .override(
+                                            font: GoogleFonts.inter(
+                                              fontWeight:
+                                                  FlutterFlowTheme.of(context)
+                                                      .bodyLarge
+                                                      .fontWeight,
+                                              fontStyle:
+                                                  FlutterFlowTheme.of(context)
+                                                      .bodyLarge
+                                                      .fontStyle,
+                                            ),
+                                            color: FlutterFlowTheme.of(context)
+                                                .primaryText,
+                                            letterSpacing: 0.0,
+                                            fontWeight:
+                                                FlutterFlowTheme.of(context)
+                                                    .bodyLarge
+                                                    .fontWeight,
+                                            fontStyle:
+                                                FlutterFlowTheme.of(context)
+                                                    .bodyLarge
+                                                    .fontStyle,
+                                          ),
+                                    ),
+                                    Text(
+                                      'Qty: ${orderItem.lineItems.firstOrNull?.quantity?.toString()}',
+                                      style: FlutterFlowTheme.of(context)
+                                          .bodyMedium
+                                          .override(
+                                            font: GoogleFonts.inter(
+                                              fontWeight:
+                                                  FlutterFlowTheme.of(context)
+                                                      .bodyMedium
+                                                      .fontWeight,
+                                              fontStyle:
+                                                  FlutterFlowTheme.of(context)
+                                                      .bodyMedium
+                                                      .fontStyle,
+                                            ),
+                                            color: FlutterFlowTheme.of(context)
+                                                .primaryText,
+                                            letterSpacing: 0.0,
+                                            fontWeight:
+                                                FlutterFlowTheme.of(context)
+                                                    .bodyMedium
+                                                    .fontWeight,
+                                            fontStyle:
+                                                FlutterFlowTheme.of(context)
+                                                    .bodyMedium
+                                                    .fontStyle,
+                                          ),
+                                    ),
+                                    Text(
+                                      '${orderItem.currencySymbol}${orderItem.lineItems.firstOrNull?.price}',
+                                      style: FlutterFlowTheme.of(context)
+                                          .bodyMedium
+                                          .override(
+                                            font: GoogleFonts.inter(
+                                              fontWeight:
+                                                  FlutterFlowTheme.of(context)
+                                                      .bodyMedium
+                                                      .fontWeight,
+                                              fontStyle:
+                                                  FlutterFlowTheme.of(context)
+                                                      .bodyMedium
+                                                      .fontStyle,
+                                            ),
+                                            color: FlutterFlowTheme.of(context)
+                                                .primaryText,
+                                            letterSpacing: 0.0,
+                                            fontWeight:
+                                                FlutterFlowTheme.of(context)
+                                                    .bodyMedium
+                                                    .fontWeight,
+                                            fontStyle:
+                                                FlutterFlowTheme.of(context)
+                                                    .bodyMedium
+                                                    .fontStyle,
+                                          ),
+                                    ),
+                                    Text(
+                                      'Total: ${orderItem.currencySymbol}${orderItem.total}',
+                                      style: FlutterFlowTheme.of(context)
+                                          .titleMedium
+                                          .override(
+                                            font: GoogleFonts.inter(
+                                              fontWeight:
+                                                  FlutterFlowTheme.of(context)
+                                                      .titleMedium
+                                                      .fontWeight,
+                                              fontStyle:
+                                                  FlutterFlowTheme.of(context)
+                                                      .titleMedium
+                                                      .fontStyle,
+                                            ),
+                                            color: FlutterFlowTheme.of(context)
+                                                .primaryText,
+                                            letterSpacing: 0.0,
+                                            fontWeight:
+                                                FlutterFlowTheme.of(context)
+                                                    .titleMedium
+                                                    .fontWeight,
+                                            fontStyle:
+                                                FlutterFlowTheme.of(context)
+                                                    .titleMedium
+                                                    .fontStyle,
+                                          ),
+                                    ),
+                                    FFButtonWidget(
+                                      onPressed: () async {
+                                        logFirebaseEvent(
+                                            'MY_ORDERS_PAGE_PAGE_Button_ON_TAP');
+                                        logFirebaseEvent('Button_navigate_to');
+
+                                        context.pushNamed(
+                                          OrderDetailsPageWidget.routeName,
+                                          queryParameters: {
+                                            'order': serializeParam(
+                                              orderItem,
+                                              ParamType.DataStruct,
+                                            ),
+                                          }.withoutNulls,
+                                        );
+                                      },
+                                      text: 'View Details',
+                                      options: FFButtonOptions(
+                                        padding: EdgeInsetsDirectional.fromSTEB(
+                                            0.0, 0.0, 0.0, 0.0),
+                                        iconPadding:
+                                            EdgeInsetsDirectional.fromSTEB(
+                                                0.0, 0.0, 0.0, 0.0),
+                                        color: FlutterFlowTheme.of(context)
+                                            .primary,
+                                        textStyle: TextStyle(
+                                          color: FlutterFlowTheme.of(context)
+                                              .primaryText,
+                                        ),
+                                        borderRadius:
+                                            BorderRadius.circular(8.0),
+                                      ),
+                                    ),
+                                  ].divide(SizedBox(height: 8.0)),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
+                        );
+                      },
+                    );
+                  },
                 ),
               ),
-            ],
+            ].divide(SizedBox(height: 8.0)),
           ),
         ),
       ),

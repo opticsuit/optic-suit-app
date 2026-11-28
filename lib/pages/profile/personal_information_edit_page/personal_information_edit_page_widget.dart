@@ -10,6 +10,7 @@ import 'dart:ui';
 import '/custom_code/actions/index.dart' as actions;
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/flutter_flow/custom_functions.dart' as functions;
+import '/index.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' hide Type;
 import 'package:easy_debounce/easy_debounce.dart';
 import 'package:flutter/foundation.dart';
@@ -1475,18 +1476,53 @@ class _PersonalInformationEditPageWidgetState
                                       if (_shouldSetState) safeSetState(() {});
                                       return;
                                     } else {
-                                      logFirebaseEvent('Button_show_snack_bar');
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            'Profile update failed (HTTP ${(_model.wooUpdateProfileDslRes0?.statusCode ?? 200).toString()}): ${(_model.wooUpdateProfileDslRes0?.bodyText ?? '')}',
-                                            style: TextStyle(),
+                                      if (((_model.wooUpdateProfileDslRes0
+                                                      ?.statusCode ??
+                                                  200) ==
+                                              401) ||
+                                          ((_model.wooUpdateProfileDslRes0
+                                                      ?.statusCode ??
+                                                  200) ==
+                                              403)) {
+                                        logFirebaseEvent(
+                                            'Button_custom_action');
+                                        await actions.clearWooJwt(
+                                          context,
+                                        );
+                                        logFirebaseEvent(
+                                            'Button_show_snack_bar');
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              'Your session expired. Sign in again to continue.',
+                                              style: TextStyle(),
+                                            ),
+                                            duration:
+                                                Duration(milliseconds: 4000),
                                           ),
-                                          duration:
-                                              Duration(milliseconds: 4000),
-                                        ),
-                                      );
+                                        );
+                                        logFirebaseEvent('Button_navigate_to');
+                                        if (Navigator.of(context).canPop()) {
+                                          context.pop();
+                                        }
+                                        context
+                                            .pushNamed(SignInWidget.routeName);
+                                      } else {
+                                        logFirebaseEvent(
+                                            'Button_show_snack_bar');
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              'Profile update failed (HTTP ${(_model.wooUpdateProfileDslRes0?.statusCode ?? 200).toString()}): ${(_model.wooUpdateProfileDslRes0?.bodyText ?? '')}',
+                                              style: TextStyle(),
+                                            ),
+                                            duration:
+                                                Duration(milliseconds: 4000),
+                                          ),
+                                        );
+                                      }
                                     }
 
                                     logFirebaseEvent(
@@ -1498,16 +1534,49 @@ class _PersonalInformationEditPageWidgetState
                                         'Button_update_page_state');
                                     _model.savingProfile = false;
                                     safeSetState(() {});
-                                    logFirebaseEvent('Button_show_snack_bar');
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          'Profile update failed (HTTP ${(_model.wooUpdateProfileDslRes0?.statusCode ?? 200).toString()}): ${(_model.wooUpdateProfileDslRes0?.bodyText ?? '')} ${(_model.wooUpdateProfileDslRes0?.exceptionMessage ?? '')}',
-                                          style: TextStyle(),
+                                    if (((_model.wooUpdateProfileDslRes0
+                                                    ?.statusCode ??
+                                                200) ==
+                                            401) ||
+                                        ((_model.wooUpdateProfileDslRes0
+                                                    ?.statusCode ??
+                                                200) ==
+                                            403)) {
+                                      logFirebaseEvent('Button_custom_action');
+                                      await actions.clearWooJwt(
+                                        context,
+                                      );
+                                      logFirebaseEvent('Button_show_snack_bar');
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Your session expired. Sign in again to continue.',
+                                            style: TextStyle(),
+                                          ),
+                                          duration:
+                                              Duration(milliseconds: 4000),
                                         ),
-                                        duration: Duration(milliseconds: 4000),
-                                      ),
-                                    );
+                                      );
+                                      logFirebaseEvent('Button_navigate_to');
+                                      if (Navigator.of(context).canPop()) {
+                                        context.pop();
+                                      }
+                                      context.pushNamed(SignInWidget.routeName);
+                                    } else {
+                                      logFirebaseEvent('Button_show_snack_bar');
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Profile update failed (HTTP ${(_model.wooUpdateProfileDslRes0?.statusCode ?? 200).toString()}): ${(_model.wooUpdateProfileDslRes0?.bodyText ?? '')} ${(_model.wooUpdateProfileDslRes0?.exceptionMessage ?? '')}',
+                                            style: TextStyle(),
+                                          ),
+                                          duration:
+                                              Duration(milliseconds: 4000),
+                                        ),
+                                      );
+                                    }
                                   }
 
                                   if (_shouldSetState) safeSetState(() {});

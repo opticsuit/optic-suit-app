@@ -19,9 +19,5 @@ String wooCartTaxValue(dynamic cart) {
   if (cart is! Map) return '';
   final totals = cart['totals'];
   if (totals is! Map) return '';
-  final taxLines = totals['tax_lines'];
-  if (taxLines is! List || taxLines.isEmpty || taxLines.first is! Map) {
-    return '';
-  }
-  return taxLines.first['price']?.toString() ?? '';
+  return totals['total_tax']?.toString() ?? '';
 }

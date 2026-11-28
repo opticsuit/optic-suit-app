@@ -103,6 +103,12 @@ class SelectLensPageModel extends FlutterFlowModel<SelectLensPageWidget> {
 
   bool? hasPrescriptionFile = false;
 
+  bool? prescriptionUploading = false;
+
+  String? prescriptionUploadError = '';
+
+  String? prescriptionFileName = '';
+
   ///  State fields for stateful widgets in this page.
 
   // State field(s) for rightSphereDropdown widget.
@@ -143,18 +149,10 @@ class SelectLensPageModel extends FlutterFlowModel<SelectLensPageWidget> {
   FFUploadedFile uploadedLocalFile_prescriptionGallery =
       FFUploadedFile(bytes: Uint8List.fromList([]), originalFilename: '');
 
-  // Stores action output result for [Custom Action - getWooJwt] action in Button widget.
-  String? prescriptionJwt;
-  // Stores action output result for [Custom Action - uploadPrescription] action in Button widget.
-  String? galleryUploadResult;
   bool isDataUploading_prescriptionChange = false;
   FFUploadedFile uploadedLocalFile_prescriptionChange =
       FFUploadedFile(bytes: Uint8List.fromList([]), originalFilename: '');
 
-  // Stores action output result for [Custom Action - getWooJwt] action in Button widget.
-  String? prescriptionJwt3;
-  // Stores action output result for [Custom Action - uploadPrescription] action in Button widget.
-  String? changeUploadResult;
   // State field(s) for Checkbox widget.
   bool? checkboxValue;
 
@@ -363,6 +361,78 @@ class SelectLensPageModel extends FlutterFlowModel<SelectLensPageWidget> {
       updatePage(() {});
       logFirebaseEvent('updateSelectedLensPrice_update_page_stat');
       selectedOfferPrice = '';
+      updatePage(() {});
+    }
+  }
+
+  Future uploadSelectedPrescription(BuildContext context) async {
+    String? prescriptionRetryJwt;
+    String? prescriptionRetryResult;
+
+    if (prescriptionLocalFile == null ||
+        (prescriptionLocalFile?.bytes?.isEmpty ?? true)) {
+      logFirebaseEvent('uploadSelectedPrescription_update_page_s');
+      prescriptionUploadError = 'Choose a prescription file to try again.';
+      updatePage(() {});
+      logFirebaseEvent('uploadSelectedPrescription_update_page_s');
+      prescriptionUploading = false;
+      updatePage(() {});
+      return;
+    }
+    logFirebaseEvent('uploadSelectedPrescription_update_page_s');
+    prescriptionUploading = true;
+    updatePage(() {});
+    logFirebaseEvent('uploadSelectedPrescription_update_page_s');
+    prescriptionUploadError = '';
+    updatePage(() {});
+    logFirebaseEvent('uploadSelectedPrescription_custom_action');
+    prescriptionRetryJwt = await actions.getWooJwt(
+      context,
+    );
+    if ((prescriptionRetryJwt == null || prescriptionRetryJwt == '') ||
+        (prescriptionRetryJwt == '')) {
+      logFirebaseEvent('uploadSelectedPrescription_update_page_s');
+      prescriptionUploading = false;
+      updatePage(() {});
+      logFirebaseEvent('uploadSelectedPrescription_update_page_s');
+      prescriptionUploadError = 'Please login again. (HTTP 0)';
+      updatePage(() {});
+      return;
+    }
+    logFirebaseEvent('uploadSelectedPrescription_custom_action');
+    prescriptionRetryResult = await actions.uploadPrescription(
+      context,
+      prescriptionLocalFile,
+      prescriptionRetryJwt!,
+    );
+    logFirebaseEvent('uploadSelectedPrescription_update_page_s');
+    prescriptionUploading = false;
+    updatePage(() {});
+    if (functions.uploadResultSuccess(prescriptionRetryResult!) &&
+        (functions.uploadResultFileId(prescriptionRetryResult!) != '')) {
+      logFirebaseEvent('uploadSelectedPrescription_update_page_s');
+      prescriptionUrl = functions.uploadResultFileId(prescriptionRetryResult!);
+      updatePage(() {});
+      logFirebaseEvent('uploadSelectedPrescription_update_page_s');
+      prescriptionFileName =
+          functions.uploadResultFileName(prescriptionRetryResult!);
+      updatePage(() {});
+      logFirebaseEvent('uploadSelectedPrescription_update_page_s');
+      hasPrescriptionFile = true;
+      updatePage(() {});
+      logFirebaseEvent('uploadSelectedPrescription_update_page_s');
+      prescriptionUploadError = '';
+      updatePage(() {});
+    } else {
+      logFirebaseEvent('uploadSelectedPrescription_update_page_s');
+      prescriptionUrl = '';
+      updatePage(() {});
+      logFirebaseEvent('uploadSelectedPrescription_update_page_s');
+      hasPrescriptionFile = false;
+      updatePage(() {});
+      logFirebaseEvent('uploadSelectedPrescription_update_page_s');
+      prescriptionUploadError =
+          'Upload failed (HTTP ${functions.uploadResultStatusCode(prescriptionRetryResult!).toString()}): ${functions.uploadResultError(prescriptionRetryResult!)}';
       updatePage(() {});
     }
   }

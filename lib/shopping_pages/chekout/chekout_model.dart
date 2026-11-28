@@ -66,6 +66,14 @@ class ChekoutModel extends FlutterFlowModel<ChekoutWidget> {
   void updateCartItemsAtIndex(int index, Function(dynamic) updateFn) =>
       cartItems[index] = updateFn(cartItems[index]);
 
+  bool? loadingTotals = true;
+
+  bool? totalsFailed = false;
+
+  bool? totalsLoaded = false;
+
+  String? totalsErrorMessage = '';
+
   bool? placingOrder = false;
 
   bool? orderPlaced = false;
@@ -76,17 +84,25 @@ class ChekoutModel extends FlutterFlowModel<ChekoutWidget> {
 
   String? placedOrderNumber = '';
 
-  String? cartSubtotal = '';
+  String? checkoutFailureMessage = '';
 
-  String? cartDiscount = '';
+  String? checkoutTotalSnapshot = '';
 
-  String? cartShipping = '';
+  String? checkoutPaymentMethod = '';
 
-  String? cartTax = '';
+  String? cartSubtotal = '0.00';
+
+  String? cartDiscount = '0.00';
+
+  String? cartShipping = '0.00';
+
+  String? cartCodCharge = '30.00';
+
+  String? cartTax = '0.00';
 
   bool? hasTax = false;
 
-  String? cartTotal = '';
+  String? cartTotal = '0.00';
 
   String? currencySymbol = '₹';
 

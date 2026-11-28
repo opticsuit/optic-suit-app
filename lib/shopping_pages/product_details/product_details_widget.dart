@@ -1,5 +1,8 @@
 import '/backend/api_requests/api_calls.dart';
+import '/backend/backend.dart';
+import '/backend/schema/structs/index.dart';
 import '/components/detail_row2_widget.dart';
+import '/components/product_colour_tile/product_colour_tile_widget.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -10,10 +13,12 @@ import '/custom_code/actions/index.dart' as actions;
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_html/flutter_html.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:percent_indicator/percent_indicator.dart';
 import 'package:provider/provider.dart';
 import 'product_details_model.dart';
 export 'product_details_model.dart';
@@ -42,6 +47,7 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => ProductDetailsModel());
+    _model.setOnUpdate(onUpdate: () => safeSetState(() {}));
 
     logFirebaseEvent('screen_view',
         parameters: {'screen_name': 'ProductDetails'});
@@ -52,6 +58,12 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
       _model.isWishlisted =
           FFAppState().wishlistProductIds.contains(widget!.productId);
       safeSetState(() {});
+      logFirebaseEvent('ProductDetails_action_block');
+      await _model.loadProductReviews(context);
+      logFirebaseEvent('ProductDetails_action_block');
+      await _model.loadProductColours(context);
+      logFirebaseEvent('ProductDetails_action_block');
+      await _model.loadRelatedProducts(context);
       logFirebaseEvent('ProductDetails_custom_action');
       await actions.initializeCartToken(
         context,
@@ -71,16 +83,29 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
         FFAppState().cartBadgeCount = _model.cartItemCount!;
         safeSetState(() {});
       }
+      logFirebaseEvent('ProductDetails_backend_call');
+      _model.productDetailsDslRes0 = await ProductDetailsCall.call(
+        id: widget!.productId,
+      );
+
+      if ((_model.productDetailsDslRes0?.succeeded ?? true)) {
+        logFirebaseEvent('ProductDetails_update_page_state');
+        _model.maxQuantity = ((ProductDetailsCall.managingStock(
+                      (_model.productDetailsDslRes0?.jsonBody ?? ''),
+                    )!) ==
+                    true &&
+                ((ProductDetailsCall.stockQuantity(
+                          (_model.productDetailsDslRes0?.jsonBody ?? ''),
+                        )!) ??
+                        0) >
+                    0)!
+            ? ProductDetailsCall.stockQuantity(
+                (_model.productDetailsDslRes0?.jsonBody ?? ''),
+              )
+            : 10;
+        safeSetState(() {});
+      }
     });
-
-    _model.textFieldTextController1 ??= TextEditingController();
-    _model.textFieldFocusNode1 ??= FocusNode();
-
-    _model.textFieldTextController2 ??= TextEditingController();
-    _model.textFieldFocusNode2 ??= FocusNode();
-
-    _model.textFieldTextController3 ??= TextEditingController();
-    _model.textFieldFocusNode3 ??= FocusNode();
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
@@ -312,7 +337,7 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                             height: 25.0,
                             child: CircularProgressIndicator(
                               valueColor: AlwaysStoppedAnimation<Color>(
-                                FlutterFlowTheme.of(context).primary,
+                                Color(0xFF1F0A93),
                               ),
                             ),
                           ),
@@ -443,10 +468,10 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                                       ),
                                 ),
                                 Text(
-                                  getJsonField(
+                                  functions.decodeHtml(getJsonField(
                                     listViewProductDetailsResponse.jsonBody,
                                     r'''$.name''',
-                                  ).toString(),
+                                  ).toString()),
                                   style: FlutterFlowTheme.of(context)
                                       .headlineSmall
                                       .override(
@@ -705,44 +730,61 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                               ].divide(SizedBox(height: 10.0)),
                             ),
                           ),
-                          Padding(
-                            padding: EdgeInsetsDirectional.fromSTEB(
-                                16.0, 0.0, 16.0, 12.0),
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(16.0),
-                                border: Border.all(
-                                  color: Color(0xFFE4E7ED),
-                                  width: 1.0,
+                          if (_model.productColoursLoading! ||
+                              (_model.productColours.length >= 2))
+                            Padding(
+                              padding: EdgeInsetsDirectional.fromSTEB(
+                                  16.0, 0.0, 16.0, 12.0),
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(16.0),
+                                  border: Border.all(
+                                    color: Color(0xFFE4E7ED),
+                                    width: 1.0,
+                                  ),
                                 ),
-                              ),
-                              child: Padding(
-                                padding: EdgeInsets.all(16.0),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.max,
-                                  mainAxisAlignment:
-                                      (FFMainAxisAlignment.start).flutterValue,
-                                  crossAxisAlignment:
-                                      (FFCrossAxisAlignment.start).flutterValue,
-                                  textBaseline: TextBaseline.alphabetic,
-                                  children: [
-                                    Row(
-                                      mainAxisSize: MainAxisSize.max,
-                                      mainAxisAlignment:
-                                          (FFMainAxisAlignment.start)
-                                              .flutterValue,
-                                      crossAxisAlignment:
-                                          (FFCrossAxisAlignment.center)
-                                              .flutterValue,
-                                      textBaseline: TextBaseline.alphabetic,
-                                      children: [
-                                        Text(
-                                          'Frame color',
-                                          style: FlutterFlowTheme.of(context)
-                                              .titleSmall
-                                              .override(
-                                                font: GoogleFonts.inter(
+                                child: Padding(
+                                  padding: EdgeInsets.all(16.0),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.max,
+                                    mainAxisAlignment:
+                                        (FFMainAxisAlignment.start)
+                                            .flutterValue,
+                                    crossAxisAlignment:
+                                        (FFCrossAxisAlignment.start)
+                                            .flutterValue,
+                                    textBaseline: TextBaseline.alphabetic,
+                                    children: [
+                                      Row(
+                                        mainAxisSize: MainAxisSize.max,
+                                        mainAxisAlignment:
+                                            (FFMainAxisAlignment.start)
+                                                .flutterValue,
+                                        crossAxisAlignment:
+                                            (FFCrossAxisAlignment.center)
+                                                .flutterValue,
+                                        textBaseline: TextBaseline.alphabetic,
+                                        children: [
+                                          Text(
+                                            'Frame color',
+                                            style: FlutterFlowTheme.of(context)
+                                                .titleSmall
+                                                .override(
+                                                  font: GoogleFonts.inter(
+                                                    fontWeight:
+                                                        FlutterFlowTheme.of(
+                                                                context)
+                                                            .titleSmall
+                                                            .fontWeight,
+                                                    fontStyle:
+                                                        FlutterFlowTheme.of(
+                                                                context)
+                                                            .titleSmall
+                                                            .fontStyle,
+                                                  ),
+                                                  color: Color(0xFF171717),
+                                                  letterSpacing: 0.0,
                                                   fontWeight:
                                                       FlutterFlowTheme.of(
                                                               context)
@@ -754,25 +796,27 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                                                           .titleSmall
                                                           .fontStyle,
                                                 ),
-                                                color: Color(0xFF171717),
-                                                letterSpacing: 0.0,
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .titleSmall
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .titleSmall
-                                                        .fontStyle,
-                                              ),
-                                        ),
-                                        Spacer(),
-                                        Text(
-                                          'Choose a color',
-                                          style: FlutterFlowTheme.of(context)
-                                              .labelMedium
-                                              .override(
-                                                font: GoogleFonts.inter(
+                                          ),
+                                          Spacer(),
+                                          Text(
+                                            'Choose a color',
+                                            style: FlutterFlowTheme.of(context)
+                                                .labelMedium
+                                                .override(
+                                                  font: GoogleFonts.inter(
+                                                    fontWeight:
+                                                        FlutterFlowTheme.of(
+                                                                context)
+                                                            .labelMedium
+                                                            .fontWeight,
+                                                    fontStyle:
+                                                        FlutterFlowTheme.of(
+                                                                context)
+                                                            .labelMedium
+                                                            .fontStyle,
+                                                  ),
+                                                  color: Color(0xFF777777),
+                                                  letterSpacing: 0.0,
                                                   fontWeight:
                                                       FlutterFlowTheme.of(
                                                               context)
@@ -784,84 +828,104 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                                                           .labelMedium
                                                           .fontStyle,
                                                 ),
-                                                color: Color(0xFF777777),
-                                                letterSpacing: 0.0,
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelMedium
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelMedium
-                                                        .fontStyle,
-                                              ),
-                                        ),
-                                      ],
-                                    ),
-                                    Row(
-                                      mainAxisSize: MainAxisSize.max,
-                                      mainAxisAlignment:
-                                          (FFMainAxisAlignment.start)
-                                              .flutterValue,
-                                      crossAxisAlignment:
-                                          (FFCrossAxisAlignment.center)
-                                              .flutterValue,
-                                      textBaseline: TextBaseline.alphabetic,
-                                      children: [
+                                          ),
+                                        ],
+                                      ),
+                                      if (!_model.productColoursLoading! &&
+                                          (_model.productColours.length >= 2))
                                         Container(
-                                          width: 38.0,
-                                          height: 38.0,
-                                          decoration: BoxDecoration(
-                                            color: Color(0xFF252525),
-                                            borderRadius:
-                                                BorderRadius.circular(30.0),
-                                            border: Border.all(
-                                              color: Color(0xFF1F3A87),
-                                              width: 2.0,
+                                          height: 88.0,
+                                          child: Visibility(
+                                            visible: !_model
+                                                    .productColoursLoading! &&
+                                                (_model.productColours.length >=
+                                                    2),
+                                            child: Builder(
+                                              builder: (context) {
+                                                final colour = _model
+                                                    .productColours
+                                                    .toList();
+
+                                                return ListView.separated(
+                                                  padding: EdgeInsets.zero,
+                                                  primary: false,
+                                                  scrollDirection:
+                                                      Axis.horizontal,
+                                                  itemCount: colour.length,
+                                                  separatorBuilder: (_, __) =>
+                                                      SizedBox(width: 10.0),
+                                                  itemBuilder:
+                                                      (context, colourIndex) {
+                                                    final colourItem =
+                                                        colour[colourIndex];
+                                                    return wrapWithModel(
+                                                      model: _model
+                                                          .productColourTileModels
+                                                          .getModel(
+                                                        colourIndex.toString(),
+                                                        colourIndex,
+                                                      ),
+                                                      updateCallback: () =>
+                                                          safeSetState(() {}),
+                                                      child:
+                                                          ProductColourTileWidget(
+                                                        key: Key(
+                                                          'Key4ys_${colourIndex.toString()}',
+                                                        ),
+                                                        colour: colourItem,
+                                                      ),
+                                                    );
+                                                  },
+                                                );
+                                              },
                                             ),
                                           ),
-                                          alignment:
-                                              AlignmentDirectional(0.0, 0.0),
-                                          child: Icon(
-                                            Icons.check,
-                                            color: Colors.white,
-                                            size: 16.0,
-                                          ),
                                         ),
+                                      if (valueOrDefault<bool>(
+                                        _model.productColoursLoading,
+                                        false,
+                                      ))
                                         Container(
-                                          width: 34.0,
-                                          height: 34.0,
-                                          decoration: BoxDecoration(
-                                            color: Color(0xFF8B5E3C),
-                                            borderRadius:
-                                                BorderRadius.circular(30.0),
+                                          height: 24.0,
+                                          child: Text(
+                                            'Loading colours...',
+                                            style: FlutterFlowTheme.of(context)
+                                                .labelMedium
+                                                .override(
+                                                  font: GoogleFonts.inter(
+                                                    fontWeight:
+                                                        FlutterFlowTheme.of(
+                                                                context)
+                                                            .labelMedium
+                                                            .fontWeight,
+                                                    fontStyle:
+                                                        FlutterFlowTheme.of(
+                                                                context)
+                                                            .labelMedium
+                                                            .fontStyle,
+                                                  ),
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .secondaryText,
+                                                  letterSpacing: 0.0,
+                                                  fontWeight:
+                                                      FlutterFlowTheme.of(
+                                                              context)
+                                                          .labelMedium
+                                                          .fontWeight,
+                                                  fontStyle:
+                                                      FlutterFlowTheme.of(
+                                                              context)
+                                                          .labelMedium
+                                                          .fontStyle,
+                                                ),
                                           ),
                                         ),
-                                        Container(
-                                          width: 34.0,
-                                          height: 34.0,
-                                          decoration: BoxDecoration(
-                                            color: Color(0xFF6B778D),
-                                            borderRadius:
-                                                BorderRadius.circular(30.0),
-                                          ),
-                                        ),
-                                        Container(
-                                          width: 34.0,
-                                          height: 34.0,
-                                          decoration: BoxDecoration(
-                                            color: Color(0xFFB6A886),
-                                            borderRadius:
-                                                BorderRadius.circular(30.0),
-                                          ),
-                                        ),
-                                      ].divide(SizedBox(width: 12.0)),
-                                    ),
-                                  ].divide(SizedBox(height: 14.0)),
+                                    ].divide(SizedBox(height: 12.0)),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
                           Padding(
                             padding: EdgeInsetsDirectional.fromSTEB(
                                 16.0, 0.0, 16.0, 12.0),
@@ -1133,6 +1197,14 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                                         ),
                                         ParamType.String,
                                       ),
+                                      'quantity': serializeParam(
+                                        _model.quantity,
+                                        ParamType.int,
+                                      ),
+                                      'buyNow': serializeParam(
+                                        false,
+                                        ParamType.bool,
+                                      ),
                                     }.withoutNulls,
                                   );
                                 },
@@ -1240,16 +1312,33 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                                           ),
                                     ),
                                     Spacer(),
-                                    Icon(
-                                      Icons.remove_rounded,
-                                      color: Color(0xFF1F3A87),
-                                      size: 22.0,
+                                    InkWell(
+                                      splashColor: Colors.transparent,
+                                      focusColor: Colors.transparent,
+                                      hoverColor: Colors.transparent,
+                                      highlightColor: Colors.transparent,
+                                      onTap: () async {
+                                        logFirebaseEvent(
+                                            'PRODUCT_DETAILS_PAGE_Icon_ON_TAP');
+                                        if (_model.quantity! > 1) {
+                                          logFirebaseEvent(
+                                              'Icon_update_page_state');
+                                          _model.quantity =
+                                              _model.quantity! + -1;
+                                          safeSetState(() {});
+                                        }
+                                      },
+                                      child: Icon(
+                                        Icons.remove_rounded,
+                                        color: Color(0xFF1F3A87),
+                                        size: 22.0,
+                                      ),
                                     ),
                                     Container(
                                       width: 42.0,
                                       alignment: AlignmentDirectional(0.0, 0.0),
                                       child: Text(
-                                        '1',
+                                        '${_model.quantity?.toString()}',
                                         style: FlutterFlowTheme.of(context)
                                             .bodyLarge
                                             .override(
@@ -1276,16 +1365,65 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                                             ),
                                       ),
                                     ),
-                                    Icon(
-                                      Icons.add_rounded,
-                                      color: Color(0xFF1F3A87),
-                                      size: 22.0,
+                                    InkWell(
+                                      splashColor: Colors.transparent,
+                                      focusColor: Colors.transparent,
+                                      hoverColor: Colors.transparent,
+                                      highlightColor: Colors.transparent,
+                                      onTap: () async {
+                                        logFirebaseEvent(
+                                            'PRODUCT_DETAILS_PAGE_Icon_ON_TAP');
+                                        if (_model.quantity! <
+                                            _model.maxQuantity!) {
+                                          logFirebaseEvent(
+                                              'Icon_update_page_state');
+                                          _model.quantity =
+                                              _model.quantity! + 1;
+                                          safeSetState(() {});
+                                        }
+                                      },
+                                      child: Icon(
+                                        Icons.add_rounded,
+                                        color: _model.quantity! >=
+                                                _model.maxQuantity!
+                                            ? Color(0xFF999999)
+                                            : Color(0xFF1F3A87),
+                                        size: 22.0,
+                                      ),
                                     ),
                                   ],
                                 ),
                               ),
                             ),
                           ),
+                          if (_model.quantity! >= _model.maxQuantity!)
+                            Padding(
+                              padding: EdgeInsetsDirectional.fromSTEB(
+                                  16.0, 0.0, 0.0, 10.0),
+                              child: Text(
+                                'Only ${_model.maxQuantity?.toString()} left in stock',
+                                style: FlutterFlowTheme.of(context)
+                                    .labelSmall
+                                    .override(
+                                      font: GoogleFonts.inter(
+                                        fontWeight: FlutterFlowTheme.of(context)
+                                            .labelSmall
+                                            .fontWeight,
+                                        fontStyle: FlutterFlowTheme.of(context)
+                                            .labelSmall
+                                            .fontStyle,
+                                      ),
+                                      color: Color(0xFF777777),
+                                      letterSpacing: 0.0,
+                                      fontWeight: FlutterFlowTheme.of(context)
+                                          .labelSmall
+                                          .fontWeight,
+                                      fontStyle: FlutterFlowTheme.of(context)
+                                          .labelSmall
+                                          .fontStyle,
+                                    ),
+                              ),
+                            ),
                           Padding(
                             padding: EdgeInsetsDirectional.fromSTEB(
                                 16.0, 0.0, 16.0, 12.0),
@@ -1696,7 +1834,7 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                                           size: 24.0,
                                         ),
                                         Text(
-                                          'Easy returns',
+                                          'Returns & Exchange',
                                           style: FlutterFlowTheme.of(context)
                                               .labelSmall
                                               .override(
@@ -1839,12 +1977,63 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                                               ),
                                         ),
                                         Spacer(),
-                                        Text(
-                                          'Write a Review',
-                                          style: FlutterFlowTheme.of(context)
-                                              .labelMedium
-                                              .override(
-                                                font: GoogleFonts.inter(
+                                        InkWell(
+                                          splashColor: Colors.transparent,
+                                          focusColor: Colors.transparent,
+                                          hoverColor: Colors.transparent,
+                                          highlightColor: Colors.transparent,
+                                          onTap: () async {
+                                            logFirebaseEvent(
+                                                'PRODUCT_DETAILS_PAGE_Text_ON_TAP');
+                                            logFirebaseEvent(
+                                                'Text_navigate_to');
+
+                                            context.pushNamed(
+                                              WriteReviewPageWidget.routeName,
+                                              queryParameters: {
+                                                'productId': serializeParam(
+                                                  widget!.productId,
+                                                  ParamType.int,
+                                                ),
+                                                'productName': serializeParam(
+                                                  valueOrDefault<String>(
+                                                    getJsonField(
+                                                      listViewProductDetailsResponse
+                                                          .jsonBody,
+                                                      r'''$.name''',
+                                                    )?.toString(),
+                                                    'Product',
+                                                  ),
+                                                  ParamType.String,
+                                                ),
+                                                'productImage': serializeParam(
+                                                  functions.wooProductImageUrl(
+                                                      listViewProductDetailsResponse
+                                                          .jsonBody),
+                                                  ParamType.String,
+                                                ),
+                                              }.withoutNulls,
+                                            );
+                                          },
+                                          child: Text(
+                                            'Write a Review',
+                                            style: FlutterFlowTheme.of(context)
+                                                .labelMedium
+                                                .override(
+                                                  font: GoogleFonts.inter(
+                                                    fontWeight:
+                                                        FlutterFlowTheme.of(
+                                                                context)
+                                                            .labelMedium
+                                                            .fontWeight,
+                                                    fontStyle:
+                                                        FlutterFlowTheme.of(
+                                                                context)
+                                                            .labelMedium
+                                                            .fontStyle,
+                                                  ),
+                                                  color: Color(0xFF1F3A87),
+                                                  letterSpacing: 0.0,
                                                   fontWeight:
                                                       FlutterFlowTheme.of(
                                                               context)
@@ -1856,17 +2045,7 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                                                           .labelMedium
                                                           .fontStyle,
                                                 ),
-                                                color: Color(0xFF1F3A87),
-                                                letterSpacing: 0.0,
-                                                fontWeight:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelMedium
-                                                        .fontWeight,
-                                                fontStyle:
-                                                    FlutterFlowTheme.of(context)
-                                                        .labelMedium
-                                                        .fontStyle,
-                                              ),
+                                          ),
                                         ),
                                       ],
                                     ),
@@ -1881,7 +2060,8 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                                       textBaseline: TextBaseline.alphabetic,
                                       children: [
                                         Text(
-                                          '—',
+                                          ((_model.reviewsAverageRating!)
+                                              .toStringAsFixed(1))!,
                                           style: FlutterFlowTheme.of(context)
                                               .headlineMedium
                                               .override(
@@ -1947,7 +2127,7 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                                           ].divide(SizedBox(width: 2.0)),
                                         ),
                                         Text(
-                                          'Review count',
+                                          '${_model.reviewsCount?.toString()} reviews',
                                           style: FlutterFlowTheme.of(context)
                                               .labelSmall
                                               .override(
@@ -1978,6 +2158,7 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                                       ].divide(SizedBox(width: 9.0)),
                                     ),
                                     Container(
+                                      width: double.infinity,
                                       decoration: BoxDecoration(
                                         color: Color(0xFFF7F8FA),
                                         borderRadius:
@@ -1995,620 +2176,551 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                                                   .flutterValue,
                                           textBaseline: TextBaseline.alphabetic,
                                           children: [
-                                            Row(
-                                              mainAxisSize: MainAxisSize.max,
-                                              mainAxisAlignment:
-                                                  (FFMainAxisAlignment.start)
-                                                      .flutterValue,
-                                              crossAxisAlignment:
-                                                  (FFCrossAxisAlignment.center)
-                                                      .flutterValue,
-                                              textBaseline:
-                                                  TextBaseline.alphabetic,
-                                              children: [
-                                                Text(
-                                                  '5',
-                                                  style: FlutterFlowTheme.of(
-                                                          context)
-                                                      .labelSmall
-                                                      .override(
-                                                        font: GoogleFonts.inter(
-                                                          fontWeight:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .labelSmall
-                                                                  .fontWeight,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .labelSmall
-                                                                  .fontStyle,
+                                            Builder(
+                                              builder: (context) {
+                                                final breakdown = _model
+                                                    .reviewBreakdown
+                                                    .toList();
+
+                                                return Column(
+                                                  mainAxisSize:
+                                                      MainAxisSize.max,
+                                                  children: List.generate(
+                                                      breakdown.length,
+                                                      (breakdownIndex) {
+                                                    final breakdownItem =
+                                                        breakdown[
+                                                            breakdownIndex];
+                                                    return Row(
+                                                      mainAxisSize:
+                                                          MainAxisSize.max,
+                                                      mainAxisAlignment:
+                                                          (FFMainAxisAlignment
+                                                                  .start)
+                                                              .flutterValue,
+                                                      crossAxisAlignment:
+                                                          (FFCrossAxisAlignment
+                                                                  .center)
+                                                              .flutterValue,
+                                                      textBaseline: TextBaseline
+                                                          .alphabetic,
+                                                      children: [
+                                                        Text(
+                                                          '${breakdownItem.star.toString()}',
+                                                          style: FlutterFlowTheme
+                                                                  .of(context)
+                                                              .labelSmall
+                                                              .override(
+                                                                font:
+                                                                    GoogleFonts
+                                                                        .inter(
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontStyle,
+                                                                ),
+                                                                letterSpacing:
+                                                                    0.0,
+                                                                fontWeight: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .labelSmall
+                                                                    .fontWeight,
+                                                                fontStyle: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .labelSmall
+                                                                    .fontStyle,
+                                                              ),
                                                         ),
-                                                        letterSpacing: 0.0,
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelSmall
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelSmall
-                                                                .fontStyle,
-                                                      ),
-                                                ),
-                                                Expanded(
-                                                  child: Container(
-                                                    height: 6.0,
-                                                    decoration: BoxDecoration(
-                                                      color: Color(0xFFE8EBF1),
-                                                    ),
-                                                  ),
-                                                ),
-                                                Text(
-                                                  '—',
-                                                  style: FlutterFlowTheme.of(
-                                                          context)
-                                                      .labelSmall
-                                                      .override(
-                                                        font: GoogleFonts.inter(
-                                                          fontWeight:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .labelSmall
-                                                                  .fontWeight,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .labelSmall
-                                                                  .fontStyle,
+                                                        Expanded(
+                                                          child:
+                                                              LinearPercentIndicator(
+                                                            percent: (((_model
+                                                                            .reviewsCount!) ??
+                                                                        0) >
+                                                                    0)!
+                                                                ? ((breakdownItem
+                                                                            .count ??
+                                                                        0) /
+                                                                    ((_model.reviewsCount!) ??
+                                                                        0))!
+                                                                : 0.0,
+                                                            lineHeight: 6.0,
+                                                            animation: false,
+                                                            animateFromLastPercent:
+                                                                true,
+                                                            progressColor:
+                                                                FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .primary,
+                                                            backgroundColor:
+                                                                FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .accent4,
+                                                            padding:
+                                                                EdgeInsets.zero,
+                                                          ),
                                                         ),
-                                                        letterSpacing: 0.0,
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelSmall
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelSmall
-                                                                .fontStyle,
-                                                      ),
-                                                ),
-                                              ].divide(SizedBox(width: 8.0)),
-                                            ),
-                                            Row(
-                                              mainAxisSize: MainAxisSize.max,
-                                              mainAxisAlignment:
-                                                  (FFMainAxisAlignment.start)
-                                                      .flutterValue,
-                                              crossAxisAlignment:
-                                                  (FFCrossAxisAlignment.center)
-                                                      .flutterValue,
-                                              textBaseline:
-                                                  TextBaseline.alphabetic,
-                                              children: [
-                                                Text(
-                                                  '4',
-                                                  style: FlutterFlowTheme.of(
-                                                          context)
-                                                      .labelSmall
-                                                      .override(
-                                                        font: GoogleFonts.inter(
-                                                          fontWeight:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .labelSmall
-                                                                  .fontWeight,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .labelSmall
-                                                                  .fontStyle,
+                                                        Text(
+                                                          '${breakdownItem.count.toString()}',
+                                                          style: FlutterFlowTheme
+                                                                  .of(context)
+                                                              .labelSmall
+                                                              .override(
+                                                                font:
+                                                                    GoogleFonts
+                                                                        .inter(
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontStyle,
+                                                                ),
+                                                                letterSpacing:
+                                                                    0.0,
+                                                                fontWeight: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .labelSmall
+                                                                    .fontWeight,
+                                                                fontStyle: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .labelSmall
+                                                                    .fontStyle,
+                                                              ),
                                                         ),
-                                                        letterSpacing: 0.0,
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelSmall
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelSmall
-                                                                .fontStyle,
-                                                      ),
-                                                ),
-                                                Expanded(
-                                                  child: Container(
-                                                    height: 6.0,
-                                                    decoration: BoxDecoration(
-                                                      color: Color(0xFFE8EBF1),
-                                                    ),
-                                                  ),
-                                                ),
-                                                Text(
-                                                  '—',
-                                                  style: FlutterFlowTheme.of(
-                                                          context)
-                                                      .labelSmall
-                                                      .override(
-                                                        font: GoogleFonts.inter(
-                                                          fontWeight:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .labelSmall
-                                                                  .fontWeight,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .labelSmall
-                                                                  .fontStyle,
-                                                        ),
-                                                        letterSpacing: 0.0,
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelSmall
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelSmall
-                                                                .fontStyle,
-                                                      ),
-                                                ),
-                                              ].divide(SizedBox(width: 8.0)),
-                                            ),
-                                            Row(
-                                              mainAxisSize: MainAxisSize.max,
-                                              mainAxisAlignment:
-                                                  (FFMainAxisAlignment.start)
-                                                      .flutterValue,
-                                              crossAxisAlignment:
-                                                  (FFCrossAxisAlignment.center)
-                                                      .flutterValue,
-                                              textBaseline:
-                                                  TextBaseline.alphabetic,
-                                              children: [
-                                                Text(
-                                                  '3',
-                                                  style: FlutterFlowTheme.of(
-                                                          context)
-                                                      .labelSmall
-                                                      .override(
-                                                        font: GoogleFonts.inter(
-                                                          fontWeight:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .labelSmall
-                                                                  .fontWeight,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .labelSmall
-                                                                  .fontStyle,
-                                                        ),
-                                                        letterSpacing: 0.0,
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelSmall
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelSmall
-                                                                .fontStyle,
-                                                      ),
-                                                ),
-                                                Expanded(
-                                                  child: Container(
-                                                    height: 6.0,
-                                                    decoration: BoxDecoration(
-                                                      color: Color(0xFFE8EBF1),
-                                                    ),
-                                                  ),
-                                                ),
-                                                Text(
-                                                  '—',
-                                                  style: FlutterFlowTheme.of(
-                                                          context)
-                                                      .labelSmall
-                                                      .override(
-                                                        font: GoogleFonts.inter(
-                                                          fontWeight:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .labelSmall
-                                                                  .fontWeight,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .labelSmall
-                                                                  .fontStyle,
-                                                        ),
-                                                        letterSpacing: 0.0,
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelSmall
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .labelSmall
-                                                                .fontStyle,
-                                                      ),
-                                                ),
-                                              ].divide(SizedBox(width: 8.0)),
+                                                      ].divide(
+                                                          SizedBox(width: 8.0)),
+                                                    );
+                                                  }).divide(
+                                                      SizedBox(height: 7.0)),
+                                                );
+                                              },
                                             ),
                                           ].divide(SizedBox(height: 7.0)),
                                         ),
                                       ),
                                     ),
-                                    Text(
-                                      'Write a Review',
-                                      style: FlutterFlowTheme.of(context)
-                                          .titleSmall
-                                          .override(
-                                            font: GoogleFonts.inter(
+                                    if (valueOrDefault<bool>(
+                                      !_model.reviewsLoading! &&
+                                          (_model.customerReviews
+                                              .toList()
+                                              .isEmpty)!,
+                                      false,
+                                    ))
+                                      Text(
+                                        'No reviews yet',
+                                        style: FlutterFlowTheme.of(context)
+                                            .bodyMedium
+                                            .override(
+                                              font: GoogleFonts.inter(
+                                                fontWeight:
+                                                    FlutterFlowTheme.of(context)
+                                                        .bodyMedium
+                                                        .fontWeight,
+                                                fontStyle:
+                                                    FlutterFlowTheme.of(context)
+                                                        .bodyMedium
+                                                        .fontStyle,
+                                              ),
+                                              color: Color(0xFF777777),
+                                              letterSpacing: 0.0,
                                               fontWeight:
                                                   FlutterFlowTheme.of(context)
-                                                      .titleSmall
+                                                      .bodyMedium
                                                       .fontWeight,
                                               fontStyle:
                                                   FlutterFlowTheme.of(context)
-                                                      .titleSmall
+                                                      .bodyMedium
                                                       .fontStyle,
                                             ),
-                                            color: Color(0xFF171717),
-                                            letterSpacing: 0.0,
-                                            fontWeight:
-                                                FlutterFlowTheme.of(context)
-                                                    .titleSmall
-                                                    .fontWeight,
-                                            fontStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .titleSmall
-                                                    .fontStyle,
-                                          ),
-                                    ),
-                                    TextFormField(
-                                      controller:
-                                          _model.textFieldTextController1,
-                                      focusNode: _model.textFieldFocusNode1,
-                                      obscureText: false,
-                                      decoration: InputDecoration(
-                                        labelText: 'Customer name',
-                                        hintText: 'Enter your name',
-                                        enabledBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                            color: Color(0x00000000),
-                                            width: 1.0,
-                                          ),
-                                          borderRadius:
-                                              BorderRadius.circular(12.0),
-                                        ),
-                                        focusedBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                            color: Color(0x00000000),
-                                            width: 1.0,
-                                          ),
-                                          borderRadius:
-                                              BorderRadius.circular(12.0),
-                                        ),
-                                        errorBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                            color: Color(0x00000000),
-                                            width: 1.0,
-                                          ),
-                                          borderRadius:
-                                              BorderRadius.circular(12.0),
-                                        ),
-                                        focusedErrorBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                            color: Color(0x00000000),
-                                            width: 1.0,
-                                          ),
-                                          borderRadius:
-                                              BorderRadius.circular(12.0),
-                                        ),
-                                        filled: true,
-                                        fillColor: Color(0xFFF5F6F8),
                                       ),
-                                      style: TextStyle(),
-                                      maxLines: null,
-                                      validator: _model
-                                          .textFieldTextController1Validator
-                                          .asValidator(context),
-                                    ),
-                                    TextFormField(
-                                      controller:
-                                          _model.textFieldTextController2,
-                                      focusNode: _model.textFieldFocusNode2,
-                                      obscureText: false,
-                                      decoration: InputDecoration(
-                                        labelText: 'Review title',
-                                        hintText: 'Summarize your experience',
-                                        enabledBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                            color: Color(0x00000000),
-                                            width: 1.0,
-                                          ),
-                                          borderRadius:
-                                              BorderRadius.circular(12.0),
-                                        ),
-                                        focusedBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                            color: Color(0x00000000),
-                                            width: 1.0,
-                                          ),
-                                          borderRadius:
-                                              BorderRadius.circular(12.0),
-                                        ),
-                                        errorBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                            color: Color(0x00000000),
-                                            width: 1.0,
-                                          ),
-                                          borderRadius:
-                                              BorderRadius.circular(12.0),
-                                        ),
-                                        focusedErrorBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                            color: Color(0x00000000),
-                                            width: 1.0,
-                                          ),
-                                          borderRadius:
-                                              BorderRadius.circular(12.0),
-                                        ),
-                                        filled: true,
-                                        fillColor: Color(0xFFF5F6F8),
-                                      ),
-                                      style: TextStyle(),
-                                      maxLines: null,
-                                      validator: _model
-                                          .textFieldTextController2Validator
-                                          .asValidator(context),
-                                    ),
-                                    Row(
-                                      mainAxisSize: MainAxisSize.max,
-                                      mainAxisAlignment:
-                                          (FFMainAxisAlignment.start)
-                                              .flutterValue,
-                                      crossAxisAlignment:
-                                          (FFCrossAxisAlignment.center)
-                                              .flutterValue,
-                                      textBaseline: TextBaseline.alphabetic,
-                                      children: [
-                                        Icon(
-                                          Icons.star_border_rounded,
-                                          color: Color(0xFFF5B301),
-                                          size: 26.0,
-                                        ),
-                                        Icon(
-                                          Icons.star_border_rounded,
-                                          color: Color(0xFFF5B301),
-                                          size: 26.0,
-                                        ),
-                                        Icon(
-                                          Icons.star_border_rounded,
-                                          color: Color(0xFFF5B301),
-                                          size: 26.0,
-                                        ),
-                                        Icon(
-                                          Icons.star_border_rounded,
-                                          color: Color(0xFFF5B301),
-                                          size: 26.0,
-                                        ),
-                                        Icon(
-                                          Icons.star_border_rounded,
-                                          color: Color(0xFFF5B301),
-                                          size: 26.0,
-                                        ),
-                                      ].divide(SizedBox(width: 5.0)),
-                                    ),
-                                    TextFormField(
-                                      controller:
-                                          _model.textFieldTextController3,
-                                      focusNode: _model.textFieldFocusNode3,
-                                      obscureText: false,
-                                      decoration: InputDecoration(
-                                        labelText: 'Review description',
-                                        hintText: 'Share your thoughts',
-                                        enabledBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                            color: Color(0x00000000),
-                                            width: 1.0,
-                                          ),
-                                          borderRadius:
-                                              BorderRadius.circular(12.0),
-                                        ),
-                                        focusedBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                            color: Color(0x00000000),
-                                            width: 1.0,
-                                          ),
-                                          borderRadius:
-                                              BorderRadius.circular(12.0),
-                                        ),
-                                        errorBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                            color: Color(0x00000000),
-                                            width: 1.0,
-                                          ),
-                                          borderRadius:
-                                              BorderRadius.circular(12.0),
-                                        ),
-                                        focusedErrorBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                            color: Color(0x00000000),
-                                            width: 1.0,
-                                          ),
-                                          borderRadius:
-                                              BorderRadius.circular(12.0),
-                                        ),
-                                        filled: true,
-                                        fillColor: Color(0xFFF5F6F8),
-                                      ),
-                                      style: TextStyle(),
-                                      maxLines: 4,
-                                      validator: _model
-                                          .textFieldTextController3Validator
-                                          .asValidator(context),
-                                    ),
-                                    Container(
-                                      height: 46.0,
-                                      decoration: BoxDecoration(
-                                        borderRadius:
-                                            BorderRadius.circular(12.0),
-                                        border: Border.all(
-                                          color: Color(0xFFE2E5EB),
-                                          width: 1.0,
-                                        ),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.max,
-                                        mainAxisAlignment:
-                                            (FFMainAxisAlignment.center)
-                                                .flutterValue,
-                                        crossAxisAlignment:
-                                            (FFCrossAxisAlignment.center)
-                                                .flutterValue,
-                                        textBaseline: TextBaseline.alphabetic,
-                                        children: [
-                                          Icon(
-                                            Icons.add_photo_alternate_outlined,
-                                            color: Color(0xFF1F3A87),
-                                            size: 24.0,
-                                          ),
-                                          Text(
-                                            'Upload photos',
-                                            style: FlutterFlowTheme.of(context)
-                                                .labelLarge
-                                                .override(
-                                                  font: GoogleFonts.inter(
-                                                    fontWeight:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .labelLarge
-                                                            .fontWeight,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .labelLarge
-                                                            .fontStyle,
+                                    if ((_model.customerReviews
+                                            .toList()
+                                            .isNotEmpty) ??
+                                        true)
+                                      Builder(
+                                        builder: (context) {
+                                          final customerReview =
+                                              _model.customerReviews.toList();
+
+                                          return Column(
+                                            mainAxisSize: MainAxisSize.max,
+                                            children: List.generate(
+                                                customerReview.length,
+                                                (customerReviewIndex) {
+                                              final customerReviewItem =
+                                                  customerReview[
+                                                      customerReviewIndex];
+                                              return Container(
+                                                width: double.infinity,
+                                                decoration: BoxDecoration(
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                          12.0),
+                                                  border: Border.all(
+                                                    color: Color(0xFFE4E7ED),
+                                                    width: 1.0,
                                                   ),
-                                                  color: Color(0xFF1F3A87),
-                                                  letterSpacing: 0.0,
-                                                  fontWeight:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .labelLarge
-                                                          .fontWeight,
-                                                  fontStyle:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .labelLarge
-                                                          .fontStyle,
                                                 ),
-                                          ),
-                                        ].divide(SizedBox(width: 8.0)),
+                                                child: Padding(
+                                                  padding: EdgeInsets.all(12.0),
+                                                  child: Column(
+                                                    mainAxisSize:
+                                                        MainAxisSize.max,
+                                                    mainAxisAlignment:
+                                                        (FFMainAxisAlignment
+                                                                .start)
+                                                            .flutterValue,
+                                                    crossAxisAlignment:
+                                                        (FFCrossAxisAlignment
+                                                                .start)
+                                                            .flutterValue,
+                                                    textBaseline:
+                                                        TextBaseline.alphabetic,
+                                                    children: [
+                                                      Row(
+                                                        mainAxisSize:
+                                                            MainAxisSize.max,
+                                                        mainAxisAlignment:
+                                                            (FFMainAxisAlignment
+                                                                    .start)
+                                                                .flutterValue,
+                                                        crossAxisAlignment:
+                                                            (FFCrossAxisAlignment
+                                                                    .center)
+                                                                .flutterValue,
+                                                        textBaseline:
+                                                            TextBaseline
+                                                                .alphabetic,
+                                                        children: [
+                                                          Expanded(
+                                                            child: Text(
+                                                              customerReviewItem
+                                                                  .name,
+                                                              style: FlutterFlowTheme
+                                                                      .of(context)
+                                                                  .titleSmall
+                                                                  .override(
+                                                                    font: GoogleFonts
+                                                                        .inter(
+                                                                      fontWeight: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .titleSmall
+                                                                          .fontWeight,
+                                                                      fontStyle: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .titleSmall
+                                                                          .fontStyle,
+                                                                    ),
+                                                                    letterSpacing:
+                                                                        0.0,
+                                                                    fontWeight: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .titleSmall
+                                                                        .fontWeight,
+                                                                    fontStyle: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .titleSmall
+                                                                        .fontStyle,
+                                                                  ),
+                                                            ),
+                                                          ),
+                                                          Text(
+                                                            '${customerReviewItem.rating.toString()}/5',
+                                                            style: FlutterFlowTheme
+                                                                    .of(context)
+                                                                .labelMedium
+                                                                .override(
+                                                                  font:
+                                                                      GoogleFonts
+                                                                          .inter(
+                                                                    fontWeight: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .labelMedium
+                                                                        .fontWeight,
+                                                                    fontStyle: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .labelMedium
+                                                                        .fontStyle,
+                                                                  ),
+                                                                  letterSpacing:
+                                                                      0.0,
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelMedium
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelMedium
+                                                                      .fontStyle,
+                                                                ),
+                                                          ),
+                                                        ],
+                                                      ),
+                                                      Text(
+                                                        customerReviewItem
+                                                            .title,
+                                                        style:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .titleSmall
+                                                                .override(
+                                                                  font:
+                                                                      GoogleFonts
+                                                                          .inter(
+                                                                    fontWeight: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .titleSmall
+                                                                        .fontWeight,
+                                                                    fontStyle: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .titleSmall
+                                                                        .fontStyle,
+                                                                  ),
+                                                                  letterSpacing:
+                                                                      0.0,
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .titleSmall
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .titleSmall
+                                                                      .fontStyle,
+                                                                ),
+                                                      ),
+                                                      Text(
+                                                        customerReviewItem
+                                                            .review,
+                                                        style:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .bodyMedium
+                                                                .override(
+                                                                  font:
+                                                                      GoogleFonts
+                                                                          .inter(
+                                                                    fontWeight: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .bodyMedium
+                                                                        .fontWeight,
+                                                                    fontStyle: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .bodyMedium
+                                                                        .fontStyle,
+                                                                  ),
+                                                                  letterSpacing:
+                                                                      0.0,
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodyMedium
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodyMedium
+                                                                      .fontStyle,
+                                                                ),
+                                                      ),
+                                                      Builder(
+                                                        builder: (context) {
+                                                          final reviewImage =
+                                                              customerReviewItem
+                                                                  .images
+                                                                  .toList();
+
+                                                          return Wrap(
+                                                            spacing: 8.0,
+                                                            runSpacing: 0.0,
+                                                            alignment:
+                                                                WrapAlignment
+                                                                    .start,
+                                                            crossAxisAlignment:
+                                                                WrapCrossAlignment
+                                                                    .start,
+                                                            direction:
+                                                                Axis.horizontal,
+                                                            runAlignment:
+                                                                WrapAlignment
+                                                                    .start,
+                                                            verticalDirection:
+                                                                VerticalDirection
+                                                                    .down,
+                                                            clipBehavior:
+                                                                Clip.none,
+                                                            children: List.generate(
+                                                                reviewImage
+                                                                    .length,
+                                                                (reviewImageIndex) {
+                                                              final reviewImageItem =
+                                                                  reviewImage[
+                                                                      reviewImageIndex];
+                                                              return ClipRRect(
+                                                                borderRadius:
+                                                                    BorderRadius
+                                                                        .circular(
+                                                                            8.0),
+                                                                child:
+                                                                    CachedNetworkImage(
+                                                                  fadeInDuration:
+                                                                      Duration(
+                                                                          milliseconds:
+                                                                              500),
+                                                                  fadeOutDuration:
+                                                                      Duration(
+                                                                          milliseconds:
+                                                                              500),
+                                                                  imageUrl:
+                                                                      reviewImageItem,
+                                                                  width: 56.0,
+                                                                  height: 56.0,
+                                                                  fit: BoxFit
+                                                                      .cover,
+                                                                ),
+                                                              );
+                                                            }),
+                                                          );
+                                                        },
+                                                      ),
+                                                      Row(
+                                                        mainAxisSize:
+                                                            MainAxisSize.max,
+                                                        mainAxisAlignment:
+                                                            (FFMainAxisAlignment
+                                                                    .start)
+                                                                .flutterValue,
+                                                        crossAxisAlignment:
+                                                            (FFCrossAxisAlignment
+                                                                    .center)
+                                                                .flutterValue,
+                                                        textBaseline:
+                                                            TextBaseline
+                                                                .alphabetic,
+                                                        children: [
+                                                          Text(
+                                                            customerReviewItem
+                                                                .date,
+                                                            style: FlutterFlowTheme
+                                                                    .of(context)
+                                                                .labelSmall
+                                                                .override(
+                                                                  font:
+                                                                      GoogleFonts
+                                                                          .inter(
+                                                                    fontWeight: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .labelSmall
+                                                                        .fontWeight,
+                                                                    fontStyle: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .labelSmall
+                                                                        .fontStyle,
+                                                                  ),
+                                                                  letterSpacing:
+                                                                      0.0,
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .labelSmall
+                                                                      .fontStyle,
+                                                                ),
+                                                          ),
+                                                          if (customerReviewItem
+                                                                  .verified ==
+                                                              true)
+                                                            Text(
+                                                              'Verified purchase',
+                                                              style: FlutterFlowTheme
+                                                                      .of(context)
+                                                                  .labelSmall
+                                                                  .override(
+                                                                    font: GoogleFonts
+                                                                        .inter(
+                                                                      fontWeight: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .labelSmall
+                                                                          .fontWeight,
+                                                                      fontStyle: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .labelSmall
+                                                                          .fontStyle,
+                                                                    ),
+                                                                    letterSpacing:
+                                                                        0.0,
+                                                                    fontWeight: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .labelSmall
+                                                                        .fontWeight,
+                                                                    fontStyle: FlutterFlowTheme.of(
+                                                                            context)
+                                                                        .labelSmall
+                                                                        .fontStyle,
+                                                                  ),
+                                                            ),
+                                                        ].divide(SizedBox(
+                                                            width: 8.0)),
+                                                      ),
+                                                    ].divide(
+                                                        SizedBox(height: 6.0)),
+                                                  ),
+                                                ),
+                                              );
+                                            }).divide(SizedBox(height: 8.0)),
+                                          );
+                                        },
                                       ),
-                                    ),
-                                    Row(
-                                      mainAxisSize: MainAxisSize.max,
-                                      mainAxisAlignment:
-                                          (FFMainAxisAlignment.start)
-                                              .flutterValue,
-                                      crossAxisAlignment:
-                                          (FFCrossAxisAlignment.center)
-                                              .flutterValue,
-                                      textBaseline: TextBaseline.alphabetic,
-                                      children: [
-                                        Container(
-                                          width: 48.0,
-                                          height: 48.0,
-                                          decoration: BoxDecoration(
-                                            color: Color(0xFFF0F1F5),
-                                            borderRadius:
-                                                BorderRadius.circular(8.0),
-                                          ),
-                                        ),
-                                        Container(
-                                          width: 48.0,
-                                          height: 48.0,
-                                          decoration: BoxDecoration(
-                                            color: Color(0xFFF0F1F5),
-                                            borderRadius:
-                                                BorderRadius.circular(8.0),
-                                          ),
-                                        ),
-                                        Container(
-                                          width: 48.0,
-                                          height: 48.0,
-                                          decoration: BoxDecoration(
-                                            color: Color(0xFFF0F1F5),
-                                            borderRadius:
-                                                BorderRadius.circular(8.0),
-                                          ),
-                                        ),
-                                      ].divide(SizedBox(width: 8.0)),
-                                    ),
-                                    FFButtonWidget(
-                                      onPressed: () {
-                                        print('Button pressed ...');
-                                      },
-                                      text: 'Submit Review',
-                                      options: FFButtonOptions(
-                                        width: double.infinity,
-                                        height: 48.0,
-                                        padding: EdgeInsetsDirectional.fromSTEB(
-                                            0.0, 0.0, 0.0, 0.0),
-                                        iconPadding:
-                                            EdgeInsetsDirectional.fromSTEB(
-                                                0.0, 0.0, 0.0, 0.0),
-                                        color: Color(0xFF1F3A87),
-                                        textStyle: TextStyle(
-                                          color: Colors.white,
-                                        ),
-                                        elevation: 0.0,
-                                        borderRadius:
-                                            BorderRadius.circular(12.0),
-                                      ),
-                                    ),
                                   ].divide(SizedBox(height: 13.0)),
                                 ),
                               ),
                             ),
                           ),
-                          Padding(
-                            padding: EdgeInsets.all(16.0),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.max,
-                              mainAxisAlignment:
-                                  (FFMainAxisAlignment.start).flutterValue,
-                              crossAxisAlignment:
-                                  (FFCrossAxisAlignment.start).flutterValue,
-                              textBaseline: TextBaseline.alphabetic,
-                              children: [
-                                Row(
-                                  mainAxisSize: MainAxisSize.max,
-                                  mainAxisAlignment:
-                                      (FFMainAxisAlignment.start).flutterValue,
-                                  crossAxisAlignment:
-                                      (FFCrossAxisAlignment.center)
-                                          .flutterValue,
-                                  textBaseline: TextBaseline.alphabetic,
-                                  children: [
-                                    Text(
-                                      'You May Also Like',
-                                      style: FlutterFlowTheme.of(context)
-                                          .titleMedium
-                                          .override(
-                                            font: GoogleFonts.inter(
+                          if (_model.relatedProductsLoading! ||
+                              (_model.relatedProducts.toList().isNotEmpty)!)
+                            Padding(
+                              padding: EdgeInsets.all(16.0),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.max,
+                                mainAxisAlignment:
+                                    (FFMainAxisAlignment.start).flutterValue,
+                                crossAxisAlignment:
+                                    (FFCrossAxisAlignment.start).flutterValue,
+                                textBaseline: TextBaseline.alphabetic,
+                                children: [
+                                  Row(
+                                    mainAxisSize: MainAxisSize.max,
+                                    mainAxisAlignment:
+                                        (FFMainAxisAlignment.start)
+                                            .flutterValue,
+                                    crossAxisAlignment:
+                                        (FFCrossAxisAlignment.center)
+                                            .flutterValue,
+                                    textBaseline: TextBaseline.alphabetic,
+                                    children: [
+                                      Text(
+                                        'You May Also Like',
+                                        style: FlutterFlowTheme.of(context)
+                                            .titleMedium
+                                            .override(
+                                              font: GoogleFonts.inter(
+                                                fontWeight:
+                                                    FlutterFlowTheme.of(context)
+                                                        .titleMedium
+                                                        .fontWeight,
+                                                fontStyle:
+                                                    FlutterFlowTheme.of(context)
+                                                        .titleMedium
+                                                        .fontStyle,
+                                              ),
+                                              color: Color(0xFF171717),
+                                              letterSpacing: 0.0,
                                               fontWeight:
                                                   FlutterFlowTheme.of(context)
                                                       .titleMedium
@@ -2618,275 +2730,306 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                                                       .titleMedium
                                                       .fontStyle,
                                             ),
-                                            color: Color(0xFF171717),
-                                            letterSpacing: 0.0,
-                                            fontWeight:
-                                                FlutterFlowTheme.of(context)
-                                                    .titleMedium
-                                                    .fontWeight,
-                                            fontStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .titleMedium
-                                                    .fontStyle,
-                                          ),
-                                    ),
-                                    Spacer(),
-                                    Text(
-                                      'VIEW ALL',
-                                      style: FlutterFlowTheme.of(context)
-                                          .labelSmall
-                                          .override(
-                                            font: GoogleFonts.inter(
-                                              fontWeight:
-                                                  FlutterFlowTheme.of(context)
-                                                      .labelSmall
-                                                      .fontWeight,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .labelSmall
-                                                      .fontStyle,
-                                            ),
-                                            color: Color(0xFF1F3A87),
-                                            letterSpacing: 0.0,
-                                            fontWeight:
-                                                FlutterFlowTheme.of(context)
-                                                    .labelSmall
-                                                    .fontWeight,
-                                            fontStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .labelSmall
-                                                    .fontStyle,
-                                          ),
-                                    ),
-                                  ],
-                                ),
-                                ListView(
-                                  padding: EdgeInsets.zero,
-                                  primary: false,
-                                  shrinkWrap: true,
-                                  scrollDirection: Axis.horizontal,
-                                  children: [
-                                    Container(
-                                      width: 168.0,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius:
-                                            BorderRadius.circular(14.0),
-                                        border: Border.all(
-                                          color: Color(0xFFE4E7ED),
-                                          width: 1.0,
-                                        ),
                                       ),
-                                      child: Padding(
-                                        padding: EdgeInsets.all(10.0),
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.max,
-                                          mainAxisAlignment:
-                                              (FFMainAxisAlignment.start)
-                                                  .flutterValue,
-                                          crossAxisAlignment:
-                                              (FFCrossAxisAlignment.start)
-                                                  .flutterValue,
-                                          textBaseline: TextBaseline.alphabetic,
-                                          children: [
-                                            Container(
-                                              height: 128.0,
-                                              decoration: BoxDecoration(
-                                                color: Color(0xFFF9FAFC),
-                                                borderRadius:
-                                                    BorderRadius.circular(12.0),
-                                              ),
-                                              alignment: AlignmentDirectional(
-                                                  0.0, 0.0),
-                                              child: Icon(
-                                                Icons.visibility_outlined,
+                                      Spacer(),
+                                      InkWell(
+                                        splashColor: Colors.transparent,
+                                        focusColor: Colors.transparent,
+                                        hoverColor: Colors.transparent,
+                                        highlightColor: Colors.transparent,
+                                        onTap: () async {
+                                          logFirebaseEvent(
+                                              'PRODUCT_DETAILS_PAGE_Text_ON_TAP');
+                                          logFirebaseEvent('Text_navigate_to');
+
+                                          context
+                                              .pushNamed(ShopWidget.routeName);
+                                        },
+                                        child: Text(
+                                          'VIEW ALL',
+                                          style: FlutterFlowTheme.of(context)
+                                              .labelSmall
+                                              .override(
+                                                font: GoogleFonts.inter(
+                                                  fontWeight:
+                                                      FlutterFlowTheme.of(
+                                                              context)
+                                                          .labelSmall
+                                                          .fontWeight,
+                                                  fontStyle:
+                                                      FlutterFlowTheme.of(
+                                                              context)
+                                                          .labelSmall
+                                                          .fontStyle,
+                                                ),
                                                 color: Color(0xFF1F3A87),
-                                                size: 50.0,
+                                                letterSpacing: 0.0,
+                                                fontWeight:
+                                                    FlutterFlowTheme.of(context)
+                                                        .labelSmall
+                                                        .fontWeight,
+                                                fontStyle:
+                                                    FlutterFlowTheme.of(context)
+                                                        .labelSmall
+                                                        .fontStyle,
                                               ),
-                                            ),
-                                            Text(
-                                              'Eyewear style',
-                                              style:
-                                                  FlutterFlowTheme.of(context)
-                                                      .titleSmall
-                                                      .override(
-                                                        font: GoogleFonts.inter(
-                                                          fontWeight:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .titleSmall
-                                                                  .fontWeight,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .titleSmall
-                                                                  .fontStyle,
-                                                        ),
-                                                        color:
-                                                            Color(0xFF171717),
-                                                        letterSpacing: 0.0,
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .titleSmall
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .titleSmall
-                                                                .fontStyle,
-                                                      ),
-                                            ),
-                                            Text(
-                                              'Price',
-                                              style:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodyLarge
-                                                      .override(
-                                                        font: GoogleFonts.inter(
-                                                          fontWeight:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .bodyLarge
-                                                                  .fontWeight,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .bodyLarge
-                                                                  .fontStyle,
-                                                        ),
-                                                        color:
-                                                            Color(0xFF1F3A87),
-                                                        letterSpacing: 0.0,
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyLarge
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyLarge
-                                                                .fontStyle,
-                                                      ),
-                                            ),
-                                          ].divide(SizedBox(height: 8.0)),
                                         ),
+                                      ),
+                                    ],
+                                  ),
+                                  Container(
+                                    height: 238.0,
+                                    child: Visibility(
+                                      visible:
+                                          !_model.relatedProductsLoading! &&
+                                              (_model.relatedProducts
+                                                  .toList()
+                                                  .isNotEmpty)!,
+                                      child: Builder(
+                                        builder: (context) {
+                                          final product =
+                                              _model.relatedProducts.toList();
+
+                                          return ListView.separated(
+                                            padding: EdgeInsets.zero,
+                                            primary: false,
+                                            shrinkWrap: true,
+                                            scrollDirection: Axis.horizontal,
+                                            itemCount: product.length,
+                                            separatorBuilder: (_, __) =>
+                                                SizedBox(width: 12.0),
+                                            itemBuilder:
+                                                (context, productIndex) {
+                                              final productItem =
+                                                  product[productIndex];
+                                              return InkWell(
+                                                splashColor: Colors.transparent,
+                                                focusColor: Colors.transparent,
+                                                hoverColor: Colors.transparent,
+                                                highlightColor:
+                                                    Colors.transparent,
+                                                onTap: () async {
+                                                  logFirebaseEvent(
+                                                      'PRODUCT_DETAILS_PAGE_Container_ON_TAP');
+                                                  logFirebaseEvent(
+                                                      'Container_navigate_to');
+
+                                                  context.pushNamed(
+                                                    ProductDetailsWidget
+                                                        .routeName,
+                                                    queryParameters: {
+                                                      'productId':
+                                                          serializeParam(
+                                                        getJsonField(
+                                                          productItem,
+                                                          r'''$.id''',
+                                                        ),
+                                                        ParamType.int,
+                                                      ),
+                                                    }.withoutNulls,
+                                                  );
+                                                },
+                                                child: Container(
+                                                  width: 168.0,
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.white,
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            14.0),
+                                                    border: Border.all(
+                                                      color: Color(0xFFE4E7ED),
+                                                      width: 1.0,
+                                                    ),
+                                                  ),
+                                                  child: Padding(
+                                                    padding:
+                                                        EdgeInsets.all(10.0),
+                                                    child: Column(
+                                                      mainAxisSize:
+                                                          MainAxisSize.max,
+                                                      mainAxisAlignment:
+                                                          (FFMainAxisAlignment
+                                                                  .start)
+                                                              .flutterValue,
+                                                      crossAxisAlignment:
+                                                          (FFCrossAxisAlignment
+                                                                  .start)
+                                                              .flutterValue,
+                                                      textBaseline: TextBaseline
+                                                          .alphabetic,
+                                                      children: [
+                                                        Container(
+                                                          width: 148.0,
+                                                          height: 128.0,
+                                                          child: Stack(
+                                                            alignment:
+                                                                AlignmentDirectional(
+                                                                    0.0, 0.0),
+                                                            children: [
+                                                              if (getJsonField(
+                                                                    productItem,
+                                                                    r'''$.images[0].src''',
+                                                                  ) !=
+                                                                  null)
+                                                                CachedNetworkImage(
+                                                                  fadeInDuration:
+                                                                      Duration(
+                                                                          milliseconds:
+                                                                              500),
+                                                                  fadeOutDuration:
+                                                                      Duration(
+                                                                          milliseconds:
+                                                                              500),
+                                                                  imageUrl: functions
+                                                                      .cleanProductImageUrl(
+                                                                          getJsonField(
+                                                                    productItem,
+                                                                    r'''$.images[0].src''',
+                                                                  ).toString()),
+                                                                  width: 148.0,
+                                                                  height: 128.0,
+                                                                  fit: BoxFit
+                                                                      .cover,
+                                                                  errorWidget: (context,
+                                                                          error,
+                                                                          stackTrace) =>
+                                                                      Image
+                                                                          .asset(
+                                                                    'assets/images/error_image.jpg',
+                                                                    width:
+                                                                        148.0,
+                                                                    height:
+                                                                        128.0,
+                                                                    fit: BoxFit
+                                                                        .cover,
+                                                                  ),
+                                                                ),
+                                                              if (getJsonField(
+                                                                    productItem,
+                                                                    r'''$.images[0].src''',
+                                                                  ) ==
+                                                                  null)
+                                                                Container(
+                                                                  width: 148.0,
+                                                                  height: 128.0,
+                                                                  decoration:
+                                                                      BoxDecoration(
+                                                                    color: Color(
+                                                                        0xFFF1F3F6),
+                                                                  ),
+                                                                  alignment:
+                                                                      AlignmentDirectional(
+                                                                          0.0,
+                                                                          0.0),
+                                                                  child: Icon(
+                                                                    Icons
+                                                                        .visibility_outlined,
+                                                                    color: Color(
+                                                                        0xFF8B93A1),
+                                                                    size: 42.0,
+                                                                  ),
+                                                                ),
+                                                            ],
+                                                          ),
+                                                        ),
+                                                        Text(
+                                                          functions.decodeHtml(
+                                                              getJsonField(
+                                                            productItem,
+                                                            r'''$.name''',
+                                                          ).toString()),
+                                                          maxLines: 2,
+                                                          style: FlutterFlowTheme
+                                                                  .of(context)
+                                                              .titleSmall
+                                                              .override(
+                                                                font:
+                                                                    GoogleFonts
+                                                                        .inter(
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .titleSmall
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .titleSmall
+                                                                      .fontStyle,
+                                                                ),
+                                                                color: Color(
+                                                                    0xFF171717),
+                                                                letterSpacing:
+                                                                    0.0,
+                                                                fontWeight: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .titleSmall
+                                                                    .fontWeight,
+                                                                fontStyle: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .titleSmall
+                                                                    .fontStyle,
+                                                              ),
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                        ),
+                                                        Text(
+                                                          functions
+                                                              .formatWooPrice(
+                                                                  getJsonField(
+                                                                    productItem,
+                                                                    r'''$.prices.price''',
+                                                                  ).toString(),
+                                                                  getJsonField(
+                                                                    productItem,
+                                                                    r'''$.prices.currency_symbol''',
+                                                                  ).toString())!,
+                                                          maxLines: 1,
+                                                          style: FlutterFlowTheme
+                                                                  .of(context)
+                                                              .bodyLarge
+                                                              .override(
+                                                                font:
+                                                                    GoogleFonts
+                                                                        .inter(
+                                                                  fontWeight: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodyLarge
+                                                                      .fontWeight,
+                                                                  fontStyle: FlutterFlowTheme.of(
+                                                                          context)
+                                                                      .bodyLarge
+                                                                      .fontStyle,
+                                                                ),
+                                                                color: Color(
+                                                                    0xFF1F3A87),
+                                                                letterSpacing:
+                                                                    0.0,
+                                                                fontWeight: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .bodyLarge
+                                                                    .fontWeight,
+                                                                fontStyle: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .bodyLarge
+                                                                    .fontStyle,
+                                                              ),
+                                                          overflow: TextOverflow
+                                                              .ellipsis,
+                                                        ),
+                                                      ].divide(SizedBox(
+                                                          height: 8.0)),
+                                                    ),
+                                                  ),
+                                                ),
+                                              );
+                                            },
+                                          );
+                                        },
                                       ),
                                     ),
-                                    Container(
-                                      width: 168.0,
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius:
-                                            BorderRadius.circular(14.0),
-                                        border: Border.all(
-                                          color: Color(0xFFE4E7ED),
-                                          width: 1.0,
-                                        ),
-                                      ),
-                                      child: Padding(
-                                        padding: EdgeInsets.all(10.0),
-                                        child: Column(
-                                          mainAxisSize: MainAxisSize.max,
-                                          mainAxisAlignment:
-                                              (FFMainAxisAlignment.start)
-                                                  .flutterValue,
-                                          crossAxisAlignment:
-                                              (FFCrossAxisAlignment.start)
-                                                  .flutterValue,
-                                          textBaseline: TextBaseline.alphabetic,
-                                          children: [
-                                            Container(
-                                              height: 128.0,
-                                              decoration: BoxDecoration(
-                                                color: Color(0xFFF9FAFC),
-                                                borderRadius:
-                                                    BorderRadius.circular(12.0),
-                                              ),
-                                              alignment: AlignmentDirectional(
-                                                  0.0, 0.0),
-                                              child: Icon(
-                                                Icons.visibility_outlined,
-                                                color: Color(0xFF1F3A87),
-                                                size: 50.0,
-                                              ),
-                                            ),
-                                            Text(
-                                              'Eyewear style',
-                                              style:
-                                                  FlutterFlowTheme.of(context)
-                                                      .titleSmall
-                                                      .override(
-                                                        font: GoogleFonts.inter(
-                                                          fontWeight:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .titleSmall
-                                                                  .fontWeight,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .titleSmall
-                                                                  .fontStyle,
-                                                        ),
-                                                        color:
-                                                            Color(0xFF171717),
-                                                        letterSpacing: 0.0,
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .titleSmall
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .titleSmall
-                                                                .fontStyle,
-                                                      ),
-                                            ),
-                                            Text(
-                                              'Price',
-                                              style:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodyLarge
-                                                      .override(
-                                                        font: GoogleFonts.inter(
-                                                          fontWeight:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .bodyLarge
-                                                                  .fontWeight,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .bodyLarge
-                                                                  .fontStyle,
-                                                        ),
-                                                        color:
-                                                            Color(0xFF1F3A87),
-                                                        letterSpacing: 0.0,
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyLarge
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyLarge
-                                                                .fontStyle,
-                                                      ),
-                                            ),
-                                          ].divide(SizedBox(height: 8.0)),
-                                        ),
-                                      ),
-                                    ),
-                                  ].divide(SizedBox(width: 12.0)),
-                                ),
-                              ].divide(SizedBox(height: 12.0)),
+                                  ),
+                                ].divide(SizedBox(height: 12.0)),
+                              ),
                             ),
-                          ),
                         ],
                       );
                     },
@@ -2913,85 +3056,254 @@ class _ProductDetailsWidgetState extends State<ProductDetailsWidget> {
                 ),
                 child: Padding(
                   padding: EdgeInsets.all(12.0),
-                  child: Row(
+                  child: Column(
                     mainAxisSize: MainAxisSize.max,
                     mainAxisAlignment: (FFMainAxisAlignment.start).flutterValue,
                     crossAxisAlignment:
                         (FFCrossAxisAlignment.center).flutterValue,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
-                      Expanded(
-                        child: FFButtonWidget(
-                          onPressed: () async {
-                            logFirebaseEvent(
-                                'PRODUCT_DETAILS_PAGE_Button_ON_TAP');
-                            logFirebaseEvent('Button_custom_action');
-                            await actions.wooAddCartItem(
-                              context,
-                              widget!.productId!,
-                              1,
-                              FFAppState().cartToken,
-                              true,
-                              '',
-                              '',
-                              '',
-                              '',
-                              '',
-                              '',
-                              '',
-                              '',
-                              '',
-                              '',
-                              '',
-                              '',
-                              '',
-                              '',
-                            );
-                          },
-                          text: 'Add to Cart',
-                          options: FFButtonOptions(
-                            width: double.infinity,
-                            height: 50.0,
-                            padding: EdgeInsetsDirectional.fromSTEB(
-                                0.0, 0.0, 0.0, 0.0),
-                            iconPadding: EdgeInsetsDirectional.fromSTEB(
-                                0.0, 0.0, 0.0, 0.0),
-                            color: Colors.white,
-                            textStyle: TextStyle(
-                              color: Color(0xFF1F3A87),
+                      Row(
+                        mainAxisSize: MainAxisSize.max,
+                        mainAxisAlignment:
+                            (FFMainAxisAlignment.start).flutterValue,
+                        crossAxisAlignment:
+                            (FFCrossAxisAlignment.center).flutterValue,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Expanded(
+                            child: FFButtonWidget(
+                              onPressed: () async {
+                                logFirebaseEvent(
+                                    'PRODUCT_DETAILS_PAGE_Button_ON_TAP');
+                                logFirebaseEvent('Button_custom_action');
+                                await actions.wooAddCartItem(
+                                  context,
+                                  widget!.productId!,
+                                  _model.quantity!,
+                                  FFAppState().cartToken,
+                                  true,
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState().selectedLensType
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState().selectedLensBrand
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState().selectedLensPackage
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState().selectedPrescriptionMethod
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState()
+                                          .selectedPrescriptionRightSphere
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState()
+                                          .selectedPrescriptionRightCylinder
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState()
+                                          .selectedPrescriptionRightAxis
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState()
+                                          .selectedPrescriptionRightAdd
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState()
+                                          .selectedPrescriptionLeftSphere
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState()
+                                          .selectedPrescriptionLeftCylinder
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState()
+                                          .selectedPrescriptionLeftAxis
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState().selectedPrescriptionLeftAdd
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState().selectedPrescriptionPd
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState().selectedPrescriptionUrl
+                                      : '',
+                                );
+                              },
+                              text: 'Add to Cart',
+                              options: FFButtonOptions(
+                                width: double.infinity,
+                                height: 50.0,
+                                padding: EdgeInsetsDirectional.fromSTEB(
+                                    0.0, 0.0, 0.0, 0.0),
+                                iconPadding: EdgeInsetsDirectional.fromSTEB(
+                                    0.0, 0.0, 0.0, 0.0),
+                                color: Colors.white,
+                                textStyle: TextStyle(
+                                  color: Color(0xFF1F3A87),
+                                ),
+                                elevation: 0.0,
+                                borderSide: BorderSide(
+                                  color: Color(0xFF1F3A87),
+                                  width: 1.0,
+                                ),
+                                borderRadius: BorderRadius.circular(13.0),
+                              ),
                             ),
-                            elevation: 0.0,
-                            borderSide: BorderSide(
-                              color: Color(0xFF1F3A87),
-                              width: 1.0,
-                            ),
-                            borderRadius: BorderRadius.circular(13.0),
                           ),
+                          Expanded(
+                            child: FFButtonWidget(
+                              onPressed: () async {
+                                logFirebaseEvent(
+                                    'PRODUCT_DETAILS_PAGE_Button_ON_TAP');
+                                logFirebaseEvent('Button_custom_action');
+                                await actions.wooAddCartItem(
+                                  context,
+                                  widget!.productId!,
+                                  _model.quantity!,
+                                  FFAppState().cartToken,
+                                  false,
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState().selectedLensType
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState().selectedLensBrand
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState().selectedLensPackage
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState().selectedPrescriptionMethod
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState()
+                                          .selectedPrescriptionRightSphere
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState()
+                                          .selectedPrescriptionRightCylinder
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState()
+                                          .selectedPrescriptionRightAxis
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState()
+                                          .selectedPrescriptionRightAdd
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState()
+                                          .selectedPrescriptionLeftSphere
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState()
+                                          .selectedPrescriptionLeftCylinder
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState()
+                                          .selectedPrescriptionLeftAxis
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState().selectedPrescriptionLeftAdd
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState().selectedPrescriptionPd
+                                      : '',
+                                  FFAppState().selectedLensProductId ==
+                                          widget!.productId
+                                      ? FFAppState().selectedPrescriptionUrl
+                                      : '',
+                                );
+                                logFirebaseEvent('Button_navigate_to');
+
+                                context.pushNamed(ChekoutWidget.routeName);
+                              },
+                              text: 'Buy Now',
+                              options: FFButtonOptions(
+                                width: double.infinity,
+                                height: 50.0,
+                                padding: EdgeInsetsDirectional.fromSTEB(
+                                    0.0, 0.0, 0.0, 0.0),
+                                iconPadding: EdgeInsetsDirectional.fromSTEB(
+                                    0.0, 0.0, 0.0, 0.0),
+                                color: Color(0xFF1F3A87),
+                                textStyle: TextStyle(
+                                  color: Colors.white,
+                                ),
+                                elevation: 0.0,
+                                borderRadius: BorderRadius.circular(13.0),
+                              ),
+                            ),
+                          ),
+                        ].divide(SizedBox(width: 10.0)),
+                      ),
+                      InkWell(
+                        splashColor: Colors.transparent,
+                        focusColor: Colors.transparent,
+                        hoverColor: Colors.transparent,
+                        highlightColor: Colors.transparent,
+                        onTap: () async {
+                          logFirebaseEvent('PRODUCT_DETAILS_PAGE_Text_ON_TAP');
+                          logFirebaseEvent('Text_navigate_to');
+
+                          context.pushNamed(
+                              ReturnsExchangePolicyPageWidget.routeName);
+                        },
+                        child: Text(
+                          'Frames and sunglasses without prescription lenses may be returned or exchanged within 7 days. See Returns & Exchange policy.',
+                          style:
+                              FlutterFlowTheme.of(context).bodySmall.override(
+                                    font: GoogleFonts.inter(
+                                      fontWeight: FlutterFlowTheme.of(context)
+                                          .bodySmall
+                                          .fontWeight,
+                                      fontStyle: FlutterFlowTheme.of(context)
+                                          .bodySmall
+                                          .fontStyle,
+                                    ),
+                                    color: Color(0xFF555D6B),
+                                    letterSpacing: 0.0,
+                                    fontWeight: FlutterFlowTheme.of(context)
+                                        .bodySmall
+                                        .fontWeight,
+                                    fontStyle: FlutterFlowTheme.of(context)
+                                        .bodySmall
+                                        .fontStyle,
+                                  ),
                         ),
                       ),
-                      Expanded(
-                        child: FFButtonWidget(
-                          onPressed: () {
-                            print('Button pressed ...');
-                          },
-                          text: 'Buy Now',
-                          options: FFButtonOptions(
-                            width: double.infinity,
-                            height: 50.0,
-                            padding: EdgeInsetsDirectional.fromSTEB(
-                                0.0, 0.0, 0.0, 0.0),
-                            iconPadding: EdgeInsetsDirectional.fromSTEB(
-                                0.0, 0.0, 0.0, 0.0),
-                            color: Color(0xFF1F3A87),
-                            textStyle: TextStyle(
-                              color: Colors.white,
-                            ),
-                            elevation: 0.0,
-                            borderRadius: BorderRadius.circular(13.0),
-                          ),
-                        ),
-                      ),
-                    ].divide(SizedBox(width: 10.0)),
+                    ].divide(SizedBox(height: 10.0)),
                   ),
                 ),
               ),

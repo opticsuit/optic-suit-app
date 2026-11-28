@@ -71,22 +71,181 @@ class _AddNewAddressNewWidgetState extends State<AddNewAddressNewWidget> {
         _model.editPhoneNumber =
             functions.savedIndianPhoneNumber(widget!.address!.mobile);
         safeSetState(() {});
+        logFirebaseEvent('AddNewAddressNew_update_page_state');
+        _model.originalEditName = widget!.address!.fullName.trim();
+        safeSetState(() {});
+        logFirebaseEvent('AddNewAddressNew_update_page_state');
+        _model.originalEditPhone =
+            functions.savedIndianPhoneNumber(widget!.address!.mobile);
+        safeSetState(() {});
+        logFirebaseEvent('AddNewAddressNew_update_page_state');
+        _model.originalEditCountry = widget!.address!.country.trim();
+        safeSetState(() {});
+        logFirebaseEvent('AddNewAddressNew_update_page_state');
+        _model.originalEditHouse = widget!.address!.house.trim();
+        safeSetState(() {});
+        logFirebaseEvent('AddNewAddressNew_update_page_state');
+        _model.originalEditStreet = !((widget!.address!.street.trim()) == '')
+            ? (widget!.address!.street.trim())
+            : (widget!.address!.house.trim());
+        safeSetState(() {});
+        logFirebaseEvent('AddNewAddressNew_update_page_state');
+        _model.originalEditAddress1 = ((String a0, String a1) {
+          return a0.trim() != '' && a1.trim() != '';
+        }(widget!.address!.house, widget!.address!.street))!
+            ? '${widget!.address!.house.trim()}, ${widget!.address!.street.trim()}'
+            : (!((widget!.address!.house.trim()) == '')
+                ? (widget!.address!.house.trim())
+                : (widget!.address!.street.trim()));
+        safeSetState(() {});
+        logFirebaseEvent('AddNewAddressNew_update_page_state');
+        _model.originalEditCity = widget!.address!.city.trim();
+        safeSetState(() {});
+        logFirebaseEvent('AddNewAddressNew_update_page_state');
+        _model.originalEditState = widget!.address!.state.trim();
+        safeSetState(() {});
+        logFirebaseEvent('AddNewAddressNew_update_page_state');
+        _model.originalEditPostcode = widget!.address!.pinCode.trim();
+        safeSetState(() {});
+        logFirebaseEvent('AddNewAddressNew_update_page_state');
+        _model.editWooName = !((FFAppState().profileFullName.trim()) == '')
+            ? (FFAppState().profileFullName.trim())
+            : (!(((String a0) {
+                      return (a0 ?? '').trim();
+                    }(currentUserDisplayName)) ==
+                    '')
+                ? (currentUserDisplayName.trim())
+                : (widget!.address!.fullName.trim()));
+        safeSetState(() {});
+        logFirebaseEvent('AddNewAddressNew_update_page_state');
+        _model.editWooEmail = FFAppState().wooCustomerEmail != null &&
+                FFAppState().wooCustomerEmail != ''
+            ? FFAppState().wooCustomerEmail
+            : currentUserEmail;
+        safeSetState(() {});
+        logFirebaseEvent('AddNewAddressNew_custom_action');
+        _model.editAddressProfileJwt = await actions.getWooJwt(
+          context,
+        );
+        if ((_model.editAddressProfileJwt != null &&
+                _model.editAddressProfileJwt != '') &&
+            (_model.editAddressProfileJwt != '')) {
+          logFirebaseEvent('AddNewAddressNew_backend_call');
+          _model.editAddressProfileResponse = await WooGetProfileCall.call(
+            token: _model.editAddressProfileJwt,
+          );
+
+          if ((_model.editAddressProfileResponse?.succeeded ?? true)) {
+            if (((_model.editAddressProfileResponse?.statusCode ?? 200) >=
+                    200) &&
+                ((_model.editAddressProfileResponse?.statusCode ?? 200) <
+                    300) &&
+                (WooGetProfileCall.success(
+                      (_model.editAddressProfileResponse?.jsonBody ?? ''),
+                    ) ==
+                    true)) {
+              logFirebaseEvent('AddNewAddressNew_update_page_state');
+              _model.editWooName = !(((dynamic a0) {
+                        return (a0 ?? '').trim();
+                      }(WooGetProfileCall.fullName(
+                        (_model.editAddressProfileResponse?.jsonBody ?? ''),
+                      ))) ==
+                      '')
+                  ? (WooGetProfileCall.fullName(
+                      (_model.editAddressProfileResponse?.jsonBody ?? ''),
+                    ).trim())
+                  : ((dynamic a0, dynamic a1) {
+                      return '${a0 ?? ''} ${a1 ?? ''}'.trim();
+                    }(
+                      WooGetProfileCall.firstName(
+                        (_model.editAddressProfileResponse?.jsonBody ?? ''),
+                      ),
+                      WooGetProfileCall.lastName(
+                        (_model.editAddressProfileResponse?.jsonBody ?? ''),
+                      )));
+              safeSetState(() {});
+              if (_model.editWooName != '') {
+                logFirebaseEvent('AddNewAddressNew_update_app_state');
+                FFAppState().profileFullName = _model.editWooName!;
+                safeSetState(() {});
+                logFirebaseEvent('AddNewAddressNew_set_form_field');
+                safeSetState(() {
+                  _model.recipientNameInputTextController?.text =
+                      _model.editWooName!;
+                });
+              }
+              logFirebaseEvent('AddNewAddressNew_update_page_state');
+              _model.editWooEmail = (dynamic a0) {
+                return (a0 ?? '').trim();
+              }(WooGetProfileCall.email(
+                (_model.editAddressProfileResponse?.jsonBody ?? ''),
+              ));
+              safeSetState(() {});
+              if (_model.editWooEmail != '') {
+                logFirebaseEvent('AddNewAddressNew_update_app_state');
+                FFAppState().wooCustomerEmail = _model.editWooEmail!;
+                safeSetState(() {});
+                logFirebaseEvent('AddNewAddressNew_set_form_field');
+                safeSetState(() {
+                  _model.addressEmailInputTextController?.text =
+                      _model.editWooEmail!;
+                });
+              }
+              if (((widget!.address!.mobile.trim()) == '') &&
+                  !(((dynamic a0) {
+                        return (a0 ?? '').trim();
+                      }(WooGetProfileCall.billingPhone(
+                        (_model.editAddressProfileResponse?.jsonBody ?? ''),
+                      ))) ==
+                      '')) {
+                logFirebaseEvent('AddNewAddressNew_update_page_state');
+                _model.editPhoneNumber = functions
+                    .savedIndianPhoneNumber(WooGetProfileCall.billingPhone(
+                  (_model.editAddressProfileResponse?.jsonBody ?? ''),
+                ).toString());
+                safeSetState(() {});
+                logFirebaseEvent('AddNewAddressNew_set_form_field');
+                safeSetState(() {
+                  _model.mobileNumberInputTextController?.text =
+                      _model.editPhoneNumber!;
+                });
+              }
+            }
+          }
+        }
       }
     });
 
     _model.recipientNameInputTextController ??= TextEditingController(
         text: widget!.addressId != null && widget!.addressId != ''
-            ? widget!.address?.fullName
+            ? _model.editWooName
             : currentUserDisplayName);
     _model.recipientNameInputFocusNode ??= FocusNode();
 
+    _model.addressEmailInputTextController ??= TextEditingController(text: () {
+      if (_model.editWooEmail != '') {
+        return _model.editWooEmail;
+      } else if (FFAppState().wooCustomerEmail != '') {
+        return FFAppState().wooCustomerEmail;
+      } else {
+        return currentUserEmail;
+      }
+    }());
+    _model.addressEmailInputFocusNode ??= FocusNode();
+
     _model.mobileNumberInputTextController ??= TextEditingController(
         text: widget!.addressId != null && widget!.addressId != ''
-            ? _model.editPhoneNumber
+            ? functions.savedIndianPhoneNumber(widget!.address!.mobile)
             : (FFAppState().profilePhoneInternational != ''
                 ? FFAppState().profilePhoneInternational
                 : currentPhoneNumber));
     _model.mobileNumberInputFocusNode ??= FocusNode();
+
+    _model.countryInputTextController ??= TextEditingController(
+        text: widget!.addressId != null && widget!.addressId != ''
+            ? widget!.address?.country
+            : 'India');
+    _model.countryInputFocusNode ??= FocusNode();
 
     _model.houseInputTextController ??= TextEditingController(
         text: widget!.addressId != null && widget!.addressId != ''
@@ -96,7 +255,9 @@ class _AddNewAddressNewWidgetState extends State<AddNewAddressNewWidget> {
 
     _model.streetInputTextController ??= TextEditingController(
         text: widget!.addressId != null && widget!.addressId != ''
-            ? widget!.address?.street
+            ? (widget!.address?.street != ''
+                ? widget!.address?.street
+                : widget!.address?.house)
             : '');
     _model.streetInputFocusNode ??= FocusNode();
 
@@ -319,6 +480,84 @@ class _AddNewAddressNewWidgetState extends State<AddNewAddressNewWidget> {
                                     }),
                                 ],
                               ),
+                            ),
+                            TextFormField(
+                              controller:
+                                  _model.addressEmailInputTextController,
+                              focusNode: _model.addressEmailInputFocusNode,
+                              obscureText: false,
+                              decoration: InputDecoration(
+                                labelText: 'Email',
+                                labelStyle: TextStyle(
+                                  color: Color(0xFF374151),
+                                ),
+                                hintText: 'name@example.com',
+                                hintStyle: TextStyle(
+                                  color: Color(0xFF6B7280),
+                                ),
+                                errorStyle: TextStyle(
+                                  color: FlutterFlowTheme.of(context).error,
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color:
+                                        FlutterFlowTheme.of(context).lensBorder,
+                                    width: 1.0,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12.0),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color:
+                                        FlutterFlowTheme.of(context).lensBlue,
+                                    width: 1.0,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12.0),
+                                ),
+                                errorBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color: Color(0x00000000),
+                                    width: 1.0,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12.0),
+                                ),
+                                focusedErrorBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color: Color(0x00000000),
+                                    width: 1.0,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12.0),
+                                ),
+                                filled: true,
+                                fillColor: Colors.white,
+                                contentPadding: EdgeInsets.all(14.0),
+                              ),
+                              style: FlutterFlowTheme.of(context)
+                                  .bodyMedium
+                                  .override(
+                                    font: GoogleFonts.inter(
+                                      fontWeight: FlutterFlowTheme.of(context)
+                                          .bodyMedium
+                                          .fontWeight,
+                                      fontStyle: FlutterFlowTheme.of(context)
+                                          .bodyMedium
+                                          .fontStyle,
+                                    ),
+                                    color: Color(0xFF1F2937),
+                                    letterSpacing: 0.0,
+                                    fontWeight: FlutterFlowTheme.of(context)
+                                        .bodyMedium
+                                        .fontWeight,
+                                    fontStyle: FlutterFlowTheme.of(context)
+                                        .bodyMedium
+                                        .fontStyle,
+                                  ),
+                              maxLines: null,
+                              keyboardType:
+                                  (FFKeyboardType.emailAddress).flutterValue,
+                              validator: _model
+                                  .addressEmailInputTextControllerValidator
+                                  .asValidator(context),
                             ),
                             Row(
                               mainAxisSize: MainAxisSize.max,
@@ -606,16 +845,57 @@ class _AddNewAddressNewWidgetState extends State<AddNewAddressNewWidget> {
                                         .fontStyle,
                                   ),
                             ),
-                            FlutterFlowDropDown<String>(
-                              controller: _model.countryInputValueController ??=
-                                  FormFieldController<String>(
-                                _model.countryInputValue ??= 'India',
+                            TextFormField(
+                              controller: _model.countryInputTextController,
+                              focusNode: _model.countryInputFocusNode,
+                              obscureText: false,
+                              decoration: InputDecoration(
+                                labelText: 'Country',
+                                labelStyle: TextStyle(
+                                  color: Color(0xFF374151),
+                                ),
+                                hintText: 'Enter country',
+                                hintStyle: TextStyle(
+                                  color: Color(0xFF6B7280),
+                                ),
+                                errorStyle: TextStyle(
+                                  color: FlutterFlowTheme.of(context).error,
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color:
+                                        FlutterFlowTheme.of(context).lensBorder,
+                                    width: 1.0,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12.0),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color:
+                                        FlutterFlowTheme.of(context).lensBlue,
+                                    width: 1.0,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12.0),
+                                ),
+                                errorBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color: Color(0x00000000),
+                                    width: 1.0,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12.0),
+                                ),
+                                focusedErrorBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color: Color(0x00000000),
+                                    width: 1.0,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12.0),
+                                ),
+                                filled: true,
+                                fillColor: Colors.white,
+                                contentPadding: EdgeInsets.all(14.0),
                               ),
-                              options: ['India'],
-                              onChanged: (val) => safeSetState(
-                                  () => _model.countryInputValue = val),
-                              height: 56.0,
-                              textStyle: FlutterFlowTheme.of(context)
+                              style: FlutterFlowTheme.of(context)
                                   .bodyMedium
                                   .override(
                                     font: GoogleFonts.inter(
@@ -635,45 +915,10 @@ class _AddNewAddressNewWidgetState extends State<AddNewAddressNewWidget> {
                                         .bodyMedium
                                         .fontStyle,
                                   ),
-                              icon: Icon(
-                                Icons.keyboard_arrow_down_rounded,
-                                color:
-                                    FlutterFlowTheme.of(context).secondaryText,
-                                size: 24.0,
-                              ),
-                              fillColor: Colors.white,
-                              elevation: 2.0,
-                              borderColor:
-                                  FlutterFlowTheme.of(context).lensBorder,
-                              borderWidth: 1.0,
-                              borderRadius: 12.0,
-                              margin: EdgeInsetsDirectional.fromSTEB(
-                                  12.0, 0.0, 12.0, 0.0),
-                              hidesUnderline: true,
-                              isOverButton: false,
-                              isSearchable: false,
-                              isMultiSelect: false,
-                              labelText: 'Country',
-                              labelTextStyle: FlutterFlowTheme.of(context)
-                                  .labelMedium
-                                  .override(
-                                    font: GoogleFonts.inter(
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .fontStyle,
-                                    ),
-                                    color: Color(0xFF374151),
-                                    letterSpacing: 0.0,
-                                    fontWeight: FlutterFlowTheme.of(context)
-                                        .labelMedium
-                                        .fontWeight,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .labelMedium
-                                        .fontStyle,
-                                  ),
+                              maxLines: null,
+                              validator: _model
+                                  .countryInputTextControllerValidator
+                                  .asValidator(context),
                             ),
                             TextFormField(
                               controller: _model.houseInputTextController,
@@ -1806,18 +2051,6 @@ class _AddNewAddressNewWidgetState extends State<AddNewAddressNewWidget> {
                               );
                               return;
                             }
-                            if (_model.countryInputValue == null) {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Select a country',
-                                    style: TextStyle(),
-                                  ),
-                                  duration: Duration(milliseconds: 4000),
-                                ),
-                              );
-                              return;
-                            }
                             if (_model.stateInputValue == null) {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
@@ -1839,6 +2072,30 @@ class _AddNewAddressNewWidgetState extends State<AddNewAddressNewWidget> {
                                 SnackBar(
                                   content: Text(
                                     'Enter your full name.',
+                                    style: TextStyle(),
+                                  ),
+                                  duration: Duration(milliseconds: 4000),
+                                ),
+                              );
+                              if (_shouldSetState) safeSetState(() {});
+                              return;
+                            }
+                            if (((_model.addressEmailInputTextController.text
+                                        .trim()) ==
+                                    '') ||
+                                !((String a0) {
+                                  return a0.contains('@');
+                                }(_model
+                                    .addressEmailInputTextController.text))! ||
+                                !((String a0) {
+                                  return a0.contains('.');
+                                }(_model
+                                    .addressEmailInputTextController.text))!) {
+                              logFirebaseEvent('Button_show_snack_bar');
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Enter a valid email address.',
                                     style: TextStyle(),
                                   ),
                                   duration: Duration(milliseconds: 4000),
@@ -1878,7 +2135,9 @@ class _AddNewAddressNewWidgetState extends State<AddNewAddressNewWidget> {
                               if (_shouldSetState) safeSetState(() {});
                               return;
                             }
-                            if (_model.countryInputValue == '') {
+                            if ((_model.countryInputTextController.text
+                                    .trim()) ==
+                                '') {
                               logFirebaseEvent('Button_show_snack_bar');
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
@@ -1892,8 +2151,14 @@ class _AddNewAddressNewWidgetState extends State<AddNewAddressNewWidget> {
                               if (_shouldSetState) safeSetState(() {});
                               return;
                             }
-                            if (_model.houseInputTextController.text == null ||
-                                _model.houseInputTextController.text == '') {
+                            if ((_model.houseInputTextController.text == null ||
+                                    _model.houseInputTextController.text ==
+                                        '') &&
+                                ((widget!.addressId == null ||
+                                        widget!.addressId == '') ||
+                                    ((_model.streetInputTextController.text
+                                            .trim()) ==
+                                        ''))) {
                               logFirebaseEvent('Button_show_snack_bar');
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
@@ -1907,8 +2172,11 @@ class _AddNewAddressNewWidgetState extends State<AddNewAddressNewWidget> {
                               if (_shouldSetState) safeSetState(() {});
                               return;
                             }
-                            if (_model.streetInputTextController.text == null ||
-                                _model.streetInputTextController.text == '') {
+                            if ((widget!.addressId == null ||
+                                    widget!.addressId == '') &&
+                                ((_model.streetInputTextController.text
+                                        .trim()) ==
+                                    '')) {
                               logFirebaseEvent('Button_show_snack_bar');
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
@@ -1959,6 +2227,53 @@ class _AddNewAddressNewWidgetState extends State<AddNewAddressNewWidget> {
                                 SnackBar(
                                   content: Text(
                                     'Enter your PIN code.',
+                                    style: TextStyle(),
+                                  ),
+                                  duration: Duration(milliseconds: 4000),
+                                ),
+                              );
+                              if (_shouldSetState) safeSetState(() {});
+                              return;
+                            }
+                            if ((widget!.addressId != null &&
+                                    widget!.addressId != '') &&
+                                ((_model.recipientNameInputTextController.text
+                                        .trim()) ==
+                                    _model.originalEditName) &&
+                                ((_model.mobileNumberInputTextController.text
+                                        .trim()) ==
+                                    _model.originalEditPhone) &&
+                                (valueOrDefault<String>(
+                                      _model.callingCodeInputValue,
+                                      '+91',
+                                    ) ==
+                                    _model.editPhoneCountryCode) &&
+                                ((_model.countryInputTextController.text
+                                        .trim()) ==
+                                    _model.originalEditCountry) &&
+                                ((_model.houseInputTextController.text
+                                        .trim()) ==
+                                    _model.originalEditHouse) &&
+                                ((_model.streetInputTextController.text
+                                        .trim()) ==
+                                    _model.originalEditStreet) &&
+                                ((_model.landmarkInputTextController.text
+                                        .trim()) ==
+                                    (widget!.address!.landmark.trim())) &&
+                                ((_model.cityInputTextController.text.trim()) ==
+                                    _model.originalEditCity) &&
+                                (((String a0) {
+                                      return (a0 ?? '').trim();
+                                    }(_model.stateInputValue!)) ==
+                                    _model.originalEditState) &&
+                                ((_model.pinCodeInputTextController.text
+                                        .trim()) ==
+                                    _model.originalEditPostcode)) {
+                              logFirebaseEvent('Button_show_snack_bar');
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'No address changes to save.',
                                     style: TextStyle(),
                                   ),
                                   duration: Duration(milliseconds: 4000),
@@ -2041,153 +2356,155 @@ class _AddNewAddressNewWidgetState extends State<AddNewAddressNewWidget> {
                                             .length ==
                                         0);
                             safeSetState(() {});
-                            logFirebaseEvent('Button_backend_call');
-                            _model.updatedShippingAddress =
-                                await UpdateShippingAddressCall.call(
-                              token: _model.addressJwtResult,
-                              fullName: _model
-                                  .recipientNameInputTextController.text
-                                  .trim(),
-                              phone: '${(String a0) {
-                                return a0 ?? '+91';
-                              }(_model.callingCodeInputValue!)} ${_model.mobileNumberInputTextController.text.trim()}',
-                              country: 'IN',
-                              address1: (String a0, String a1) {
-                                return '${a0.trim()}, ${a1.trim()}'.trim();
-                              }(_model.houseInputTextController.text,
-                                  _model.streetInputTextController.text),
-                              address2: _model.landmarkInputTextController.text
-                                  .trim(),
-                              city: _model.cityInputTextController.text.trim(),
-                              state: (String a0) {
-                                return a0 ?? '';
-                              }(_model.stateInputValue!),
-                              postcode:
-                                  _model.pinCodeInputTextController.text.trim(),
+                            logFirebaseEvent('Button_update_page_state');
+                            _model.checkoutSaveName = _model
+                                .recipientNameInputTextController.text
+                                .trim();
+                            safeSetState(() {});
+                            logFirebaseEvent('Button_update_page_state');
+                            _model.checkoutSaveEmail = _model
+                                .addressEmailInputTextController.text
+                                .trim();
+                            safeSetState(() {});
+                            logFirebaseEvent('Button_update_page_state');
+                            _model.checkoutSavePhone = '${(String a0) {
+                              return a0 ?? '+91';
+                            }(_model.callingCodeInputValue!)} ${_model.mobileNumberInputTextController.text.trim()}';
+                            safeSetState(() {});
+                            logFirebaseEvent('Button_update_page_state');
+                            _model.checkoutSaveCountry =
+                                _model.countryInputTextController.text.trim();
+                            safeSetState(() {});
+                            logFirebaseEvent('Button_update_page_state');
+                            _model.checkoutSaveAddress1 =
+                                (widget!.addressId != null &&
+                                            widget!.addressId != '') &&
+                                        ((_model.houseInputTextController.text
+                                                .trim()) ==
+                                            _model.originalEditHouse) &&
+                                        ((_model.streetInputTextController.text
+                                                .trim()) ==
+                                            _model.originalEditStreet)
+                                    ? _model.originalEditAddress1
+                                    : ((String a0, String a1) {
+                                        return [a0.trim(), a1.trim()]
+                                            .where((part) => part != '')
+                                            .join(', ');
+                                      }(_model.houseInputTextController.text,
+                                        _model.streetInputTextController.text));
+                            safeSetState(() {});
+                            logFirebaseEvent('Button_update_page_state');
+                            _model.checkoutSaveAddress2 =
+                                _model.landmarkInputTextController.text.trim();
+                            safeSetState(() {});
+                            logFirebaseEvent('Button_update_page_state');
+                            _model.checkoutSaveCity =
+                                _model.cityInputTextController.text.trim();
+                            safeSetState(() {});
+                            logFirebaseEvent('Button_update_page_state');
+                            _model.checkoutSaveState = _model.stateInputValue;
+                            safeSetState(() {});
+                            logFirebaseEvent('Button_update_page_state');
+                            _model.checkoutSavePostcode =
+                                _model.pinCodeInputTextController.text.trim();
+                            safeSetState(() {});
+                            logFirebaseEvent('Button_custom_action');
+                            _model.addressSaveSucceeded =
+                                await actions.saveWooCheckoutAddress(
+                              context,
+                              _model.addressJwtResult!,
+                              _model.checkoutSaveName!,
+                              _model.checkoutSaveEmail!,
+                              _model.checkoutSavePhone!,
+                              _model.checkoutSaveCountry!,
+                              _model.checkoutSaveAddress1!,
+                              _model.checkoutSaveAddress2!,
+                              _model.checkoutSaveCity!,
+                              _model.checkoutSaveState!,
+                              _model.checkoutSavePostcode!,
                             );
-
                             _shouldSetState = true;
-                            if ((_model.updatedShippingAddress?.succeeded ??
-                                true)) {
-                              if (((int a0, int a1, bool a2) {
-                                return (a0 ?? 0) >= 200 &&
-                                    (a1 ?? 0) < 300 &&
-                                    a2 == true;
-                              }(
-                                  (_model.updatedShippingAddress?.statusCode ??
-                                      200),
-                                  (_model.updatedShippingAddress?.statusCode ??
-                                      200),
-                                  UpdateShippingAddressCall.success(
-                                    (_model.updatedShippingAddress?.jsonBody ??
-                                        ''),
-                                  )!))!) {
-                                logFirebaseEvent('Button_update_app_state');
-                                FFAppState().addresses = [];
-                                safeSetState(() {});
-                                logFirebaseEvent('Button_update_app_state');
-                                FFAppState().addToAddresses(AddressDataStruct(
-                                  id: _model.saveAddressId,
-                                  type: _model.selectedAddressType,
-                                  fullName: _model
-                                      .recipientNameInputTextController.text
-                                      .trim(),
-                                  mobile: _model
-                                      .mobileNumberInputTextController.text
-                                      .trim(),
-                                  phoneCountryCode: (String a0) {
-                                    return a0 ?? '+91';
-                                  }(_model.callingCodeInputValue!),
-                                  country: (String a0) {
-                                    return a0 ?? 'India';
-                                  }(_model.countryInputValue!),
-                                  house: _model.houseInputTextController.text
-                                      .trim(),
-                                  street: _model.streetInputTextController.text
-                                      .trim(),
-                                  landmark: _model
-                                      .landmarkInputTextController.text
-                                      .trim(),
-                                  city: _model.cityInputTextController.text
-                                      .trim(),
-                                  state: (String a0) {
-                                    return a0 ?? '';
-                                  }(_model.stateInputValue!),
-                                  pinCode: _model
-                                      .pinCodeInputTextController.text
-                                      .trim(),
-                                  isDefault: true,
-                                ));
-                                safeSetState(() {});
-                                logFirebaseEvent('Button_update_app_state');
-                                FFAppState().selectedAddressId =
-                                    _model.saveAddressId!;
-                                safeSetState(() {});
-                                logFirebaseEvent('Button_update_page_state');
-                                _model.savingAddress = false;
-                                safeSetState(() {});
-                                logFirebaseEvent('Button_show_snack_bar');
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      'Address Saved Successfully',
-                                      style: TextStyle(),
-                                    ),
-                                    duration: Duration(milliseconds: 4000),
+                            if (_model.addressSaveSucceeded!) {
+                              logFirebaseEvent('Button_update_app_state');
+                              FFAppState().addresses = [];
+                              safeSetState(() {});
+                              logFirebaseEvent('Button_update_app_state');
+                              FFAppState().addToAddresses(AddressDataStruct(
+                                id: _model.saveAddressId,
+                                type: _model.selectedAddressType,
+                                fullName: _model
+                                    .recipientNameInputTextController.text
+                                    .trim(),
+                                mobile: _model
+                                    .mobileNumberInputTextController.text
+                                    .trim(),
+                                phoneCountryCode: (String a0) {
+                                  return a0 ?? '+91';
+                                }(_model.callingCodeInputValue!),
+                                country: _model.countryInputTextController.text
+                                    .trim(),
+                                house:
+                                    _model.houseInputTextController.text.trim(),
+                                street: _model.streetInputTextController.text
+                                    .trim(),
+                                landmark: _model
+                                    .landmarkInputTextController.text
+                                    .trim(),
+                                city:
+                                    _model.cityInputTextController.text.trim(),
+                                state: (String a0) {
+                                  return a0 ?? '';
+                                }(_model.stateInputValue!),
+                                pinCode: _model.pinCodeInputTextController.text
+                                    .trim(),
+                                isDefault: true,
+                              ));
+                              safeSetState(() {});
+                              logFirebaseEvent('Button_update_app_state');
+                              FFAppState().selectedAddressId =
+                                  _model.saveAddressId!;
+                              safeSetState(() {});
+                              logFirebaseEvent('Button_update_app_state');
+                              FFAppState().wooCustomerEmail = (_model
+                                  .addressEmailInputTextController.text
+                                  .trim())!;
+                              safeSetState(() {});
+                              logFirebaseEvent('Button_update_page_state');
+                              _model.savingAddress = false;
+                              safeSetState(() {});
+                              logFirebaseEvent('Button_show_snack_bar');
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Address Saved Successfully',
+                                    style: TextStyle(),
                                   ),
-                                );
-                                if (valueOrDefault<bool>(
-                                  widget!.returnToCheckout,
-                                  false,
-                                )) {
-                                  logFirebaseEvent('Button_navigate_to');
+                                  duration: Duration(milliseconds: 4000),
+                                ),
+                              );
+                              if (valueOrDefault<bool>(
+                                widget!.returnToCheckout,
+                                false,
+                              )) {
+                                logFirebaseEvent('Button_navigate_to');
 
-                                  context.pushNamed(ChekoutWidget.routeName);
-                                } else {
-                                  logFirebaseEvent('Button_navigate_to');
-
-                                  context
-                                      .pushNamed(SavedAddressWidget.routeName);
-                                }
+                                context.pushNamed(ChekoutWidget.routeName);
                               } else {
-                                logFirebaseEvent('Button_update_page_state');
-                                _model.savingAddress = false;
-                                safeSetState(() {});
-                                logFirebaseEvent('Button_update_app_state');
-                                FFAppState().saveAddressError = !(((String a0) {
-                                          return (a0 ?? '').trim();
-                                        }(UpdateShippingAddressCall.message(
-                                          (_model.updatedShippingAddress
-                                                  ?.jsonBody ??
-                                              ''),
-                                        )!)) ==
-                                        '')
-                                    ? UpdateShippingAddressCall.message(
-                                        (_model.updatedShippingAddress
-                                                ?.jsonBody ??
-                                            ''),
-                                      )!
-                                    : 'WooCommerce did not confirm the address update.';
-                                safeSetState(() {});
-                                logFirebaseEvent('Button_show_snack_bar');
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      FFAppState().saveAddressError,
-                                      style: TextStyle(),
-                                    ),
-                                    duration: Duration(milliseconds: 4000),
-                                  ),
-                                );
+                                logFirebaseEvent('Button_navigate_to');
+
+                                context.pushNamed(SavedAddressWidget.routeName);
                               }
                             } else {
                               logFirebaseEvent('Button_update_page_state');
                               _model.savingAddress = false;
                               safeSetState(() {});
-                              logFirebaseEvent('Button_update_app_state');
-                              FFAppState().saveAddressError =
-                                  'Address update failed (HTTP ${(_model.updatedShippingAddress?.statusCode ?? 200).toString()}): ${(_model.updatedShippingAddress?.bodyText ?? '')}';
-                              safeSetState(() {});
+                              if ((FFAppState().saveAddressError.trim()) ==
+                                  '') {
+                                logFirebaseEvent('Button_update_app_state');
+                                FFAppState().saveAddressError =
+                                    'Address save failed without a server error message.';
+                                safeSetState(() {});
+                              }
                               logFirebaseEvent('Button_show_snack_bar');
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(

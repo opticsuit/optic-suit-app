@@ -599,20 +599,71 @@ class _OnboardingCreateAccountWidgetState
 
                                     context.pushNamed(SignInWidget.routeName);
                                   } else {
-                                    if (((int a0, String a1) {
-                                      return a0 == 409 || a1 == 'email_exists';
-                                    }(
-                                        (_model.registration?.statusCode ??
-                                            200),
-                                        WooRegisterCall.code(
-                                          (_model.registration?.jsonBody ?? ''),
-                                        )!))!) {
+                                    if ((_model.registration?.statusCode ??
+                                            200) ==
+                                        409) {
+                                      logFirebaseEvent('Button_alert_dialog');
+                                      var confirmDialogResponse =
+                                          await showDialog<bool>(
+                                                context: context,
+                                                builder: (alertDialogContext) {
+                                                  return AlertDialog(
+                                                    title: Text(
+                                                        'Account already exists'),
+                                                    content: Text(
+                                                        'An account with this email already exists.'),
+                                                    actions: [
+                                                      TextButton(
+                                                        onPressed: () =>
+                                                            Navigator.pop(
+                                                                alertDialogContext,
+                                                                false),
+                                                        child: Text('Close'),
+                                                      ),
+                                                      TextButton(
+                                                        onPressed: () =>
+                                                            Navigator.pop(
+                                                                alertDialogContext,
+                                                                true),
+                                                        child: Text('Sign In'),
+                                                      ),
+                                                    ],
+                                                  );
+                                                },
+                                              ) ??
+                                              false;
+                                      if (confirmDialogResponse) {
+                                        logFirebaseEvent('Button_navigate_to');
+
+                                        context
+                                            .pushNamed(SignInWidget.routeName);
+                                      }
+                                    } else if ((_model
+                                                .registration?.statusCode ??
+                                            200) ==
+                                        429) {
                                       logFirebaseEvent('Button_show_snack_bar');
                                       ScaffoldMessenger.of(context)
                                           .showSnackBar(
                                         SnackBar(
                                           content: Text(
-                                            'An account with this email already exists.',
+                                            'Too many attempts. Please try again in a few minutes.',
+                                            style: TextStyle(),
+                                          ),
+                                          duration:
+                                              Duration(milliseconds: 4000),
+                                        ),
+                                      );
+                                    } else if ((_model
+                                                .registration?.statusCode ??
+                                            200) ==
+                                        422) {
+                                      logFirebaseEvent('Button_show_snack_bar');
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Password must contain at least 10 characters.',
                                             style: TextStyle(),
                                           ),
                                           duration:
@@ -620,18 +671,108 @@ class _OnboardingCreateAccountWidgetState
                                         ),
                                       );
                                     } else {
-                                      if (WooRegisterCall.code(
-                                            (_model.registration?.jsonBody ??
-                                                ''),
-                                          ) ==
-                                          'invalid_email') {
+                                      logFirebaseEvent('Button_show_snack_bar');
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Registration failed (HTTP ${(_model.registration?.statusCode ?? 200).toString()}, ${valueOrDefault<String>(
+                                              WooRegisterCall.code(
+                                                (_model.registration
+                                                        ?.jsonBody ??
+                                                    ''),
+                                              ),
+                                              'request_failed',
+                                            )}): ${WooRegisterCall.message(
+                                                  (_model.registration
+                                                          ?.jsonBody ??
+                                                      ''),
+                                                ) != null && WooRegisterCall.message(
+                                                  (_model.registration
+                                                          ?.jsonBody ??
+                                                      ''),
+                                                ) != '' ? WooRegisterCall.message(
+                                                (_model.registration
+                                                        ?.jsonBody ??
+                                                    ''),
+                                              ) : (_model.registration?.bodyText ?? '')}',
+                                            style: TextStyle(),
+                                          ),
+                                          duration:
+                                              Duration(milliseconds: 4000),
+                                        ),
+                                      );
+                                    }
+                                  }
+                                } else {
+                                  logFirebaseEvent('Button_update_page_state');
+                                  _model.registering = false;
+                                  safeSetState(() {});
+                                  if ((_model.registration?.statusCode ??
+                                          200) ==
+                                      409) {
+                                    logFirebaseEvent('Button_alert_dialog');
+                                    var confirmDialogResponse =
+                                        await showDialog<bool>(
+                                              context: context,
+                                              builder: (alertDialogContext) {
+                                                return AlertDialog(
+                                                  title: Text(
+                                                      'Account already exists'),
+                                                  content: Text(
+                                                      'An account with this email already exists.'),
+                                                  actions: [
+                                                    TextButton(
+                                                      onPressed: () =>
+                                                          Navigator.pop(
+                                                              alertDialogContext,
+                                                              false),
+                                                      child: Text('Close'),
+                                                    ),
+                                                    TextButton(
+                                                      onPressed: () =>
+                                                          Navigator.pop(
+                                                              alertDialogContext,
+                                                              true),
+                                                      child: Text('Sign In'),
+                                                    ),
+                                                  ],
+                                                );
+                                              },
+                                            ) ??
+                                            false;
+                                    if (confirmDialogResponse) {
+                                      logFirebaseEvent('Button_navigate_to');
+
+                                      context.pushNamed(SignInWidget.routeName);
+                                    }
+                                  } else {
+                                    if ((_model.registration?.statusCode ??
+                                            200) ==
+                                        429) {
+                                      logFirebaseEvent('Button_show_snack_bar');
+                                      ScaffoldMessenger.of(context)
+                                          .showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Too many attempts. Please try again in a few minutes.',
+                                            style: TextStyle(),
+                                          ),
+                                          duration:
+                                              Duration(milliseconds: 4000),
+                                        ),
+                                      );
+                                    } else {
+                                      if ((_model.registration?.statusCode ??
+                                              200) ==
+                                          422) {
                                         logFirebaseEvent(
                                             'Button_show_snack_bar');
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(
                                           SnackBar(
                                             content: Text(
-                                              'Enter a valid email address.',
+                                              'Password must contain at least 10 characters.',
                                               style: TextStyle(),
                                             ),
                                             duration:
@@ -639,120 +780,41 @@ class _OnboardingCreateAccountWidgetState
                                           ),
                                         );
                                       } else {
-                                        if (WooRegisterCall.code(
-                                              (_model.registration?.jsonBody ??
-                                                  ''),
-                                            ) ==
-                                            'weak_password') {
-                                          logFirebaseEvent(
-                                              'Button_show_snack_bar');
-                                          ScaffoldMessenger.of(context)
-                                              .showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                'Choose a stronger password.',
-                                                style: TextStyle(),
-                                              ),
-                                              duration:
-                                                  Duration(milliseconds: 4000),
+                                        logFirebaseEvent(
+                                            'Button_show_snack_bar');
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              'Registration failed (HTTP ${(_model.registration?.statusCode ?? 200).toString()}, ${valueOrDefault<String>(
+                                                WooRegisterCall.code(
+                                                  (_model.registration
+                                                          ?.jsonBody ??
+                                                      ''),
+                                                ),
+                                                'request_failed',
+                                              )}): ${WooRegisterCall.message(
+                                                    (_model.registration
+                                                            ?.jsonBody ??
+                                                        ''),
+                                                  ) != null && WooRegisterCall.message(
+                                                    (_model.registration
+                                                            ?.jsonBody ??
+                                                        ''),
+                                                  ) != '' ? WooRegisterCall.message(
+                                                  (_model.registration
+                                                          ?.jsonBody ??
+                                                      ''),
+                                                ) : (_model.registration?.bodyText ?? '')}',
+                                              style: TextStyle(),
                                             ),
-                                          );
-                                        } else {
-                                          if ((_model.registration
-                                                      ?.statusCode ??
-                                                  200) ==
-                                              400) {
-                                            logFirebaseEvent(
-                                                'Button_show_snack_bar');
-                                            ScaffoldMessenger.of(context)
-                                                .showSnackBar(
-                                              SnackBar(
-                                                content: Text(
-                                                  'Check your name, email, and password, then try again.',
-                                                  style: TextStyle(),
-                                                ),
-                                                duration: Duration(
-                                                    milliseconds: 4000),
-                                              ),
-                                            );
-                                          } else {
-                                            if ((_model.registration
-                                                        ?.statusCode ??
-                                                    200) ==
-                                                422) {
-                                              logFirebaseEvent(
-                                                  'Button_show_snack_bar');
-                                              ScaffoldMessenger.of(context)
-                                                  .showSnackBar(
-                                                SnackBar(
-                                                  content: Text(
-                                                    'Choose a stronger password and try again.',
-                                                    style: TextStyle(),
-                                                  ),
-                                                  duration: Duration(
-                                                      milliseconds: 4000),
-                                                ),
-                                              );
-                                            } else {
-                                              if ((_model.registration
-                                                          ?.statusCode ??
-                                                      200) >=
-                                                  500) {
-                                                logFirebaseEvent(
-                                                    'Button_show_snack_bar');
-                                                ScaffoldMessenger.of(context)
-                                                    .showSnackBar(
-                                                  SnackBar(
-                                                    content: Text(
-                                                      'The service is temporarily unavailable. Please try again.',
-                                                      style: TextStyle(),
-                                                    ),
-                                                    duration: Duration(
-                                                        milliseconds: 4000),
-                                                  ),
-                                                );
-                                              } else {
-                                                logFirebaseEvent(
-                                                    'Button_show_snack_bar');
-                                                ScaffoldMessenger.of(context)
-                                                    .showSnackBar(
-                                                  SnackBar(
-                                                    content: Text(
-                                                      ((String a0) {
-                                                        return a0 ??
-                                                            'We could not create your account. Please try again.';
-                                                      }(WooRegisterCall.message(
-                                                        (_model.registration
-                                                                ?.jsonBody ??
-                                                            ''),
-                                                      )!))!,
-                                                      style: TextStyle(),
-                                                    ),
-                                                    duration: Duration(
-                                                        milliseconds: 4000),
-                                                  ),
-                                                );
-                                              }
-                                            }
-                                          }
-                                        }
+                                            duration:
+                                                Duration(milliseconds: 4000),
+                                          ),
+                                        );
                                       }
                                     }
                                   }
-                                } else {
-                                  logFirebaseEvent('Button_update_page_state');
-                                  _model.registering = false;
-                                  safeSetState(() {});
-                                  logFirebaseEvent('Button_show_snack_bar');
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Registration failed. Check your connection and try again.',
-                                        style: TextStyle(),
-                                      ),
-                                      duration: Duration(milliseconds: 4000),
-                                    ),
-                                  );
                                 }
                               }
                               if (_shouldSetState) safeSetState(() {});
@@ -815,7 +877,7 @@ class _OnboardingCreateAccountWidgetState
                                     height: 25.0,
                                     child: CircularProgressIndicator(
                                       valueColor: AlwaysStoppedAnimation<Color>(
-                                        FlutterFlowTheme.of(context).primary,
+                                        Color(0xFF1F0A93),
                                       ),
                                     ),
                                   ),

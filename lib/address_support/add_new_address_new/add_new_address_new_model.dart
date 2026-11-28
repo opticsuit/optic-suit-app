@@ -36,9 +36,53 @@ class AddNewAddressNewModel extends FlutterFlowModel<AddNewAddressNewWidget> {
 
   String? editPhoneNumber = '';
 
+  String? checkoutSaveName = '';
+
+  String? checkoutSaveEmail = '';
+
+  String? checkoutSavePhone = '';
+
+  String? checkoutSaveCountry = '';
+
+  String? checkoutSaveAddress1 = '';
+
+  String? checkoutSaveAddress2 = '';
+
+  String? checkoutSaveCity = '';
+
+  String? checkoutSaveState = '';
+
+  String? checkoutSavePostcode = '';
+
+  String? editWooName = '';
+
+  String? editWooEmail = '';
+
+  String? originalEditName = '';
+
+  String? originalEditPhone = '';
+
+  String? originalEditCountry = '';
+
+  String? originalEditAddress1 = '';
+
+  String? originalEditHouse = '';
+
+  String? originalEditStreet = '';
+
+  String? originalEditCity = '';
+
+  String? originalEditState = '';
+
+  String? originalEditPostcode = '';
+
   ///  State fields for stateful widgets in this page.
 
   final formKey = GlobalKey<FormState>();
+  // Stores action output result for [Custom Action - getWooJwt] action in AddNewAddressNew widget.
+  String? editAddressProfileJwt;
+  // Stores action output result for [Backend Call - API (WooGetProfile)] action in AddNewAddressNew widget.
+  ApiCallResponse? editAddressProfileResponse;
   // State field(s) for recipientNameInput widget.
   FocusNode? recipientNameInputFocusNode;
   TextEditingController? recipientNameInputTextController;
@@ -50,6 +94,23 @@ class AddNewAddressNewModel extends FlutterFlowModel<AddNewAddressNewWidget> {
       return 'Enter your full name';
     }
 
+    return null;
+  }
+
+  // State field(s) for addressEmailInput widget.
+  FocusNode? addressEmailInputFocusNode;
+  TextEditingController? addressEmailInputTextController;
+  String? Function(BuildContext, String?)?
+      addressEmailInputTextControllerValidator;
+  String? _addressEmailInputTextControllerValidator(
+      BuildContext context, String? val) {
+    if (val == null || val.isEmpty) {
+      return 'Enter your email address';
+    }
+
+    if (!RegExp(kTextValidatorEmailRegex).hasMatch(val)) {
+      return 'Has to be a valid email address.';
+    }
     return null;
   }
 
@@ -74,8 +135,18 @@ class AddNewAddressNewModel extends FlutterFlowModel<AddNewAddressNewWidget> {
   }
 
   // State field(s) for countryInput widget.
-  String? countryInputValue;
-  FormFieldController<String>? countryInputValueController;
+  FocusNode? countryInputFocusNode;
+  TextEditingController? countryInputTextController;
+  String? Function(BuildContext, String?)? countryInputTextControllerValidator;
+  String? _countryInputTextControllerValidator(
+      BuildContext context, String? val) {
+    if (val == null || val.isEmpty) {
+      return 'Enter your country';
+    }
+
+    return null;
+  }
+
   // State field(s) for houseInput widget.
   FocusNode? houseInputFocusNode;
   TextEditingController? houseInputTextController;
@@ -141,15 +212,18 @@ class AddNewAddressNewModel extends FlutterFlowModel<AddNewAddressNewWidget> {
   bool? checkboxValue;
   // Stores action output result for [Custom Action - getWooJwt] action in Button widget.
   String? addressJwtResult;
-  // Stores action output result for [Backend Call - API (UpdateShippingAddress)] action in Button widget.
-  ApiCallResponse? updatedShippingAddress;
+  // Stores action output result for [Custom Action - saveWooCheckoutAddress] action in Button widget.
+  bool? addressSaveSucceeded;
 
   @override
   void initState(BuildContext context) {
     recipientNameInputTextControllerValidator =
         _recipientNameInputTextControllerValidator;
+    addressEmailInputTextControllerValidator =
+        _addressEmailInputTextControllerValidator;
     mobileNumberInputTextControllerValidator =
         _mobileNumberInputTextControllerValidator;
+    countryInputTextControllerValidator = _countryInputTextControllerValidator;
     houseInputTextControllerValidator = _houseInputTextControllerValidator;
     streetInputTextControllerValidator = _streetInputTextControllerValidator;
     cityInputTextControllerValidator = _cityInputTextControllerValidator;
@@ -161,8 +235,14 @@ class AddNewAddressNewModel extends FlutterFlowModel<AddNewAddressNewWidget> {
     recipientNameInputFocusNode?.dispose();
     recipientNameInputTextController?.dispose();
 
+    addressEmailInputFocusNode?.dispose();
+    addressEmailInputTextController?.dispose();
+
     mobileNumberInputFocusNode?.dispose();
     mobileNumberInputTextController?.dispose();
+
+    countryInputFocusNode?.dispose();
+    countryInputTextController?.dispose();
 
     houseInputFocusNode?.dispose();
     houseInputTextController?.dispose();

@@ -3,33 +3,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:shared_preferences/shared_preferences.dart';
-
-const kThemeModeKey = '__theme_mode__';
-
-SharedPreferences? _prefs;
-
 abstract class FlutterFlowTheme {
-  static Future initialize() async =>
-      _prefs = await SharedPreferences.getInstance();
-
-  static ThemeMode get themeMode {
-    final darkMode = _prefs?.getBool(kThemeModeKey);
-    return darkMode == null
-        ? ThemeMode.system
-        : darkMode
-            ? ThemeMode.dark
-            : ThemeMode.light;
-  }
-
-  static void saveThemeMode(ThemeMode mode) => mode == ThemeMode.system
-      ? _prefs?.remove(kThemeModeKey)
-      : _prefs?.setBool(kThemeModeKey, mode == ThemeMode.dark);
-
   static FlutterFlowTheme of(BuildContext context) {
-    return Theme.of(context).brightness == Brightness.dark
-        ? DarkModeTheme()
-        : LightModeTheme();
+    return LightModeTheme();
   }
 
   @Deprecated('Use primary instead')
@@ -295,14 +271,14 @@ class ThemeTypography extends Typography {
   String get titleMediumFamily => 'Inter';
   bool get titleMediumIsCustom => false;
   TextStyle get titleMedium => GoogleFonts.inter(
-        color: theme.info,
+        color: theme.primaryText,
         fontWeight: FontWeight.w600,
         fontSize: 18.0,
       );
   String get titleSmallFamily => 'Inter';
   bool get titleSmallIsCustom => false;
   TextStyle get titleSmall => GoogleFonts.inter(
-        color: theme.info,
+        color: theme.primaryText,
         fontWeight: FontWeight.w600,
         fontSize: 16.0,
       );
@@ -348,46 +324,6 @@ class ThemeTypography extends Typography {
         fontWeight: FontWeight.w600,
         fontSize: 14.0,
       );
-}
-
-class DarkModeTheme extends FlutterFlowTheme {
-  @Deprecated('Use primary instead')
-  Color get primaryColor => primary;
-  @Deprecated('Use secondary instead')
-  Color get secondaryColor => secondary;
-  @Deprecated('Use tertiary instead')
-  Color get tertiaryColor => tertiary;
-
-  late Color primary = const Color(0xFF86C144);
-  late Color secondary = const Color(0xFF426A20);
-  late Color tertiary = const Color(0xFFD5EEBA);
-  late Color alternate = const Color(0xFF22282F);
-  late Color primaryText = const Color(0xFFFFFFFF);
-  late Color secondaryText = const Color(0xFF999999);
-  late Color primaryBackground = const Color(0xFF171717);
-  late Color secondaryBackground = const Color(0xFF1F1F1F);
-  late Color accent1 = const Color(0x4D86C144);
-  late Color accent2 = const Color(0x4C426A20);
-  late Color accent3 = const Color(0x7FD5EEBA);
-  late Color accent4 = const Color(0xB322282F);
-  late Color success = const Color(0xFF04A24C);
-  late Color warning = const Color(0x4DFF5963);
-  late Color error = const Color(0xFFFF5963);
-  late Color info = const Color(0xFFFFFFFF);
-
-  late Color lensBlue = const Color(0xFF1F3A87);
-  late Color lensInk = const Color(0xFF1C2430);
-  late Color lensMuted = const Color(0xFF697586);
-  late Color lensSurface = const Color(0xFFFFFFFF);
-  late Color lensCanvas = const Color(0xFFF7F9FC);
-  late Color lensBorder = const Color(0xFFE3E8F0);
-  late Color checkoutNavy = const Color(0xFF243F8B);
-  late Color checkoutBlack = const Color(0xFF222222);
-  late Color checkoutGrey = const Color(0xFF444444);
-  late Color checkoutMuted = const Color(0xFF666666);
-  late Color checkoutPlaceholder = const Color(0xFF767676);
-  late Color checkoutError = const Color(0xFFD32F2F);
-  late Color checkoutSuccess = const Color(0xFF2E7D32);
 }
 
 class FFDesignTokens {

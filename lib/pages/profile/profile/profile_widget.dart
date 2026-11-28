@@ -1,5 +1,6 @@
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/api_requests/api_calls.dart';
+import '/backend/schema/structs/index.dart';
 import '/components/profile_header_widget.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
@@ -113,6 +114,12 @@ class _ProfileWidgetState extends State<ProfileWidget> {
             safeSetState(() {});
           }
         }
+      } else {
+        logFirebaseEvent('Profile_navigate_to');
+        if (Navigator.of(context).canPop()) {
+          context.pop();
+        }
+        context.pushNamed(SignInWidget.routeName);
       }
     });
 
@@ -314,157 +321,86 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                         'PROFILE_PAGE_Container_ON_TAP');
                                     logFirebaseEvent('Container_navigate_to');
 
-                                    context.pushNamed(
-                                        MyOrdersPageWidget.routeName);
+                                    context
+                                        .pushNamed(MyOrdersNewWidget.routeName);
                                   },
                                   child: Container(
                                     child: Padding(
                                       padding: EdgeInsets.all(8.0),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.max,
-                                        mainAxisAlignment:
-                                            (FFMainAxisAlignment.start)
-                                                .flutterValue,
-                                        crossAxisAlignment:
-                                            (FFCrossAxisAlignment.center)
-                                                .flutterValue,
-                                        textBaseline: TextBaseline.alphabetic,
-                                        children: [
-                                          Container(
-                                            width: 40.0,
-                                            height: 40.0,
-                                            decoration: BoxDecoration(
-                                              color: Color(0xFFE9EFEA),
-                                              shape: BoxShape.circle,
-                                            ),
-                                            alignment:
-                                                AlignmentDirectional(0.0, 0.0),
-                                            child: Icon(
-                                              Icons.shopping_bag,
-                                              color: Color(0xFF1F3A87),
-                                              size: 20.0,
-                                            ),
-                                          ),
-                                          Expanded(
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.max,
-                                              mainAxisAlignment:
-                                                  (FFMainAxisAlignment
-                                                          .spaceBetween)
-                                                      .flutterValue,
-                                              crossAxisAlignment:
-                                                  (FFCrossAxisAlignment.center)
-                                                      .flutterValue,
-                                              textBaseline:
-                                                  TextBaseline.alphabetic,
-                                              children: [
-                                                Text(
-                                                  'My Orders',
-                                                  style: FlutterFlowTheme.of(
-                                                          context)
-                                                      .bodyLarge
-                                                      .override(
-                                                        font: GoogleFonts.inter(
-                                                          fontWeight:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .bodyLarge
-                                                                  .fontWeight,
-                                                          fontStyle:
-                                                              FlutterFlowTheme.of(
-                                                                      context)
-                                                                  .bodyLarge
-                                                                  .fontStyle,
-                                                        ),
-                                                        color:
-                                                            Color(0xFF222222),
-                                                        letterSpacing: 0.0,
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyLarge
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyLarge
-                                                                .fontStyle,
-                                                      ),
-                                                ),
-                                                Icon(
-                                                  Icons.chevron_right_rounded,
-                                                  color: Color(0xFF777777),
-                                                  size: 18.0,
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ].divide(SizedBox(width: 12.0)),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                InkWell(
-                                  splashColor: Colors.transparent,
-                                  focusColor: Colors.transparent,
-                                  hoverColor: Colors.transparent,
-                                  highlightColor: Colors.transparent,
-                                  onTap: () async {
-                                    logFirebaseEvent(
-                                        'PROFILE_PAGE_Container_ON_TAP');
-                                    logFirebaseEvent('Container_navigate_to');
+                                      child: InkWell(
+                                        splashColor: Colors.transparent,
+                                        focusColor: Colors.transparent,
+                                        hoverColor: Colors.transparent,
+                                        highlightColor: Colors.transparent,
+                                        onTap: () async {
+                                          logFirebaseEvent(
+                                              'PROFILE_PAGE_Row_ON_TAP');
+                                          logFirebaseEvent('Row_navigate_to');
 
-                                    context.pushNamed(
-                                        MyeyetestbookingWidget.routeName);
-                                  },
-                                  child: Container(
-                                    child: Padding(
-                                      padding: EdgeInsets.all(8.0),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.max,
-                                        mainAxisAlignment:
-                                            (FFMainAxisAlignment.start)
-                                                .flutterValue,
-                                        crossAxisAlignment:
-                                            (FFCrossAxisAlignment.center)
-                                                .flutterValue,
-                                        textBaseline: TextBaseline.alphabetic,
-                                        children: [
-                                          Container(
-                                            width: 40.0,
-                                            height: 40.0,
-                                            decoration: BoxDecoration(
-                                              color: Color(0xFFE9EFEA),
-                                              shape: BoxShape.circle,
+                                          context.pushNamed(
+                                              MyOrdersNewWidget.routeName);
+                                        },
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.max,
+                                          mainAxisAlignment:
+                                              (FFMainAxisAlignment.start)
+                                                  .flutterValue,
+                                          crossAxisAlignment:
+                                              (FFCrossAxisAlignment.center)
+                                                  .flutterValue,
+                                          textBaseline: TextBaseline.alphabetic,
+                                          children: [
+                                            Container(
+                                              width: 40.0,
+                                              height: 40.0,
+                                              decoration: BoxDecoration(
+                                                color: Color(0xFFE9EFEA),
+                                                shape: BoxShape.circle,
+                                              ),
+                                              alignment: AlignmentDirectional(
+                                                  0.0, 0.0),
+                                              child: Icon(
+                                                Icons.shopping_bag,
+                                                color: Color(0xFF1F3A87),
+                                                size: 20.0,
+                                              ),
                                             ),
-                                            alignment:
-                                                AlignmentDirectional(0.0, 0.0),
-                                            child: Icon(
-                                              Icons.event,
-                                              color: Color(0xFF1F3A87),
-                                              size: 20.0,
-                                            ),
-                                          ),
-                                          Expanded(
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.max,
-                                              mainAxisAlignment:
-                                                  (FFMainAxisAlignment
-                                                          .spaceBetween)
-                                                      .flutterValue,
-                                              crossAxisAlignment:
-                                                  (FFCrossAxisAlignment.center)
-                                                      .flutterValue,
-                                              textBaseline:
-                                                  TextBaseline.alphabetic,
-                                              children: [
-                                                Text(
-                                                  'My Eye Test Bookings',
-                                                  style: FlutterFlowTheme.of(
-                                                          context)
-                                                      .bodyLarge
-                                                      .override(
-                                                        font: GoogleFonts.inter(
+                                            Expanded(
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.max,
+                                                mainAxisAlignment:
+                                                    (FFMainAxisAlignment
+                                                            .spaceBetween)
+                                                        .flutterValue,
+                                                crossAxisAlignment:
+                                                    (FFCrossAxisAlignment
+                                                            .center)
+                                                        .flutterValue,
+                                                textBaseline:
+                                                    TextBaseline.alphabetic,
+                                                children: [
+                                                  Text(
+                                                    'My Orders',
+                                                    style: FlutterFlowTheme.of(
+                                                            context)
+                                                        .bodyLarge
+                                                        .override(
+                                                          font:
+                                                              GoogleFonts.inter(
+                                                            fontWeight:
+                                                                FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .bodyLarge
+                                                                    .fontWeight,
+                                                            fontStyle:
+                                                                FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .bodyLarge
+                                                                    .fontStyle,
+                                                          ),
+                                                          color:
+                                                              Color(0xFF222222),
+                                                          letterSpacing: 0.0,
                                                           fontWeight:
                                                               FlutterFlowTheme.of(
                                                                       context)
@@ -476,30 +412,17 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                                                   .bodyLarge
                                                                   .fontStyle,
                                                         ),
-                                                        color:
-                                                            Color(0xFF222222),
-                                                        letterSpacing: 0.0,
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyLarge
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyLarge
-                                                                .fontStyle,
-                                                      ),
-                                                ),
-                                                Icon(
-                                                  Icons.chevron_right_rounded,
-                                                  color: Color(0xFF777777),
-                                                  size: 18.0,
-                                                ),
-                                              ],
+                                                  ),
+                                                  Icon(
+                                                    Icons.chevron_right_rounded,
+                                                    color: Color(0xFF777777),
+                                                    size: 18.0,
+                                                  ),
+                                                ],
+                                              ),
                                             ),
-                                          ),
-                                        ].divide(SizedBox(width: 12.0)),
+                                          ].divide(SizedBox(width: 12.0)),
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -1030,14 +953,223 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                   onTap: () async {
                                     logFirebaseEvent(
                                         'PROFILE_PAGE_Container_ON_TAP');
-                                    logFirebaseEvent('Container_auth');
-                                    GoRouter.of(context).prepareAuthEvent();
-                                    await authManager.signOut();
-                                    GoRouter.of(context)
-                                        .clearRedirectLocation();
+                                    logFirebaseEvent('Container_alert_dialog');
+                                    var confirmDialogResponse =
+                                        await showDialog<bool>(
+                                              context: context,
+                                              builder: (alertDialogContext) {
+                                                return AlertDialog(
+                                                  title: Text('Confirm Logout'),
+                                                  content: Text(
+                                                      'Are you sure you want to log out of your account?'),
+                                                  actions: [
+                                                    TextButton(
+                                                      onPressed: () =>
+                                                          Navigator.pop(
+                                                              alertDialogContext,
+                                                              false),
+                                                      child: Text('Cancel'),
+                                                    ),
+                                                    TextButton(
+                                                      onPressed: () =>
+                                                          Navigator.pop(
+                                                              alertDialogContext,
+                                                              true),
+                                                      child:
+                                                          Text('Yes, Logout'),
+                                                    ),
+                                                  ],
+                                                );
+                                              },
+                                            ) ??
+                                            false;
+                                    if (confirmDialogResponse) {
+                                      logFirebaseEvent(
+                                          'Container_custom_action');
+                                      _model.jwtCleared =
+                                          await actions.clearWooJwt(
+                                        context,
+                                      );
+                                      if (_model.jwtCleared!) {
+                                        logFirebaseEvent('Container_auth');
+                                        GoRouter.of(context).prepareAuthEvent();
+                                        await authManager.signOut();
+                                        GoRouter.of(context)
+                                            .clearRedirectLocation();
 
-                                    context.goNamedAuth(SplashWidget.routeName,
-                                        context.mounted);
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState().profileFullName = '';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState().wooCustomerEmail = '';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState().profilePhoneInternational =
+                                            '';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState().addresses = [];
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState().selectedAddressId = '';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState().addressPhoneInternational =
+                                            '';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState().addressPhoneCountryCode =
+                                            '+91';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState().addressPhoneValid = false;
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState().saveAddressError = '';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState().userDiet = '';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState().userAllergens = [];
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState().userIngredientDislikes =
+                                            [];
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState().wishlistProductIds = [];
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState().profileAvatar = 'male';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState().selectedLensProductId = 0;
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState().selectedLensBrand = '';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState().selectedLensType = '';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState().selectedLensPackage = '';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState().selectedLensRegularPrice =
+                                            '';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState().selectedLensOfferPrice =
+                                            '';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState()
+                                            .selectedPrescriptionMethod = '';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState()
+                                            .selectedPrescriptionRightSphere = '';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState()
+                                            .selectedPrescriptionLeftSphere = '';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState()
+                                            .selectedPrescriptionRightCylinder = '';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState()
+                                            .selectedPrescriptionLeftCylinder = '';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState()
+                                                .selectedPrescriptionAcknowledged =
+                                            false;
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState().selectedPrescriptionUrl =
+                                            '';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState()
+                                            .selectedPrescriptionRightAxis = '';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState()
+                                            .selectedPrescriptionLeftAxis = '';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState()
+                                            .selectedPrescriptionRightAdd = '';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState()
+                                            .selectedPrescriptionLeftAdd = '';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_update_app_state');
+                                        FFAppState().selectedPrescriptionPd =
+                                            '';
+                                        safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Container_navigate_to');
+                                        if (Navigator.of(context).canPop()) {
+                                          context.pop();
+                                        }
+                                        context.pushNamedAuth(
+                                            SignInWidget.routeName,
+                                            context.mounted);
+                                      } else {
+                                        logFirebaseEvent(
+                                            'Container_show_snack_bar');
+                                        ScaffoldMessenger.of(context)
+                                            .showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              'Unable to log out securely. Please try again.',
+                                              style: TextStyle(),
+                                            ),
+                                            duration:
+                                                Duration(milliseconds: 4000),
+                                          ),
+                                        );
+                                      }
+                                    }
+
+                                    safeSetState(() {});
                                   },
                                   child: Container(
                                     child: Padding(

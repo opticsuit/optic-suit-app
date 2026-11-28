@@ -5,7 +5,6 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
-import '/backend/schema/structs/index.dart';
 import '/custom_code/actions/index.dart' as actions;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
@@ -90,28 +89,24 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
         FFAppState().cartBadgeCount = _model.cartItemCount!;
         safeSetState(() {});
         logFirebaseEvent('MyCartPage_update_page_state');
-        _model.cartSubtotal = WooCartResponseStruct.maybeFromMap(
-                (_model.getCartDslRes0?.jsonBody ?? ''))
-            ?.totals
-            ?.totalItems;
+        _model.cartSubtotal = functions.wooCartMajorItemsIncludingTax(
+            (_model.getCartDslRes0?.jsonBody ?? ''));
         safeSetState(() {});
         logFirebaseEvent('MyCartPage_update_page_state');
-        _model.cartDelivery = WooCartResponseStruct.maybeFromMap(
-                (_model.getCartDslRes0?.jsonBody ?? ''))
-            ?.totals
-            ?.totalShipping;
+        _model.cartDelivery = functions.wooCartMajorAmount(
+            (_model.getCartDslRes0?.jsonBody ?? ''), 'total_shipping');
         safeSetState(() {});
         logFirebaseEvent('MyCartPage_update_page_state');
-        _model.cartDiscount = WooCartResponseStruct.maybeFromMap(
-                (_model.getCartDslRes0?.jsonBody ?? ''))
-            ?.totals
-            ?.totalDiscount;
+        _model.cartDiscount = functions.wooCartMajorAmount(
+            (_model.getCartDslRes0?.jsonBody ?? ''), 'total_discount');
         safeSetState(() {});
         logFirebaseEvent('MyCartPage_update_page_state');
-        _model.cartTotal = WooCartResponseStruct.maybeFromMap(
-                (_model.getCartDslRes0?.jsonBody ?? ''))
-            ?.totals
-            ?.totalPrice;
+        _model.cartTotal = functions
+            .wooCartSummaryTotal((_model.getCartDslRes0?.jsonBody ?? ''));
+        safeSetState(() {});
+        logFirebaseEvent('MyCartPage_update_page_state');
+        _model.cartTax = functions
+            .wooCartSummaryTax((_model.getCartDslRes0?.jsonBody ?? ''));
         safeSetState(() {});
         logFirebaseEvent('MyCartPage_update_page_state');
         _model.cartCurrencySymbol = '₹';
@@ -1097,43 +1092,48 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                                               logFirebaseEvent(
                                                                   'IconButton_update_page_state');
                                                               _model.cartSubtotal =
-                                                                  WooCartResponseStruct.maybeFromMap(
-                                                                          (_model.getCartDslRes2?.jsonBody ??
-                                                                              ''))
-                                                                      ?.totals
-                                                                      ?.totalItems;
+                                                                  functions.wooCartMajorItemsIncludingTax((_model
+                                                                          .getCartDslRes2
+                                                                          ?.jsonBody ??
+                                                                      ''));
                                                               safeSetState(
                                                                   () {});
                                                               logFirebaseEvent(
                                                                   'IconButton_update_page_state');
-                                                              _model
-                                                                  .cartDelivery = WooCartResponseStruct
-                                                                      .maybeFromMap(
-                                                                          (_model.getCartDslRes2?.jsonBody ??
-                                                                              ''))
-                                                                  ?.totals
-                                                                  ?.totalShipping;
+                                                              _model.cartDelivery =
+                                                                  functions.wooCartMajorAmount(
+                                                                      (_model.getCartDslRes2
+                                                                              ?.jsonBody ??
+                                                                          ''),
+                                                                      'total_shipping');
                                                               safeSetState(
                                                                   () {});
                                                               logFirebaseEvent(
                                                                   'IconButton_update_page_state');
-                                                              _model
-                                                                  .cartDiscount = WooCartResponseStruct
-                                                                      .maybeFromMap(
-                                                                          (_model.getCartDslRes2?.jsonBody ??
-                                                                              ''))
-                                                                  ?.totals
-                                                                  ?.totalDiscount;
+                                                              _model.cartDiscount =
+                                                                  functions.wooCartMajorAmount(
+                                                                      (_model.getCartDslRes2
+                                                                              ?.jsonBody ??
+                                                                          ''),
+                                                                      'total_discount');
                                                               safeSetState(
                                                                   () {});
                                                               logFirebaseEvent(
                                                                   'IconButton_update_page_state');
                                                               _model.cartTotal =
-                                                                  WooCartResponseStruct.maybeFromMap(
-                                                                          (_model.getCartDslRes2?.jsonBody ??
-                                                                              ''))
-                                                                      ?.totals
-                                                                      ?.totalPrice;
+                                                                  functions.wooCartSummaryTotal((_model
+                                                                          .getCartDslRes2
+                                                                          ?.jsonBody ??
+                                                                      ''));
+                                                              safeSetState(
+                                                                  () {});
+                                                              logFirebaseEvent(
+                                                                  'IconButton_update_page_state');
+                                                              _model.cartTax = functions
+                                                                  .wooCartSummaryTax((_model
+                                                                          .getCartDslRes2
+                                                                          ?.jsonBody ??
+                                                                      ''));
                                                               safeSetState(
                                                                   () {});
                                                               logFirebaseEvent(
@@ -1668,7 +1668,7 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                     textBaseline: TextBaseline.alphabetic,
                                     children: [
                                       Text(
-                                        'Subtotal',
+                                        'Subtotal (incl. GST)',
                                         style: FlutterFlowTheme.of(context)
                                             .bodyMedium
                                             .override(
@@ -1697,9 +1697,9 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                             ),
                                       ),
                                       Text(
-                                        functions.formatWooPrice(
+                                        functions.formatCheckoutMajorPrice(
                                             _model.cartSubtotal,
-                                            _model.cartCurrencySymbol)!,
+                                            _model.cartCurrencySymbol),
                                         style: FlutterFlowTheme.of(context)
                                             .bodyMedium
                                             .override(
@@ -1769,9 +1769,9 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                             ),
                                       ),
                                       Text(
-                                        functions.formatWooPrice(
+                                        functions.formatCheckoutMajorPrice(
                                             _model.cartDelivery,
-                                            _model.cartCurrencySymbol)!,
+                                            _model.cartCurrencySymbol),
                                         style: FlutterFlowTheme.of(context)
                                             .bodyMedium
                                             .override(
@@ -1841,9 +1841,9 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                             ),
                                       ),
                                       Text(
-                                        functions.formatWooPrice(
+                                        functions.formatCheckoutMajorPrice(
                                             _model.cartDiscount,
-                                            _model.cartCurrencySymbol)!,
+                                            _model.cartCurrencySymbol),
                                         style: FlutterFlowTheme.of(context)
                                             .bodyMedium
                                             .override(
@@ -1919,9 +1919,9 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                             ),
                                       ),
                                       Text(
-                                        functions.formatWooPrice(
+                                        functions.formatCheckoutMajorPrice(
                                             _model.cartTotal,
-                                            _model.cartCurrencySymbol)!,
+                                            _model.cartCurrencySymbol),
                                         style: FlutterFlowTheme.of(context)
                                             .headlineSmall
                                             .override(
@@ -1951,6 +1951,34 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                       ),
                                     ],
                                   ),
+                                  Text(
+                                    'Includes GST ${functions.formatRupeeMajor(_model.cartTax, _model.cartCurrencySymbol)}',
+                                    style: FlutterFlowTheme.of(context)
+                                        .labelSmall
+                                        .override(
+                                          font: GoogleFonts.inter(
+                                            fontWeight:
+                                                FlutterFlowTheme.of(context)
+                                                    .labelSmall
+                                                    .fontWeight,
+                                            fontStyle:
+                                                FlutterFlowTheme.of(context)
+                                                    .labelSmall
+                                                    .fontStyle,
+                                          ),
+                                          color: FlutterFlowTheme.of(context)
+                                              .lensMuted,
+                                          letterSpacing: 0.0,
+                                          fontWeight:
+                                              FlutterFlowTheme.of(context)
+                                                  .labelSmall
+                                                  .fontWeight,
+                                          fontStyle:
+                                              FlutterFlowTheme.of(context)
+                                                  .labelSmall
+                                                  .fontStyle,
+                                        ),
+                                  ),
                                 ].divide(SizedBox(height: 14.0)),
                               ),
                             ),
@@ -1979,11 +2007,146 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                       FFButtonWidget(
                         onPressed: () async {
                           logFirebaseEvent('MY_CART_PAGE_PAGE_Button_ON_TAP');
-                          logFirebaseEvent('Button_navigate_to');
+                          var _shouldSetState = false;
+                          if (_model.checkingCheckoutAddress!) {
+                            if (_shouldSetState) safeSetState(() {});
+                            return;
+                          }
+                          logFirebaseEvent('Button_update_page_state');
+                          _model.checkingCheckoutAddress = true;
+                          safeSetState(() {});
+                          logFirebaseEvent('Button_custom_action');
+                          _model.cartCheckoutJwt = await actions.getWooJwt(
+                            context,
+                          );
+                          _shouldSetState = true;
+                          if ((_model.cartCheckoutJwt == null ||
+                                  _model.cartCheckoutJwt == '') ||
+                              (_model.cartCheckoutJwt == '')) {
+                            logFirebaseEvent('Button_update_page_state');
+                            _model.checkingCheckoutAddress = false;
+                            safeSetState(() {});
+                            logFirebaseEvent('Button_show_snack_bar');
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Sign in to check your delivery address.',
+                                  style: TextStyle(),
+                                ),
+                                duration: Duration(milliseconds: 4000),
+                              ),
+                            );
+                            if (_shouldSetState) safeSetState(() {});
+                            return;
+                          }
+                          logFirebaseEvent('Button_backend_call');
+                          _model.cartCheckoutAddress =
+                              await GetShippingAddressCall.call(
+                            token: _model.cartCheckoutJwt,
+                          );
 
-                          context.pushNamed(ChekoutWidget.routeName);
+                          _shouldSetState = true;
+                          if ((_model.cartCheckoutAddress?.succeeded ?? true)) {
+                            if (((int a0,
+                                    int a1,
+                                    bool a2,
+                                    String a3,
+                                    String a4,
+                                    String a5,
+                                    String a6,
+                                    String a7,
+                                    String a8,
+                                    String a9) {
+                              return (a0 ?? 0) >= 200 &&
+                                  (a1 ?? 0) < 300 &&
+                                  a2 == true &&
+                                  (a3 ?? '').trim() != '' &&
+                                  (a4 ?? '').trim() != '' &&
+                                  (a5 ?? '').trim() != '' &&
+                                  (a6 ?? '').trim() != '' &&
+                                  (a7 ?? '').trim() != '' &&
+                                  (a8 ?? '').trim() != '' &&
+                                  (a9 ?? '').trim() != '';
+                            }(
+                                (_model.cartCheckoutAddress?.statusCode ?? 200),
+                                (_model.cartCheckoutAddress?.statusCode ?? 200),
+                                GetShippingAddressCall.success(
+                                  (_model.cartCheckoutAddress?.jsonBody ?? ''),
+                                )!,
+                                GetShippingAddressCall.fullName(
+                                  (_model.cartCheckoutAddress?.jsonBody ?? ''),
+                                )!,
+                                GetShippingAddressCall.phone(
+                                  (_model.cartCheckoutAddress?.jsonBody ?? ''),
+                                )!,
+                                GetShippingAddressCall.address1(
+                                  (_model.cartCheckoutAddress?.jsonBody ?? ''),
+                                )!,
+                                GetShippingAddressCall.city(
+                                  (_model.cartCheckoutAddress?.jsonBody ?? ''),
+                                )!,
+                                GetShippingAddressCall.state(
+                                  (_model.cartCheckoutAddress?.jsonBody ?? ''),
+                                )!,
+                                GetShippingAddressCall.postcode(
+                                  (_model.cartCheckoutAddress?.jsonBody ?? ''),
+                                )!,
+                                GetShippingAddressCall.country(
+                                  (_model.cartCheckoutAddress?.jsonBody ?? ''),
+                                )!))!) {
+                              logFirebaseEvent('Button_update_page_state');
+                              _model.checkingCheckoutAddress = false;
+                              safeSetState(() {});
+                              logFirebaseEvent('Button_navigate_to');
+
+                              context.pushNamed(ChekoutWidget.routeName);
+                            } else {
+                              logFirebaseEvent('Button_update_page_state');
+                              _model.checkingCheckoutAddress = false;
+                              safeSetState(() {});
+                              logFirebaseEvent('Button_show_snack_bar');
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Please add your delivery address before proceeding to checkout.',
+                                    style: TextStyle(),
+                                  ),
+                                  duration: Duration(milliseconds: 4000),
+                                ),
+                              );
+                              logFirebaseEvent('Button_navigate_to');
+
+                              context.pushNamed(
+                                AddNewAddressNewWidget.routeName,
+                                queryParameters: {
+                                  'returnToCheckout': serializeParam(
+                                    true,
+                                    ParamType.bool,
+                                  ),
+                                }.withoutNulls,
+                              );
+                            }
+                          } else {
+                            logFirebaseEvent('Button_update_page_state');
+                            _model.checkingCheckoutAddress = false;
+                            safeSetState(() {});
+                            logFirebaseEvent('Button_show_snack_bar');
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Unable to check your saved delivery address. Please try again.',
+                                  style: TextStyle(),
+                                ),
+                                duration: Duration(milliseconds: 4000),
+                              ),
+                            );
+                          }
+
+                          if (_shouldSetState) safeSetState(() {});
                         },
-                        text: 'Proceed to Checkout',
+                        text: _model.checkingCheckoutAddress!
+                            ? 'Checking delivery address...'
+                            : 'Proceed to Checkout',
                         options: FFButtonOptions(
                           width: double.infinity,
                           height: 54.0,

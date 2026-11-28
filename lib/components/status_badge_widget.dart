@@ -57,6 +57,8 @@ class _StatusBadgeWidgetState extends State<StatusBadgeWidget> {
               return Color(0xFFEFF6FF);
             } else if (widget!.status == 'Processing') {
               return Color(0xFFFFF7ED);
+            } else if (widget!.status == 'Cancelled') {
+              return Color(0xFFFEF2F2);
             } else {
               return Color(0xFFFEF2F2);
             }
@@ -88,6 +90,8 @@ class _StatusBadgeWidgetState extends State<StatusBadgeWidget> {
                           return Color(0xFF2563EB);
                         } else if (widget!.status == 'Processing') {
                           return Color(0xFFEA580C);
+                        } else if (widget!.status == 'Cancelled') {
+                          return Color(0xFFDC2626);
                         } else {
                           return Color(0xFFDC2626);
                         }

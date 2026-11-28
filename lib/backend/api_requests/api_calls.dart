@@ -19,6 +19,8 @@ class WooCommerceProductsCall {
   static Future<ApiCallResponse> call({
     String? perPage = '100',
     String? page = '1',
+    String? category = '',
+    String? exclude = '',
   }) async {
     return ApiManager.instance.makeApiCall(
       callName: 'WooCommerce Products',
@@ -28,6 +30,8 @@ class WooCommerceProductsCall {
       params: {
         'per_page': "${perPage}",
         'page': "${page}",
+        'category': "${category}",
+        'exclude': "${exclude}",
       },
       returnBody: true,
       encodeBodyUtf8: false,
@@ -211,6 +215,10 @@ class ProductDetailsCall {
         r'''$[:].categories''',
         true,
       ) as List?;
+  static int? firstCategoryId(dynamic response) => castToType<int>(getJsonField(
+        response,
+        r'''$.categories[0].id''',
+      ));
   static List<bool>? inStock(dynamic response) => (getJsonField(
         response,
         r'''$[:].is_in_stock''',
@@ -247,6 +255,14 @@ class ProductDetailsCall {
           .map((x) => castToType<String>(x))
           .withoutNulls
           .toList();
+  static int? stockQuantity(dynamic response) => castToType<int>(getJsonField(
+        response,
+        r'''$.stock_quantity''',
+      ));
+  static bool? managingStock(dynamic response) => castToType<bool>(getJsonField(
+        response,
+        r'''$.manage_stock''',
+      ));
 }
 
 class WooCommerceRelatedProductsCall {
@@ -375,6 +391,23 @@ class GetCartCall {
   static int? totalItems(dynamic response) => castToType<int>(getJsonField(
         response,
         r'''$.items_count''',
+      ));
+  static String? totalFees(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.totals.total_fees''',
+      ));
+  static String? totalTax(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.totals.total_tax''',
+      ));
+  static String? errorCode(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.code''',
+      ));
+  static String? errorMessage(dynamic response) =>
+      castToType<String>(getJsonField(
+        response,
+        r'''$.message''',
       ));
 }
 
@@ -532,6 +565,14 @@ class WooLoginCall {
       castToType<String>(getJsonField(
         response,
         r'''$.user_display_name''',
+      ));
+  static String? code(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.code''',
+      ));
+  static String? message(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.message''',
       ));
 }
 
@@ -921,6 +962,516 @@ class GetLensPricingCall {
         response,
         r'''$.pricing.progressive.extra_wide.offer_price''',
       ));
+}
+
+class GetOrdersCall {
+  static Future<ApiCallResponse> call({
+    String? token = '',
+    int? customerId,
+  }) async {
+    return ApiManager.instance.makeApiCall(
+      callName: 'GetOrders',
+      apiUrl: 'https://opticsuit.com/wp-json/opticsuit/v1/my-orders',
+      callType: ApiCallType.GET,
+      headers: {
+        'Authorization': 'Bearer ${token}',
+      },
+      params: {},
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
+  }
+
+  static List? orders(dynamic response) => getJsonField(
+        response,
+        r'''$''',
+        true,
+      ) as List?;
+  static String? code(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.code''',
+      ));
+  static String? message(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.message''',
+      ));
+  static List<bool>? canReturn(dynamic response) => (getJsonField(
+        response,
+        r'''$[:].can_return''',
+        true,
+      ) as List?)
+          ?.withoutNulls
+          .map((x) => castToType<bool>(x))
+          .withoutNulls
+          .toList();
+  static List<bool>? canClaim(dynamic response) => (getJsonField(
+        response,
+        r'''$[:].can_claim''',
+        true,
+      ) as List?)
+          ?.withoutNulls
+          .map((x) => castToType<bool>(x))
+          .withoutNulls
+          .toList();
+  static List<int>? itemIds(dynamic response) => (getJsonField(
+        response,
+        r'''$.items[:].item_id''',
+        true,
+      ) as List?)
+          ?.withoutNulls
+          .map((x) => castToType<int>(x))
+          .withoutNulls
+          .toList();
+  static List<bool>? returnEligible(dynamic response) => (getJsonField(
+        response,
+        r'''$.items[:].return_eligible''',
+        true,
+      ) as List?)
+          ?.withoutNulls
+          .map((x) => castToType<bool>(x))
+          .withoutNulls
+          .toList();
+  static List<String>? priceInclTax(dynamic response) => (getJsonField(
+        response,
+        r'''$[:].items[:].price_incl_tax''',
+        true,
+      ) as List?)
+          ?.withoutNulls
+          .map((x) => castToType<String>(x))
+          .withoutNulls
+          .toList();
+  static List<String>? unitPriceInclTax(dynamic response) => (getJsonField(
+        response,
+        r'''$[:].items[:].unit_price_incl_tax''',
+        true,
+      ) as List?)
+          ?.withoutNulls
+          .map((x) => castToType<String>(x))
+          .withoutNulls
+          .toList();
+  static List<String>? shippingTotal(dynamic response) => (getJsonField(
+        response,
+        r'''$[:].shipping_total''',
+        true,
+      ) as List?)
+          ?.withoutNulls
+          .map((x) => castToType<String>(x))
+          .withoutNulls
+          .toList();
+  static List<String>? feesTotal(dynamic response) => (getJsonField(
+        response,
+        r'''$[:].fees_total''',
+        true,
+      ) as List?)
+          ?.withoutNulls
+          .map((x) => castToType<String>(x))
+          .withoutNulls
+          .toList();
+  static List<String>? discountTotal(dynamic response) => (getJsonField(
+        response,
+        r'''$[:].discount_total''',
+        true,
+      ) as List?)
+          ?.withoutNulls
+          .map((x) => castToType<String>(x))
+          .withoutNulls
+          .toList();
+  static List<String>? taxTotal(dynamic response) => (getJsonField(
+        response,
+        r'''$[:].tax_total''',
+        true,
+      ) as List?)
+          ?.withoutNulls
+          .map((x) => castToType<String>(x))
+          .withoutNulls
+          .toList();
+}
+
+class ReturnRequestCall {
+  static Future<ApiCallResponse> call({
+    String? token = '',
+    int? orderId,
+    String? type = '',
+    List<int>? itemIdsList,
+    String? reason = '',
+    String? details = '',
+  }) async {
+    final itemIds = _serializeList(itemIdsList);
+
+    final ffApiRequestBody = '''
+{"order_id": ${orderId}, "type": ${type == null ? 'null' : '"${escapeStringForJson(type)}"'}, "item_ids": ${itemIds}, "reason": ${reason == null ? 'null' : '"${escapeStringForJson(reason)}"'}, "details": ${details == null ? 'null' : '"${escapeStringForJson(details)}"'}}''';
+    return ApiManager.instance.makeApiCall(
+      callName: 'ReturnRequest',
+      apiUrl: 'https://opticsuit.com/wp-json/opticsuit/v1/return-request',
+      callType: ApiCallType.POST,
+      headers: {
+        'Authorization': 'Bearer ${token}',
+        'Content-Type': 'application/json',
+      },
+      params: {},
+      body: ffApiRequestBody,
+      bodyType: BodyType.JSON,
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
+  }
+
+  static bool? success(dynamic response) => castToType<bool>(getJsonField(
+        response,
+        r'''$.success''',
+      ));
+  static String? message(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.message''',
+      ));
+  static String? code(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.code''',
+      ));
+}
+
+class SupportClaimCall {
+  static Future<ApiCallResponse> call({
+    String? token = '',
+    int? orderId,
+    String? claimType = '',
+    String? details = '',
+  }) async {
+    final ffApiRequestBody = '''
+{"order_id": ${orderId}, "claim_type": ${claimType == null ? 'null' : '"${escapeStringForJson(claimType)}"'}, "details": ${details == null ? 'null' : '"${escapeStringForJson(details)}"'}}''';
+    return ApiManager.instance.makeApiCall(
+      callName: 'SupportClaim',
+      apiUrl: 'https://opticsuit.com/wp-json/opticsuit/v1/support-claim',
+      callType: ApiCallType.POST,
+      headers: {
+        'Authorization': 'Bearer ${token}',
+        'Content-Type': 'application/json',
+      },
+      params: {},
+      body: ffApiRequestBody,
+      bodyType: BodyType.JSON,
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
+  }
+
+  static bool? success(dynamic response) => castToType<bool>(getJsonField(
+        response,
+        r'''$.success''',
+      ));
+  static String? message(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.message''',
+      ));
+  static String? code(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.code''',
+      ));
+}
+
+class CancelOrderCall {
+  static Future<ApiCallResponse> call({
+    String? token = '',
+    int? orderId,
+    String? reason = '',
+  }) async {
+    final ffApiRequestBody = '''
+{"order_id": ${orderId}, "reason": ${reason == null ? 'null' : '"${escapeStringForJson(reason)}"'}}''';
+    return ApiManager.instance.makeApiCall(
+      callName: 'CancelOrder',
+      apiUrl: 'https://opticsuit.com/wp-json/opticsuit/v1/cancel-order',
+      callType: ApiCallType.POST,
+      headers: {
+        'Authorization': 'Bearer ${token}',
+        'Content-Type': 'application/json',
+      },
+      params: {},
+      body: ffApiRequestBody,
+      bodyType: BodyType.JSON,
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
+  }
+
+  static bool? success(dynamic response) => castToType<bool>(getJsonField(
+        response,
+        r'''$.success''',
+      ));
+  static String? status(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.status''',
+      ));
+  static bool? refundPending(dynamic response) => castToType<bool>(getJsonField(
+        response,
+        r'''$.refund_pending''',
+      ));
+  static String? message(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.message''',
+      ));
+  static String? code(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.code''',
+      ));
+}
+
+class SelectCartPaymentMethodCall {
+  static Future<ApiCallResponse> call({
+    String? cartToken = '',
+    String? paymentMethod = '',
+  }) async {
+    final ffApiRequestBody = '''
+{"payment_method": ${paymentMethod == null ? 'null' : '"${escapeStringForJson(paymentMethod)}"'}}''';
+    return ApiManager.instance.makeApiCall(
+      callName: 'SelectCartPaymentMethod',
+      apiUrl:
+          'https://opticsuit.com/wp-json/wc/store/v1/cart/select-payment-method',
+      callType: ApiCallType.POST,
+      headers: {
+        'Cart-Token': '${cartToken}',
+        'Content-Type': 'application/json',
+      },
+      params: {},
+      body: ffApiRequestBody,
+      bodyType: BodyType.JSON,
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
+  }
+
+  static dynamic? totals(dynamic response) => getJsonField(
+        response,
+        r'''$.totals''',
+      );
+  static String? totalPrice(dynamic response) =>
+      castToType<String>(getJsonField(
+        response,
+        r'''$.totals.total_price''',
+      ));
+  static String? itemsSubtotal(dynamic response) =>
+      castToType<String>(getJsonField(
+        response,
+        r'''$.totals.total_items''',
+      ));
+  static String? shippingTotal(dynamic response) =>
+      castToType<String>(getJsonField(
+        response,
+        r'''$.totals.total_shipping''',
+      ));
+  static String? discountTotal(dynamic response) =>
+      castToType<String>(getJsonField(
+        response,
+        r'''$.totals.total_discount''',
+      ));
+  static String? feeTotal(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.totals.total_fees''',
+      ));
+  static String? taxTotal(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.totals.total_tax''',
+      ));
+}
+
+class GetProductReviewsCall {
+  static Future<ApiCallResponse> call({
+    int? productId = 0,
+    int? page = 1,
+  }) async {
+    return ApiManager.instance.makeApiCall(
+      callName: 'GetProductReviews',
+      apiUrl: 'https://opticsuit.com/wp-json/opticsuit/v1/product-reviews',
+      callType: ApiCallType.GET,
+      headers: {},
+      params: {
+        'product_id': "${productId}",
+        'page': "${page}",
+        'per_page': "10",
+      },
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
+  }
+
+  static double? averageRating(dynamic response) =>
+      castToType<double>(getJsonField(
+        response,
+        r'''$.average_rating''',
+      ));
+  static int? reviewCount(dynamic response) => castToType<int>(getJsonField(
+        response,
+        r'''$.review_count''',
+      ));
+  static List? breakdown(dynamic response) => getJsonField(
+        response,
+        r'''$.breakdown''',
+        true,
+      ) as List?;
+  static List? reviews(dynamic response) => getJsonField(
+        response,
+        r'''$.reviews''',
+        true,
+      ) as List?;
+  static String? message(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.message''',
+      ));
+}
+
+class PostProductReviewCall {
+  static Future<ApiCallResponse> call({
+    String? jwt = '',
+    int? productId = 0,
+    int? rating = 0,
+    String? review = '',
+    List<int>? imageIdsList,
+  }) async {
+    final imageIds = _serializeList(imageIdsList);
+
+    final ffApiRequestBody = '''
+{"product_id": ${productId}, "rating": ${rating}, "review": ${review == null ? 'null' : '"${escapeStringForJson(review)}"'}, "image_ids": ${imageIds}}''';
+    return ApiManager.instance.makeApiCall(
+      callName: 'PostProductReview',
+      apiUrl: 'https://opticsuit.com/wp-json/opticsuit/v1/product-reviews',
+      callType: ApiCallType.POST,
+      headers: {
+        'Authorization': 'Bearer ${jwt}',
+        'Content-Type': 'application/json',
+      },
+      params: {},
+      body: ffApiRequestBody,
+      bodyType: BodyType.JSON,
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
+  }
+
+  static bool? success(dynamic response) => castToType<bool>(getJsonField(
+        response,
+        r'''$.success''',
+      ));
+  static String? message(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.message''',
+      ));
+}
+
+class GetProductColoursCall {
+  static Future<ApiCallResponse> call({
+    int? productId,
+  }) async {
+    return ApiManager.instance.makeApiCall(
+      callName: 'GetProductColours',
+      apiUrl: 'https://opticsuit.com/wp-json/opticsuit/v1/product-colours',
+      callType: ApiCallType.GET,
+      headers: {},
+      params: {
+        'product_id': "${productId}",
+      },
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
+  }
+
+  static String? modelCode(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.model_code''',
+      ));
+  static String? source(dynamic response) => castToType<String>(getJsonField(
+        response,
+        r'''$.source''',
+      ));
+  static List? colours(dynamic response) => getJsonField(
+        response,
+        r'''$.colours''',
+        true,
+      ) as List?;
+  static List<int>? productIds(dynamic response) => (getJsonField(
+        response,
+        r'''$.colours[:].product_id''',
+        true,
+      ) as List?)
+          ?.withoutNulls
+          .map((x) => castToType<int>(x))
+          .withoutNulls
+          .toList();
+  static List<String>? names(dynamic response) => (getJsonField(
+        response,
+        r'''$.colours[:].name''',
+        true,
+      ) as List?)
+          ?.withoutNulls
+          .map((x) => castToType<String>(x))
+          .withoutNulls
+          .toList();
+  static List<String>? skus(dynamic response) => (getJsonField(
+        response,
+        r'''$.colours[:].sku''',
+        true,
+      ) as List?)
+          ?.withoutNulls
+          .map((x) => castToType<String>(x))
+          .withoutNulls
+          .toList();
+  static List<String>? images(dynamic response) => (getJsonField(
+        response,
+        r'''$.colours[:].image''',
+        true,
+      ) as List?)
+          ?.withoutNulls
+          .map((x) => castToType<String>(x))
+          .withoutNulls
+          .toList();
+  static List<String>? permalinks(dynamic response) => (getJsonField(
+        response,
+        r'''$.colours[:].permalink''',
+        true,
+      ) as List?)
+          ?.withoutNulls
+          .map((x) => castToType<String>(x))
+          .withoutNulls
+          .toList();
+  static List<bool>? isCurrent(dynamic response) => (getJsonField(
+        response,
+        r'''$.colours[:].is_current''',
+        true,
+      ) as List?)
+          ?.withoutNulls
+          .map((x) => castToType<bool>(x))
+          .withoutNulls
+          .toList();
 }
 
 class ApiPagingParams {

@@ -1,5 +1,6 @@
 import '/auth/firebase_auth/auth_util.dart';
 import '/backend/api_requests/api_calls.dart';
+import '/backend/schema/structs/index.dart';
 import '/components/profile_header_widget.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
@@ -31,6 +32,8 @@ class ProfileModel extends FlutterFlowModel<ProfileWidget> {
   ApiCallResponse? wooGetProfileDslRes0;
   // Model for ProfileHeader component.
   late ProfileHeaderModel profileHeaderModel;
+  // Stores action output result for [Custom Action - clearWooJwt] action in Container widget.
+  bool? jwtCleared;
 
   @override
   void initState(BuildContext context) {

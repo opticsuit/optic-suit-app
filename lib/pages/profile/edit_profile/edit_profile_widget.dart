@@ -6,10 +6,12 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
+import '/custom_code/actions/index.dart' as actions;
 import '/index.dart';
 import 'package:cloud_firestore/cloud_firestore.dart' hide Type;
 import 'package:easy_debounce/easy_debounce.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -37,6 +39,24 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
     _model = createModel(context, () => EditProfileModel());
 
     logFirebaseEvent('screen_view', parameters: {'screen_name': 'EditProfile'});
+    // On page load action.
+    SchedulerBinding.instance.addPostFrameCallback((_) async {
+      logFirebaseEvent('EDIT_PROFILE_EditProfile_ON_INIT_STATE');
+      logFirebaseEvent('EditProfile_custom_action');
+      _model.editProfileSessionToken = await actions.getWooJwt(
+        context,
+      );
+      if ((_model.editProfileSessionToken == null ||
+              _model.editProfileSessionToken == '') ||
+          (_model.editProfileSessionToken == '')) {
+        logFirebaseEvent('EditProfile_navigate_to');
+        if (Navigator.of(context).canPop()) {
+          context.pop();
+        }
+        context.pushNamed(SignInWidget.routeName);
+      }
+    });
+
     _model.fullNameTextController ??=
         TextEditingController(text: currentUserDisplayName);
     _model.fullNameFocusNode ??= FocusNode();

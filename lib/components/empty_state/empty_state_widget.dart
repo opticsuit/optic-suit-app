@@ -2,6 +2,7 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
+import '/index.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -14,11 +15,13 @@ class EmptyStateWidget extends StatefulWidget {
     required this.icon,
     required this.title,
     required this.description,
+    this.actionLabel,
   });
 
   final Widget? icon;
   final String? title;
   final String? description;
+  final String? actionLabel;
 
   @override
   State<EmptyStateWidget> createState() => _EmptyStateWidgetState();
@@ -114,7 +117,37 @@ class _EmptyStateWidgetState extends State<EmptyStateWidget> {
             ],
           ),
         ),
-      ],
+        FFButtonWidget(
+          onPressed: () async {
+            logFirebaseEvent('EMPTY_STATE_COMP_Button_ON_TAP');
+            logFirebaseEvent('Button_navigate_to');
+
+            context.pushNamed(AddNewAddressNewWidget.routeName);
+          },
+          text: widget!.actionLabel!,
+          options: FFButtonOptions(
+            width: 300.0,
+            height: 54.0,
+            padding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 0.0),
+            iconPadding: EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 0.0),
+            color: FlutterFlowTheme.of(context).lensBlue,
+            textStyle: FlutterFlowTheme.of(context).titleSmall.override(
+                  font: GoogleFonts.inter(
+                    fontWeight:
+                        FlutterFlowTheme.of(context).titleSmall.fontWeight,
+                    fontStyle:
+                        FlutterFlowTheme.of(context).titleSmall.fontStyle,
+                  ),
+                  color: Colors.white,
+                  letterSpacing: 0.0,
+                  fontWeight:
+                      FlutterFlowTheme.of(context).titleSmall.fontWeight,
+                  fontStyle: FlutterFlowTheme.of(context).titleSmall.fontStyle,
+                ),
+            borderRadius: BorderRadius.circular(16.0),
+          ),
+        ),
+      ].divide(SizedBox(height: 24.0)),
     );
   }
 }

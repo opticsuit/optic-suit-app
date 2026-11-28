@@ -25,13 +25,5 @@ String cartLineUnitPrice(dynamic item) {
   if (quantity == 0) return '';
 
   final amount = (lineTotal + lineTax) / quantity / 100;
-  final amountText = amount == amount.roundToDouble()
-      ? amount.toStringAsFixed(0)
-      : amount.toStringAsFixed(2);
-  final parts = amountText.split('.');
-  final groupedWhole = parts.first.replaceAllMapped(
-    RegExp(r'\B(?=(\d{3})+(?!\d))'),
-    (match) => ',',
-  );
-  return '₹$groupedWhole${parts.length > 1 ? '.${parts[1]}' : ''}';
+  return formatRupeeMajor(amount.toString(), '₹');
 }

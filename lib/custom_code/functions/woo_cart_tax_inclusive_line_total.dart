@@ -23,5 +23,5 @@ String wooCartTaxInclusiveLineTotal(
   final total = int.tryParse(lineTotal ?? '');
   final tax = int.tryParse(lineTax ?? '');
   if (total == null || tax == null) return '';
-  return formatWooPrice((total + tax).toString(), symbol) ?? '';
+  return formatRupeeMajor(((total + tax) / 100).toString(), symbol);
 }

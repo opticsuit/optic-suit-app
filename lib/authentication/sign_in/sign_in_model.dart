@@ -11,6 +11,7 @@ import '/index.dart';
 import 'sign_in_widget.dart' show SignInWidget;
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -26,6 +27,8 @@ class SignInModel extends FlutterFlowModel<SignInWidget> {
   ///  State fields for stateful widgets in this page.
 
   final formKey = GlobalKey<FormState>();
+  // Stores action output result for [Custom Action - getWooJwt] action in SignIn widget.
+  String? savedLoginToken;
   // Model for customAppbar component.
   late CustomAppbarModel customAppbarModel;
   // State field(s) for emailAddress widget.
@@ -94,8 +97,10 @@ class SignInModel extends FlutterFlowModel<SignInWidget> {
     );
     if (tokenStored!) {
       logFirebaseEvent('storeLoginToken_navigate_to');
-
-      context.pushNamed(OpticSuitHomePageWidget.routeName);
+      if (Navigator.of(context).canPop()) {
+        context.pop();
+      }
+      context.pushNamed(OpticSuitNewHomePageWidget.routeName);
     } else {
       logFirebaseEvent('storeLoginToken_update_page_state');
       signingIn = false;

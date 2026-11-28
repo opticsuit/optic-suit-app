@@ -991,6 +991,31 @@ class _ChekoutPageWidgetState extends State<ChekoutPageWidget> {
                       ].divide(SizedBox(width: 6.0)),
                     ),
                     FFButtonWidget(
+                      onPressed: () async {
+                        logFirebaseEvent('CHEKOUT_PAGE_PAGE_Button_ON_TAP');
+                        logFirebaseEvent('Button_navigate_to');
+
+                        context.pushNamed(
+                            ReturnsExchangePolicyPageWidget.routeName);
+                      },
+                      text: 'Returns & Exchange policy',
+                      options: FFButtonOptions(
+                        width: double.infinity,
+                        height: 40.0,
+                        padding:
+                            EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 0.0),
+                        iconPadding:
+                            EdgeInsetsDirectional.fromSTEB(0.0, 0.0, 0.0, 0.0),
+                        color: FlutterFlowTheme.of(context).lensBlue,
+                        textStyle: TextStyle(
+                          color: FlutterFlowTheme.of(context).primaryBackground,
+                          decoration: TextDecoration.underline,
+                        ),
+                        elevation: 0.0,
+                        borderRadius: BorderRadius.circular(8.0),
+                      ),
+                    ),
+                    FFButtonWidget(
                       onPressed: () {
                         print('Button pressed ...');
                       },

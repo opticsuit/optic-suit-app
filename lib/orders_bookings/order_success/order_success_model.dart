@@ -1,4 +1,3 @@
-import '/auth/firebase_auth/auth_util.dart';
 import '/components/summary_row3_widget.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_animations.dart';
@@ -8,6 +7,7 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:math';
 import 'dart:ui';
+import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
 import 'order_success_widget.dart' show OrderSuccessWidget;
 import 'package:flutter/material.dart';
@@ -25,12 +25,15 @@ class OrderSuccessModel extends FlutterFlowModel<OrderSuccessWidget> {
   late SummaryRow3Model summaryRow3Model2;
   // Model for SummaryRow3.
   late SummaryRow3Model summaryRow3Model3;
+  // Model for SummaryRow3.
+  late SummaryRow3Model summaryRow3Model4;
 
   @override
   void initState(BuildContext context) {
     summaryRow3Model1 = createModel(context, () => SummaryRow3Model());
     summaryRow3Model2 = createModel(context, () => SummaryRow3Model());
     summaryRow3Model3 = createModel(context, () => SummaryRow3Model());
+    summaryRow3Model4 = createModel(context, () => SummaryRow3Model());
   }
 
   @override
@@ -38,5 +41,6 @@ class OrderSuccessModel extends FlutterFlowModel<OrderSuccessWidget> {
     summaryRow3Model1.dispose();
     summaryRow3Model2.dispose();
     summaryRow3Model3.dispose();
+    summaryRow3Model4.dispose();
   }
 }

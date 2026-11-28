@@ -418,7 +418,7 @@ class _TermsConditionsWidgetState extends State<TermsConditionsWidget> {
                             model: _model.sectionHeaderModel5,
                             updateCallback: () => safeSetState(() {}),
                             child: SectionHeader4Widget(
-                              title: '5. Returns & Exchanges',
+                              title: '5. Replacements',
                             ),
                           ),
                           Column(
@@ -431,7 +431,7 @@ class _TermsConditionsWidgetState extends State<TermsConditionsWidget> {
                                 updateCallback: () => safeSetState(() {}),
                                 child: BulletItemWidget(
                                   content:
-                                      'Exchanges may be considered for damaged, defective, incorrect products, or approved size/fit issues.',
+                                      'Lenses, frames and contact lenses cannot be returned. If an item arrives damaged, defective or incorrect, it will be replaced free of charge.',
                                 ),
                               ),
                               wrapWithModel(
@@ -439,7 +439,7 @@ class _TermsConditionsWidgetState extends State<TermsConditionsWidget> {
                                 updateCallback: () => safeSetState(() {}),
                                 child: BulletItemWidget(
                                   content:
-                                      'Exchange requests must be submitted within 7 days of delivery.',
+                                      'Replacement requests must be reported within 7 days of delivery.',
                                 ),
                               ),
                               wrapWithModel(
@@ -447,7 +447,7 @@ class _TermsConditionsWidgetState extends State<TermsConditionsWidget> {
                                 updateCallback: () => safeSetState(() {}),
                                 child: BulletItemWidget(
                                   content:
-                                      'Products must be unused and returned with their original packaging, invoice, and accessories, where applicable.',
+                                      'Only damaged, defective or incorrect items are eligible for replacement.',
                                 ),
                               ),
                               wrapWithModel(
@@ -455,7 +455,7 @@ class _TermsConditionsWidgetState extends State<TermsConditionsWidget> {
                                 updateCallback: () => safeSetState(() {}),
                                 child: BulletItemWidget(
                                   content:
-                                      'Prescription eyewear, prescription lenses, contact lenses, and customised products are not eligible for return or exchange except where permitted by applicable law.',
+                                      'Lenses, frames and contact lenses cannot be returned.',
                                 ),
                               ),
                             ].divide(SizedBox(height: 16.0)),
