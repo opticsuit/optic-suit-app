@@ -905,10 +905,10 @@ class _OnboardingCreateAccountWidgetState
                                 onTap: () async {
                                   logFirebaseEvent(
                                       'ONBOARDING_CREATE_ACCOUNT_RichText_t8sm7');
-                                  logFirebaseEvent('RichText_launch_u_r_l');
-                                  await launchURL(
-                                      richTextCompanyInformationRecord!
-                                          .termsURL);
+                                  logFirebaseEvent('RichText_navigate_to');
+
+                                  context.pushNamed(
+                                      TermsConditionsWidget.routeName);
                                 },
                                 child: RichText(
                                   textScaler: MediaQuery.of(context).textScaler,

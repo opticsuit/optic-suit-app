@@ -64,6 +64,15 @@ class WooOrderStruct extends FFFirebaseStruct {
 
     /// WooOrder.tax_total
     String? taxTotal,
+
+    /// WooOrder.date_completed
+    String? dateCompleted,
+
+    /// WooOrder.date_modified
+    String? dateModified,
+
+    /// WooOrder.date_completed_gmt
+    String? dateCompletedGmt,
     FirestoreUtilData firestoreUtilData = const FirestoreUtilData(),
   })  : _id = id,
         _number = number,
@@ -83,6 +92,9 @@ class WooOrderStruct extends FFFirebaseStruct {
         _feesTotal = feesTotal,
         _discountTotal = discountTotal,
         _taxTotal = taxTotal,
+        _dateCompleted = dateCompleted,
+        _dateModified = dateModified,
+        _dateCompletedGmt = dateCompletedGmt,
         super(firestoreUtilData);
 
   // "id" field.
@@ -225,6 +237,27 @@ class WooOrderStruct extends FFFirebaseStruct {
 
   bool hasTaxTotal() => _taxTotal != null;
 
+  // "date_completed" field.
+  String? _dateCompleted;
+  String get dateCompleted => _dateCompleted ?? '';
+  set dateCompleted(String? val) => _dateCompleted = val;
+
+  bool hasDateCompleted() => _dateCompleted != null;
+
+  // "date_modified" field.
+  String? _dateModified;
+  String get dateModified => _dateModified ?? '';
+  set dateModified(String? val) => _dateModified = val;
+
+  bool hasDateModified() => _dateModified != null;
+
+  // "date_completed_gmt" field.
+  String? _dateCompletedGmt;
+  String get dateCompletedGmt => _dateCompletedGmt ?? '';
+  set dateCompletedGmt(String? val) => _dateCompletedGmt = val;
+
+  bool hasDateCompletedGmt() => _dateCompletedGmt != null;
+
   static WooOrderStruct fromMap(Map<String, dynamic> data) => WooOrderStruct(
         id: castToType<int>(data['id']),
         number: data['number'] as String?,
@@ -252,6 +285,9 @@ class WooOrderStruct extends FFFirebaseStruct {
         feesTotal: data['fees_total'] as String?,
         discountTotal: data['discount_total'] as String?,
         taxTotal: data['tax_total'] as String?,
+        dateCompleted: data['date_completed'] as String?,
+        dateModified: data['date_modified'] as String?,
+        dateCompletedGmt: data['date_completed_gmt'] as String?,
       );
 
   static WooOrderStruct? maybeFromMap(dynamic data) =>
@@ -276,6 +312,9 @@ class WooOrderStruct extends FFFirebaseStruct {
         'fees_total': _feesTotal,
         'discount_total': _discountTotal,
         'tax_total': _taxTotal,
+        'date_completed': _dateCompleted,
+        'date_modified': _dateModified,
+        'date_completed_gmt': _dateCompletedGmt,
       }.withoutNulls;
 
   @override
@@ -352,6 +391,18 @@ class WooOrderStruct extends FFFirebaseStruct {
         ),
         'tax_total': serializeParam(
           _taxTotal,
+          ParamType.String,
+        ),
+        'date_completed': serializeParam(
+          _dateCompleted,
+          ParamType.String,
+        ),
+        'date_modified': serializeParam(
+          _dateModified,
+          ParamType.String,
+        ),
+        'date_completed_gmt': serializeParam(
+          _dateCompletedGmt,
           ParamType.String,
         ),
       }.withoutNulls;
@@ -451,6 +502,21 @@ class WooOrderStruct extends FFFirebaseStruct {
           ParamType.String,
           false,
         ),
+        dateCompleted: deserializeParam(
+          data['date_completed'],
+          ParamType.String,
+          false,
+        ),
+        dateModified: deserializeParam(
+          data['date_modified'],
+          ParamType.String,
+          false,
+        ),
+        dateCompletedGmt: deserializeParam(
+          data['date_completed_gmt'],
+          ParamType.String,
+          false,
+        ),
       );
 
   @override
@@ -477,7 +543,10 @@ class WooOrderStruct extends FFFirebaseStruct {
         shippingTotal == other.shippingTotal &&
         feesTotal == other.feesTotal &&
         discountTotal == other.discountTotal &&
-        taxTotal == other.taxTotal;
+        taxTotal == other.taxTotal &&
+        dateCompleted == other.dateCompleted &&
+        dateModified == other.dateModified &&
+        dateCompletedGmt == other.dateCompletedGmt;
   }
 
   @override
@@ -499,7 +568,10 @@ class WooOrderStruct extends FFFirebaseStruct {
         shippingTotal,
         feesTotal,
         discountTotal,
-        taxTotal
+        taxTotal,
+        dateCompleted,
+        dateModified,
+        dateCompletedGmt
       ]);
 }
 
@@ -520,6 +592,9 @@ WooOrderStruct createWooOrderStruct({
   String? feesTotal,
   String? discountTotal,
   String? taxTotal,
+  String? dateCompleted,
+  String? dateModified,
+  String? dateCompletedGmt,
   Map<String, dynamic> fieldValues = const {},
   bool clearUnsetFields = true,
   bool create = false,
@@ -542,6 +617,9 @@ WooOrderStruct createWooOrderStruct({
       feesTotal: feesTotal,
       discountTotal: discountTotal,
       taxTotal: taxTotal,
+      dateCompleted: dateCompleted,
+      dateModified: dateModified,
+      dateCompletedGmt: dateCompletedGmt,
       firestoreUtilData: FirestoreUtilData(
         clearUnsetFields: clearUnsetFields,
         create: create,

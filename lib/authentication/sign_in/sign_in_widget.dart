@@ -512,6 +512,12 @@ class _SignInWidgetState extends State<SignInWidget> {
                                               ''),
                                         );
                                         safeSetState(() {});
+                                        logFirebaseEvent(
+                                            'Button_update_app_state');
+                                        FFAppState().wooCustomerEmail = (_model
+                                            .emailAddressTextController.text
+                                            .trim())!;
+                                        safeSetState(() {});
                                         logFirebaseEvent('Button_action_block');
                                         await _model.storeLoginToken(context);
                                       } else {
@@ -832,12 +838,36 @@ class _SignInWidgetState extends State<SignInWidget> {
                                 Padding(
                                   padding: EdgeInsetsDirectional.fromSTEB(
                                       0.0, 12.0, 0.0, 12.0),
-                                  child: Text(
-                                    'Forgot Password?',
-                                    style: FlutterFlowTheme.of(context)
-                                        .bodySmall
-                                        .override(
-                                          font: GoogleFonts.poppins(
+                                  child: InkWell(
+                                    splashColor: Colors.transparent,
+                                    focusColor: Colors.transparent,
+                                    hoverColor: Colors.transparent,
+                                    highlightColor: Colors.transparent,
+                                    onTap: () async {
+                                      logFirebaseEvent(
+                                          'SIGN_IN_PAGE_Text_rpq4cq3t_ON_TAP');
+                                      logFirebaseEvent('Text_navigate_to');
+
+                                      context.pushNamed(
+                                          ForgotPasswordWidget.routeName);
+                                    },
+                                    child: Text(
+                                      'Forgot Password?',
+                                      style: FlutterFlowTheme.of(context)
+                                          .bodySmall
+                                          .override(
+                                            font: GoogleFonts.poppins(
+                                              fontWeight:
+                                                  FlutterFlowTheme.of(context)
+                                                      .bodySmall
+                                                      .fontWeight,
+                                              fontStyle:
+                                                  FlutterFlowTheme.of(context)
+                                                      .bodySmall
+                                                      .fontStyle,
+                                            ),
+                                            color: Color(0xFF1F3A87),
+                                            letterSpacing: 0.0,
                                             fontWeight:
                                                 FlutterFlowTheme.of(context)
                                                     .bodySmall
@@ -847,17 +877,7 @@ class _SignInWidgetState extends State<SignInWidget> {
                                                     .bodySmall
                                                     .fontStyle,
                                           ),
-                                          color: Color(0xFF1F3A87),
-                                          letterSpacing: 0.0,
-                                          fontWeight:
-                                              FlutterFlowTheme.of(context)
-                                                  .bodySmall
-                                                  .fontWeight,
-                                          fontStyle:
-                                              FlutterFlowTheme.of(context)
-                                                  .bodySmall
-                                                  .fontStyle,
-                                        ),
+                                    ),
                                   ),
                                 ),
                               ],

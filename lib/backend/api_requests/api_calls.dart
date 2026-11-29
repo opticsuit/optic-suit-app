@@ -976,7 +976,9 @@ class GetOrdersCall {
       headers: {
         'Authorization': 'Bearer ${token}',
       },
-      params: {},
+      params: {
+        'customer_id': customerId,
+      },
       returnBody: true,
       encodeBodyUtf8: false,
       decodeUtf8: false,
@@ -1472,6 +1474,39 @@ class GetProductColoursCall {
           .map((x) => castToType<bool>(x))
           .withoutNulls
           .toList();
+}
+
+class WooUpdatePasswordCall {
+  static Future<ApiCallResponse> call({
+    String? token = '',
+    String? password = '',
+  }) async {
+    final ffApiRequestBody = '''
+{"password": ${password == null ? 'null' : '"${escapeStringForJson(password)}"'}}''';
+    return ApiManager.instance.makeApiCall(
+      callName: 'WooUpdatePassword',
+      apiUrl: 'https://opticsuit.com/wp-json/wp/v2/users/me',
+      callType: ApiCallType.POST,
+      headers: {
+        'Authorization': 'Bearer ${token}',
+        'Content-Type': 'application/json',
+      },
+      params: {},
+      body: ffApiRequestBody,
+      bodyType: BodyType.JSON,
+      returnBody: true,
+      encodeBodyUtf8: false,
+      decodeUtf8: false,
+      cache: false,
+      isStreamingApi: false,
+      alwaysAllowBody: false,
+    );
+  }
+
+  static int? id(dynamic response) => castToType<int>(getJsonField(
+        response,
+        r'''$.id''',
+      ));
 }
 
 class ApiPagingParams {

@@ -403,20 +403,35 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                                       ),
                                     ),
                                   ),
-                                  wrapWithModel(
-                                    model: _model.settingItemModel2,
-                                    updateCallback: () => safeSetState(() {}),
-                                    child: SettingItemWidget(
-                                      icon: Icon(
-                                        Icons.lock_outline_rounded,
-                                        color: Color(0xFF1F3A87),
-                                        size: 22.0,
+                                  InkWell(
+                                    splashColor: Colors.transparent,
+                                    focusColor: Colors.transparent,
+                                    hoverColor: Colors.transparent,
+                                    highlightColor: Colors.transparent,
+                                    onTap: () async {
+                                      logFirebaseEvent(
+                                          'SETTINGS_PAGE_SettingItem_ON_TAP');
+                                      logFirebaseEvent(
+                                          'SettingItem_navigate_to');
+
+                                      context.pushNamed(
+                                          ChangePasswordWidget.routeName);
+                                    },
+                                    child: wrapWithModel(
+                                      model: _model.settingItemModel2,
+                                      updateCallback: () => safeSetState(() {}),
+                                      child: SettingItemWidget(
+                                        icon: Icon(
+                                          Icons.lock_outline_rounded,
+                                          color: Color(0xFF1F3A87),
+                                          size: 22.0,
+                                        ),
+                                        iconColor: Color(0x00000000),
+                                        title: 'Change Password',
+                                        titleColor: Color(0x00000000),
+                                        subtitle: 'Update your password',
+                                        showChevron: false,
                                       ),
-                                      iconColor: Color(0x00000000),
-                                      title: 'Change Password',
-                                      titleColor: Color(0x00000000),
-                                      subtitle: 'Update your password',
-                                      showChevron: false,
                                     ),
                                   ),
                                   InkWell(
@@ -495,37 +510,6 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                                       ),
                                     ),
                                   ),
-                                  InkWell(
-                                    splashColor: Colors.transparent,
-                                    focusColor: Colors.transparent,
-                                    hoverColor: Colors.transparent,
-                                    highlightColor: Colors.transparent,
-                                    onTap: () async {
-                                      logFirebaseEvent(
-                                          'SETTINGS_PAGE_SettingItem_ON_TAP');
-                                      logFirebaseEvent(
-                                          'SettingItem_navigate_to');
-
-                                      context
-                                          .pushNamed(LanguageWidget.routeName);
-                                    },
-                                    child: wrapWithModel(
-                                      model: _model.settingItemModel5,
-                                      updateCallback: () => safeSetState(() {}),
-                                      child: SettingItemWidget(
-                                        icon: Icon(
-                                          Icons.language_rounded,
-                                          color: Color(0xFF1F3A87),
-                                          size: 22.0,
-                                        ),
-                                        iconColor: Color(0x00000000),
-                                        title: 'Language',
-                                        titleColor: Color(0x00000000),
-                                        subtitle: 'Choose your language',
-                                        showChevron: false,
-                                      ),
-                                    ),
-                                  ),
                                 ],
                               ),
                               Column(
@@ -555,7 +539,7 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                                           PrivacyPolicyWidget.routeName);
                                     },
                                     child: wrapWithModel(
-                                      model: _model.settingItemModel6,
+                                      model: _model.settingItemModel5,
                                       updateCallback: () => safeSetState(() {}),
                                       child: SettingItemWidget(
                                         icon: Icon(
@@ -587,7 +571,7 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                                           TermsConditionsWidget.routeName);
                                     },
                                     child: wrapWithModel(
-                                      model: _model.settingItemModel7,
+                                      model: _model.settingItemModel6,
                                       updateCallback: () => safeSetState(() {}),
                                       child: SettingItemWidget(
                                         icon: Icon(
@@ -599,6 +583,38 @@ class _SettingsWidgetState extends State<SettingsWidget> {
                                         title: 'Terms & Conditions',
                                         titleColor: Color(0x00000000),
                                         subtitle: 'Read our terms of service',
+                                        showChevron: false,
+                                      ),
+                                    ),
+                                  ),
+                                  InkWell(
+                                    splashColor: Colors.transparent,
+                                    focusColor: Colors.transparent,
+                                    hoverColor: Colors.transparent,
+                                    highlightColor: Colors.transparent,
+                                    onTap: () async {
+                                      logFirebaseEvent(
+                                          'SETTINGS_PAGE_SettingItem_ON_TAP');
+                                      logFirebaseEvent(
+                                          'SettingItem_navigate_to');
+
+                                      context.pushNamed(
+                                          ShippingDeliveryWidget.routeName);
+                                    },
+                                    child: wrapWithModel(
+                                      model: _model.settingItemModel7,
+                                      updateCallback: () => safeSetState(() {}),
+                                      child: SettingItemWidget(
+                                        icon: Icon(
+                                          Icons.local_shipping_outlined,
+                                          color: Color(0xFF1F3A87),
+                                          size: 22.0,
+                                        ),
+                                        iconColor: Color(0xFF1F3A87),
+                                        title: 'Shipping & Delivery',
+                                        titleColor: Color(0xFF222222),
+                                        subtitle:
+                                            'Delivery information and timelines',
                                         showChevron: false,
                                       ),
                                     ),

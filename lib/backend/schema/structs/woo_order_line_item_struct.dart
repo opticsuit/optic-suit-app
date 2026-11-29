@@ -34,6 +34,12 @@ class WooOrderLineItemStruct extends FFFirebaseStruct {
 
     /// WooOrderLineItem.productId
     int? productId,
+
+    /// WooOrderLineItem.brand
+    String? brand,
+
+    /// WooOrderLineItem.lens_type
+    String? lensType,
     FirestoreUtilData firestoreUtilData = const FirestoreUtilData(),
   })  : _name = name,
         _quantity = quantity,
@@ -43,6 +49,8 @@ class WooOrderLineItemStruct extends FFFirebaseStruct {
         _itemId = itemId,
         _returnEligible = returnEligible,
         _productId = productId,
+        _brand = brand,
+        _lensType = lensType,
         super(firestoreUtilData);
 
   // "name" field.
@@ -111,6 +119,20 @@ class WooOrderLineItemStruct extends FFFirebaseStruct {
 
   bool hasProductId() => _productId != null;
 
+  // "brand" field.
+  String? _brand;
+  String get brand => _brand ?? '';
+  set brand(String? val) => _brand = val;
+
+  bool hasBrand() => _brand != null;
+
+  // "lens_type" field.
+  String? _lensType;
+  String get lensType => _lensType ?? '';
+  set lensType(String? val) => _lensType = val;
+
+  bool hasLensType() => _lensType != null;
+
   static WooOrderLineItemStruct fromMap(Map<String, dynamic> data) =>
       WooOrderLineItemStruct(
         name: data['name'] as String?,
@@ -123,6 +145,8 @@ class WooOrderLineItemStruct extends FFFirebaseStruct {
         itemId: castToType<int>(data['itemId']),
         returnEligible: data['returnEligible'] as bool?,
         productId: castToType<int>(data['productId']),
+        brand: data['brand'] as String?,
+        lensType: data['lens_type'] as String?,
       );
 
   static WooOrderLineItemStruct? maybeFromMap(dynamic data) => data is Map
@@ -138,6 +162,8 @@ class WooOrderLineItemStruct extends FFFirebaseStruct {
         'itemId': _itemId,
         'returnEligible': _returnEligible,
         'productId': _productId,
+        'brand': _brand,
+        'lens_type': _lensType,
       }.withoutNulls;
 
   @override
@@ -173,6 +199,14 @@ class WooOrderLineItemStruct extends FFFirebaseStruct {
         'productId': serializeParam(
           _productId,
           ParamType.int,
+        ),
+        'brand': serializeParam(
+          _brand,
+          ParamType.String,
+        ),
+        'lens_type': serializeParam(
+          _lensType,
+          ParamType.String,
         ),
       }.withoutNulls;
 
@@ -220,6 +254,16 @@ class WooOrderLineItemStruct extends FFFirebaseStruct {
           ParamType.int,
           false,
         ),
+        brand: deserializeParam(
+          data['brand'],
+          ParamType.String,
+          false,
+        ),
+        lensType: deserializeParam(
+          data['lens_type'],
+          ParamType.String,
+          false,
+        ),
       );
 
   @override
@@ -235,12 +279,24 @@ class WooOrderLineItemStruct extends FFFirebaseStruct {
         image == other.image &&
         itemId == other.itemId &&
         returnEligible == other.returnEligible &&
-        productId == other.productId;
+        productId == other.productId &&
+        brand == other.brand &&
+        lensType == other.lensType;
   }
 
   @override
-  int get hashCode => const ListEquality().hash(
-      [name, quantity, price, total, image, itemId, returnEligible, productId]);
+  int get hashCode => const ListEquality().hash([
+        name,
+        quantity,
+        price,
+        total,
+        image,
+        itemId,
+        returnEligible,
+        productId,
+        brand,
+        lensType
+      ]);
 }
 
 WooOrderLineItemStruct createWooOrderLineItemStruct({
@@ -252,6 +308,8 @@ WooOrderLineItemStruct createWooOrderLineItemStruct({
   int? itemId,
   bool? returnEligible,
   int? productId,
+  String? brand,
+  String? lensType,
   Map<String, dynamic> fieldValues = const {},
   bool clearUnsetFields = true,
   bool create = false,
@@ -266,6 +324,8 @@ WooOrderLineItemStruct createWooOrderLineItemStruct({
       itemId: itemId,
       returnEligible: returnEligible,
       productId: productId,
+      brand: brand,
+      lensType: lensType,
       firestoreUtilData: FirestoreUtilData(
         clearUnsetFields: clearUnsetFields,
         create: create,

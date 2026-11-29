@@ -66,3 +66,8 @@ export '/custom_code/functions/review_image_index.dart';
 export '/custom_code/functions/clean_product_image_url.dart';
 export '/custom_code/functions/help_faqs_for_topic.dart';
 export '/custom_code/functions/help_faq_index_for_question.dart';
+export '/custom_code/functions/woo_help_order_status.dart';
+export '/custom_code/functions/woo_order_within_return_window.dart';
+export '/custom_code/functions/recent_woo_orders.dart';
+export '/custom_code/functions/support_email_url.dart';
+export '/custom_code/functions/support_whats_app_url.dart';

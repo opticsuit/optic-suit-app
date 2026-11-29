@@ -68,6 +68,22 @@ dynamic normalizeWooOrderJson(dynamic order) {
     normalized['items'] = items.map((item) {
       if (item is! Map) return item;
       final normalizedItem = Map<String, dynamic>.from(item);
+      final meta = normalizedItem['meta_data'] is List
+          ? (normalizedItem['meta_data'] as List)
+          : [];
+      for (final entry in meta) {
+        if (entry is! Map) continue;
+        final key = (entry['key']?.toString() ?? '').toLowerCase();
+        final value = entry['value']?.toString() ?? '';
+        if (key.contains('brand') &&
+            (normalizedItem['brand'] ?? '').toString().isEmpty) {
+          normalizedItem['brand'] = value;
+        }
+        if ((key.contains('lens') || key.contains('package')) &&
+            (normalizedItem['lens_type'] ?? '').toString().isEmpty) {
+          normalizedItem['lens_type'] = value;
+        }
+      }
       for (final field in [
         'name',
         'price',
@@ -77,6 +93,9 @@ dynamic normalizeWooOrderJson(dynamic order) {
       ]) {
         normalizedItem[field] = (normalizedItem[field] ?? '').toString();
       }
+      normalizedItem['brand'] = (normalizedItem['brand'] ?? '').toString();
+      normalizedItem['lens_type'] =
+          (normalizedItem['lens_type'] ?? '').toString();
       normalizedItem['qty'] = int.tryParse(
               (normalizedItem['qty'] ?? normalizedItem['quantity'])
                       ?.toString() ??

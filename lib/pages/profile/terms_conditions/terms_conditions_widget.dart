@@ -1,12 +1,11 @@
-import '/components/body_paragraph_widget.dart';
-import '/components/bullet_item_widget.dart';
-import '/components/contact_widget.dart';
-import '/components/section_header4_widget.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
+import '/custom_code/actions/index.dart' as actions;
+import '/index.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
@@ -153,7 +152,7 @@ class TermsConditionsWidget extends StatefulWidget {
   const TermsConditionsWidget({super.key});
 
   static String routeName = 'TermsConditions';
-  static String routePath = 'termsConditions';
+  static String routePath = 'terms-and-conditions';
 
   @override
   State<TermsConditionsWidget> createState() => _TermsConditionsWidgetState();
@@ -191,401 +190,587 @@ class _TermsConditionsWidgetState extends State<TermsConditionsWidget> {
       child: Scaffold(
         key: scaffoldKey,
         backgroundColor: Colors.white,
-        appBar: PreferredSize(
-          preferredSize: Size.fromHeight(56.0),
-          child: AppBar(
-            backgroundColor: Colors.white,
-            iconTheme: IconThemeData(color: Color(0xFF1F3A87)),
-            automaticallyImplyLeading: true,
-            leading: FlutterFlowIconButton(
-              borderRadius: 8.0,
-              buttonSize: 40.0,
-              fillColor: Colors.transparent,
-              icon: Icon(
-                Icons.chevron_left,
-                color: Color(0xFF1F3A87),
-                size: 24.0,
-              ),
-              onPressed: () async {
-                logFirebaseEvent('TERMS_CONDITIONS_PAGE_IconButton_ON_TAP');
-                logFirebaseEvent('IconButton_navigate_back');
-                context.safePop();
-              },
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          automaticallyImplyLeading: true,
+          leading: FlutterFlowIconButton(
+            buttonSize: 40.0,
+            icon: Icon(
+              Icons.arrow_back,
+              color: Color(0xFF0F172A),
+              size: 24.0,
             ),
-            title: Text(
-              'Terms & Conditions',
-              style: FlutterFlowTheme.of(context).titleMedium.override(
-                    font: GoogleFonts.poppins(
-                      fontWeight: FontWeight.w600,
-                      fontStyle:
-                          FlutterFlowTheme.of(context).titleMedium.fontStyle,
-                    ),
-                    color: Color(0xFF1F3A87),
-                    letterSpacing: 0.0,
-                    fontWeight: FontWeight.w600,
-                    fontStyle:
-                        FlutterFlowTheme.of(context).titleMedium.fontStyle,
-                    lineHeight: 1.4,
-                  ),
-            ),
-            actions: [],
-            bottom: PreferredSize(
-              preferredSize: Size.fromHeight(0),
-              child: Container(
-                height: 1.0,
-                decoration: BoxDecoration(
-                  color: Color(0xFFE5E7EB),
-                ),
-              ),
-            ),
-            centerTitle: true,
-            toolbarHeight: 56.0,
-            elevation: 0.0,
+            onPressed: () async {
+              logFirebaseEvent('TERMS_CONDITIONS_PAGE_IconButton_ON_TAP');
+              logFirebaseEvent('IconButton_navigate_back');
+              context.safePop();
+            },
           ),
+          title: Text(
+            'Terms & Conditions',
+            style: TextStyle(
+              color: Color(0xFF0F172A),
+              fontWeight: FontWeight.w600,
+              fontSize: 17.0,
+            ),
+          ),
+          actions: [],
+          centerTitle: false,
+          elevation: 0.0,
         ),
         body: SafeArea(
           top: true,
-          child: Column(
-            mainAxisSize: MainAxisSize.max,
-            mainAxisAlignment: MainAxisAlignment.start,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Expanded(
-                child: Padding(
-                  padding:
-                      EdgeInsetsDirectional.fromSTEB(20.0, 0.0, 20.0, 20.0),
-                  child: Container(
-                    child: SingleChildScrollView(
-                      primary: false,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.max,
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: Padding(
+            padding: EdgeInsets.all(16.0),
+            child: SingleChildScrollView(
+              primary: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.max,
+                mainAxisAlignment: MainAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding:
+                        EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 0.0),
+                    child: Text(
+                      '1. General',
+                      style: FlutterFlowTheme.of(context).titleSmall.override(
+                            font: GoogleFonts.inter(
+                              fontWeight: FontWeight.bold,
+                              fontStyle: FlutterFlowTheme.of(context)
+                                  .titleSmall
+                                  .fontStyle,
+                            ),
+                            color: Color(0xFF0F172A),
+                            letterSpacing: 0.0,
+                            fontWeight: FontWeight.bold,
+                            fontStyle: FlutterFlowTheme.of(context)
+                                .titleSmall
+                                .fontStyle,
+                          ),
+                    ),
+                  ),
+                  Text(
+                    'These Terms & Conditions govern your use of the Optic Suit website and the purchase of our products. Optic Suit reserves the right to update these Terms & Conditions at any time without prior notice. Any changes become effective immediately upon publication on this website.',
+                    style: FlutterFlowTheme.of(context).labelLarge.override(
+                          font: GoogleFonts.inter(
+                            fontWeight: FlutterFlowTheme.of(context)
+                                .labelLarge
+                                .fontWeight,
+                            fontStyle: FlutterFlowTheme.of(context)
+                                .labelLarge
+                                .fontStyle,
+                          ),
+                          color: Color(0xFF5B6475),
+                          letterSpacing: 0.0,
+                          fontWeight: FlutterFlowTheme.of(context)
+                              .labelLarge
+                              .fontWeight,
+                          fontStyle:
+                              FlutterFlowTheme.of(context).labelLarge.fontStyle,
+                          lineHeight: 1.6,
+                        ),
+                  ),
+                  Padding(
+                    padding:
+                        EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 0.0),
+                    child: Text(
+                      '2. Products & Pricing',
+                      style: FlutterFlowTheme.of(context).titleSmall.override(
+                            font: GoogleFonts.inter(
+                              fontWeight: FontWeight.bold,
+                              fontStyle: FlutterFlowTheme.of(context)
+                                  .titleSmall
+                                  .fontStyle,
+                            ),
+                            color: Color(0xFF0F172A),
+                            letterSpacing: 0.0,
+                            fontWeight: FontWeight.bold,
+                            fontStyle: FlutterFlowTheme.of(context)
+                                .titleSmall
+                                .fontStyle,
+                          ),
+                    ),
+                  ),
+                  Text(
+                    'We strive to ensure that all product descriptions, specifications, images and prices are accurate. Product images are for illustration purposes only and actual colours may vary slightly due to screen settings or manufacturer updates.\nPrices are subject to change without prior notice. Promotional offers are valid only for the specified period. Product availability is subject to stock.',
+                    style: FlutterFlowTheme.of(context).labelLarge.override(
+                          font: GoogleFonts.inter(
+                            fontWeight: FlutterFlowTheme.of(context)
+                                .labelLarge
+                                .fontWeight,
+                            fontStyle: FlutterFlowTheme.of(context)
+                                .labelLarge
+                                .fontStyle,
+                          ),
+                          color: Color(0xFF5B6475),
+                          letterSpacing: 0.0,
+                          fontWeight: FlutterFlowTheme.of(context)
+                              .labelLarge
+                              .fontWeight,
+                          fontStyle:
+                              FlutterFlowTheme.of(context).labelLarge.fontStyle,
+                          lineHeight: 1.6,
+                        ),
+                  ),
+                  Padding(
+                    padding:
+                        EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 0.0),
+                    child: Text(
+                      '3. Orders & Payment',
+                      style: FlutterFlowTheme.of(context).titleSmall.override(
+                            font: GoogleFonts.inter(
+                              fontWeight: FontWeight.bold,
+                              fontStyle: FlutterFlowTheme.of(context)
+                                  .titleSmall
+                                  .fontStyle,
+                            ),
+                            color: Color(0xFF0F172A),
+                            letterSpacing: 0.0,
+                            fontWeight: FontWeight.bold,
+                            fontStyle: FlutterFlowTheme.of(context)
+                                .titleSmall
+                                .fontStyle,
+                          ),
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(8.0, 0.0, 0.0, 0.0),
+                    child: Text(
+                      'Placing an order confirms your intent to purchase. Orders are accepted subject to product availability. Payments must be completed using the secure payment methods available at checkout.\n• Cash on Delivery (COD) is available only for frame-only orders, subject to serviceability and availability in the customer\'s location.\n• COD is not available for orders that include lenses along with a frame. Frame + Lens orders must be paid online at the time of placing the order.\n• COD is not available for contact lens orders. Contact lens orders must be paid online at the time of placing the order.\n• Additional delivery charges may apply for certain locations. Any applicable charges will be displayed before order confirmation.',
+                      style: FlutterFlowTheme.of(context).labelLarge.override(
+                            font: GoogleFonts.inter(
+                              fontWeight: FlutterFlowTheme.of(context)
+                                  .labelLarge
+                                  .fontWeight,
+                              fontStyle: FlutterFlowTheme.of(context)
+                                  .labelLarge
+                                  .fontStyle,
+                            ),
+                            color: Color(0xFF5B6475),
+                            letterSpacing: 0.0,
+                            fontWeight: FlutterFlowTheme.of(context)
+                                .labelLarge
+                                .fontWeight,
+                            fontStyle: FlutterFlowTheme.of(context)
+                                .labelLarge
+                                .fontStyle,
+                            lineHeight: 1.6,
+                          ),
+                    ),
+                  ),
+                  Padding(
+                    padding:
+                        EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 0.0),
+                    child: Text(
+                      '4. Shipping & Delivery',
+                      style: FlutterFlowTheme.of(context).titleSmall.override(
+                            font: GoogleFonts.inter(
+                              fontWeight: FontWeight.bold,
+                              fontStyle: FlutterFlowTheme.of(context)
+                                  .titleSmall
+                                  .fontStyle,
+                            ),
+                            color: Color(0xFF0F172A),
+                            letterSpacing: 0.0,
+                            fontWeight: FontWeight.bold,
+                            fontStyle: FlutterFlowTheme.of(context)
+                                .titleSmall
+                                .fontStyle,
+                          ),
+                    ),
+                  ),
+                  Text(
+                    'We offer shipping across India. Estimated delivery times may vary depending on your location, courier services, or unforeseen circumstances. Optic Suit is not responsible for delays caused by third-party courier partners, natural disasters, or other unavoidable events.',
+                    style: FlutterFlowTheme.of(context).labelLarge.override(
+                          font: GoogleFonts.inter(
+                            fontWeight: FlutterFlowTheme.of(context)
+                                .labelLarge
+                                .fontWeight,
+                            fontStyle: FlutterFlowTheme.of(context)
+                                .labelLarge
+                                .fontStyle,
+                          ),
+                          color: Color(0xFF5B6475),
+                          letterSpacing: 0.0,
+                          fontWeight: FlutterFlowTheme.of(context)
+                              .labelLarge
+                              .fontWeight,
+                          fontStyle:
+                              FlutterFlowTheme.of(context).labelLarge.fontStyle,
+                          lineHeight: 1.6,
+                        ),
+                  ),
+                  Padding(
+                    padding:
+                        EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 0.0),
+                    child: Text(
+                      '5. Returns & Exchanges',
+                      style: FlutterFlowTheme.of(context).titleSmall.override(
+                            font: GoogleFonts.inter(
+                              fontWeight: FontWeight.bold,
+                              fontStyle: FlutterFlowTheme.of(context)
+                                  .titleSmall
+                                  .fontStyle,
+                            ),
+                            color: Color(0xFF0F172A),
+                            letterSpacing: 0.0,
+                            fontWeight: FontWeight.bold,
+                            fontStyle: FlutterFlowTheme.of(context)
+                                .titleSmall
+                                .fontStyle,
+                          ),
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(8.0, 0.0, 0.0, 0.0),
+                    child: Text(
+                      '• Exchange is available only for damaged, defective, incorrect products or approved size/fit issues.\n• Exchange requests must be made within 7 days of delivery.\n• Products must be unused and returned with original packaging, invoice and accessories.\n• Products damaged due to misuse, scratches, accidental damage or normal wear & tear are not eligible for exchange.\n• Prescription eyewear, prescription lenses, contact lenses and customised products are not eligible for exchange unless defective or delivered incorrectly.\n• If the exchange product is of higher value, the customer must pay the difference.\n• No refund will be provided if the exchanged product is of lower value.\n• Cash refunds are not available for Cash on Delivery (COD) orders.\n• All exchange requests are subject to product inspection and approval by Optic Suit.',
+                      style: FlutterFlowTheme.of(context).labelLarge.override(
+                            font: GoogleFonts.inter(
+                              fontWeight: FlutterFlowTheme.of(context)
+                                  .labelLarge
+                                  .fontWeight,
+                              fontStyle: FlutterFlowTheme.of(context)
+                                  .labelLarge
+                                  .fontStyle,
+                            ),
+                            color: Color(0xFF5B6475),
+                            letterSpacing: 0.0,
+                            fontWeight: FlutterFlowTheme.of(context)
+                                .labelLarge
+                                .fontWeight,
+                            fontStyle: FlutterFlowTheme.of(context)
+                                .labelLarge
+                                .fontStyle,
+                            lineHeight: 1.6,
+                          ),
+                    ),
+                  ),
+                  Padding(
+                    padding:
+                        EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 0.0),
+                    child: Text(
+                      '6. Contact Lens',
+                      style: FlutterFlowTheme.of(context).titleSmall.override(
+                            font: GoogleFonts.inter(
+                              fontWeight: FontWeight.bold,
+                              fontStyle: FlutterFlowTheme.of(context)
+                                  .titleSmall
+                                  .fontStyle,
+                            ),
+                            color: Color(0xFF0F172A),
+                            letterSpacing: 0.0,
+                            fontWeight: FontWeight.bold,
+                            fontStyle: FlutterFlowTheme.of(context)
+                                .titleSmall
+                                .fontStyle,
+                          ),
+                    ),
+                  ),
+                  Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(8.0, 0.0, 0.0, 0.0),
+                    child: Text(
+                      'Contact lenses are hygiene-sensitive products and are supplied only in sealed, original packaging. Customers are advised to check the lens power, type, quantity and product details carefully before placing an order.\n• Cash on Delivery (COD) is not available for contact lens orders. Contact lens orders must be paid online at the time of placing the order.\n• Contact lenses are not eligible for return or exchange once the package has been opened or the seal has been broken.\n• Returns or exchanges may be considered only if the product is damaged, defective, incorrect or delivered in a different power/type than ordered.\n• Any issue with the product must be reported within 7 days of delivery.\n• The contact lens box, seal, packaging, invoice and other accessories must be kept intact for an eligible return or exchange.\n• Opened, used, damaged, scratched or contaminated contact lenses are not eligible for return or exchange.\n• Customers are responsible for providing the correct prescription/power and other required lens details while placing the order.\n• Optic Suit is not responsible for incorrect prescription details entered or provided by the customer.\n• Customers should use contact lenses only as advised by a qualified eye-care professional and follow the manufacturer\'s usage and care instructions.\n• For any defective or incorrect contact lens product, customers may be required to provide photographs, packaging details or other information for verification.\n• All contact lens return or exchange requests are subject to inspection and approval by Optic Suit.',
+                      style: FlutterFlowTheme.of(context).labelLarge.override(
+                            font: GoogleFonts.inter(
+                              fontWeight: FlutterFlowTheme.of(context)
+                                  .labelLarge
+                                  .fontWeight,
+                              fontStyle: FlutterFlowTheme.of(context)
+                                  .labelLarge
+                                  .fontStyle,
+                            ),
+                            color: Color(0xFF5B6475),
+                            letterSpacing: 0.0,
+                            fontWeight: FlutterFlowTheme.of(context)
+                                .labelLarge
+                                .fontWeight,
+                            fontStyle: FlutterFlowTheme.of(context)
+                                .labelLarge
+                                .fontStyle,
+                            lineHeight: 1.6,
+                          ),
+                    ),
+                  ),
+                  Padding(
+                    padding:
+                        EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 0.0),
+                    child: Text(
+                      '7. Limitation of Liability',
+                      style: FlutterFlowTheme.of(context).titleSmall.override(
+                            font: GoogleFonts.inter(
+                              fontWeight: FontWeight.bold,
+                              fontStyle: FlutterFlowTheme.of(context)
+                                  .titleSmall
+                                  .fontStyle,
+                            ),
+                            color: Color(0xFF0F172A),
+                            letterSpacing: 0.0,
+                            fontWeight: FontWeight.bold,
+                            fontStyle: FlutterFlowTheme.of(context)
+                                .titleSmall
+                                .fontStyle,
+                          ),
+                    ),
+                  ),
+                  Text(
+                    'Optic Suit shall not be liable for any indirect, incidental, special or consequential damages arising from the use of our website or products. Our maximum liability shall not exceed the purchase price of the product.',
+                    style: FlutterFlowTheme.of(context).labelLarge.override(
+                          font: GoogleFonts.inter(
+                            fontWeight: FlutterFlowTheme.of(context)
+                                .labelLarge
+                                .fontWeight,
+                            fontStyle: FlutterFlowTheme.of(context)
+                                .labelLarge
+                                .fontStyle,
+                          ),
+                          color: Color(0xFF5B6475),
+                          letterSpacing: 0.0,
+                          fontWeight: FlutterFlowTheme.of(context)
+                              .labelLarge
+                              .fontWeight,
+                          fontStyle:
+                              FlutterFlowTheme.of(context).labelLarge.fontStyle,
+                          lineHeight: 1.6,
+                        ),
+                  ),
+                  Padding(
+                    padding:
+                        EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 0.0),
+                    child: Text(
+                      '8. Privacy & Data Protection',
+                      style: FlutterFlowTheme.of(context).titleSmall.override(
+                            font: GoogleFonts.inter(
+                              fontWeight: FontWeight.bold,
+                              fontStyle: FlutterFlowTheme.of(context)
+                                  .titleSmall
+                                  .fontStyle,
+                            ),
+                            color: Color(0xFF0F172A),
+                            letterSpacing: 0.0,
+                            fontWeight: FontWeight.bold,
+                            fontStyle: FlutterFlowTheme.of(context)
+                                .titleSmall
+                                .fontStyle,
+                          ),
+                    ),
+                  ),
+                  InkWell(
+                    splashColor: Colors.transparent,
+                    focusColor: Colors.transparent,
+                    hoverColor: Colors.transparent,
+                    highlightColor: Colors.transparent,
+                    onTap: () async {
+                      logFirebaseEvent('TERMS_CONDITIONS_PAGE_RichText_ON_TAP');
+                      logFirebaseEvent('RichText_navigate_to');
+
+                      context.pushNamed(PrivacyPolicyWidget.routeName);
+                    },
+                    child: RichText(
+                      textScaler: MediaQuery.of(context).textScaler,
+                      text: TextSpan(
                         children: [
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Text(
-                                'Last Updated: 19 October 2026',
-                                style: FlutterFlowTheme.of(context)
-                                    .labelMedium
-                                    .override(
-                                      font: GoogleFonts.poppins(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .labelMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .labelMedium
-                                            .fontStyle,
-                                      ),
-                                      color: FlutterFlowTheme.of(context)
-                                          .secondaryText,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .labelMedium
-                                          .fontStyle,
-                                      lineHeight: 1.4,
-                                    ),
-                              ),
-                              Text(
-                                'Please read these Terms & Conditions carefully before using the Optic Suit website or app, or placing an order.',
-                                style: FlutterFlowTheme.of(context)
-                                    .bodyMedium
-                                    .override(
-                                      font: GoogleFonts.poppins(
-                                        fontWeight: FontWeight.w500,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontStyle,
-                                      ),
-                                      color: Color(0xFF1F3A87),
-                                      fontSize: 14.0,
-                                      letterSpacing: 0.0,
-                                      fontWeight: FontWeight.w500,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .fontStyle,
-                                      lineHeight: 1.4,
-                                    ),
-                              ),
-                            ].divide(SizedBox(height: 4.0)),
+                          TextSpan(
+                            text:
+                                'Your personal information is handled in accordance with our ',
+                            style: TextStyle(),
                           ),
-                          wrapWithModel(
-                            model: _model.sectionHeaderModel1,
-                            updateCallback: () => safeSetState(() {}),
-                            child: SectionHeader4Widget(
-                              title: '1. General',
+                          TextSpan(
+                            text: 'Privacy Policy',
+                            style: TextStyle(
+                              color: Color(0xFF1E3A8A),
+                              decoration: TextDecoration.underline,
                             ),
                           ),
-                          wrapWithModel(
-                            model: _model.bodyParagraphModel1,
-                            updateCallback: () => safeSetState(() {}),
-                            child: BodyParagraphWidget(
-                              content:
-                                  'These Terms & Conditions govern your use of the Optic Suit website and app and the purchase of our products. Optic Suit may update these terms from time to time. Updated terms will be published on our website or app with a revised date. Your rights under applicable law will not be affected by these updates.',
-                            ),
-                          ),
-                          wrapWithModel(
-                            model: _model.sectionHeaderModel2,
-                            updateCallback: () => safeSetState(() {}),
-                            child: SectionHeader4Widget(
-                              title: '2. Products & Pricing',
-                            ),
-                          ),
-                          wrapWithModel(
-                            model: _model.bodyParagraphModel2,
-                            updateCallback: () => safeSetState(() {}),
-                            child: BodyParagraphWidget(
-                              content:
-                                  'We strive to ensure that product descriptions, specifications, images, and prices are accurate. Product images are for illustration purposes, and actual colours may vary slightly due to screen settings or manufacturer updates. Prices and product availability may change. Promotional offers are valid only for the specified period and subject to their stated conditions.',
-                            ),
-                          ),
-                          wrapWithModel(
-                            model: _model.sectionHeaderModel3,
-                            updateCallback: () => safeSetState(() {}),
-                            child: SectionHeader4Widget(
-                              title: '3. Orders & Payment',
-                            ),
-                          ),
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              wrapWithModel(
-                                model: _model.bodyParagraphModel3,
-                                updateCallback: () => safeSetState(() {}),
-                                child: BodyParagraphWidget(
-                                  content:
-                                      'Placing an order indicates your intention to purchase. Orders are subject to product availability and confirmation. Payments must be made using the payment methods available at checkout.',
-                                ),
+                          TextSpan(
+                            text:
+                                '. We are committed to protecting customer data and ensuring secure online transactions.',
+                            style: TextStyle(),
+                          )
+                        ],
+                        style: FlutterFlowTheme.of(context).labelLarge.override(
+                              font: GoogleFonts.inter(
+                                fontWeight: FlutterFlowTheme.of(context)
+                                    .labelLarge
+                                    .fontWeight,
+                                fontStyle: FlutterFlowTheme.of(context)
+                                    .labelLarge
+                                    .fontStyle,
                               ),
-                              wrapWithModel(
-                                model: _model.bulletItemModel1,
-                                updateCallback: () => safeSetState(() {}),
-                                child: BulletItemWidget(
-                                  content:
-                                      'Cash on Delivery (COD) is available only for frame-only orders, subject to delivery serviceability and availability.',
-                                ),
-                              ),
-                              wrapWithModel(
-                                model: _model.bulletItemModel2,
-                                updateCallback: () => safeSetState(() {}),
-                                child: BulletItemWidget(
-                                  content:
-                                      'COD is not available for frame-and-lens orders. These orders must be paid online at checkout.',
-                                ),
-                              ),
-                              wrapWithModel(
-                                model: _model.bulletItemModel3,
-                                updateCallback: () => safeSetState(() {}),
-                                child: BulletItemWidget(
-                                  content:
-                                      'COD is not available for contact lens orders. Contact lens orders must be paid online at checkout.',
-                                ),
-                              ),
-                              wrapWithModel(
-                                model: _model.bulletItemModel4,
-                                updateCallback: () => safeSetState(() {}),
-                                child: BulletItemWidget(
-                                  content:
-                                      'Additional delivery charges may apply to certain locations. Applicable charges will be shown before order confirmation.',
-                                ),
-                              ),
-                            ].divide(SizedBox(height: 16.0)),
-                          ),
-                          wrapWithModel(
-                            model: _model.sectionHeaderModel4,
-                            updateCallback: () => safeSetState(() {}),
-                            child: SectionHeader4Widget(
-                              title: '4. Shipping & Delivery',
+                              color: Color(0xFF5B6475),
+                              letterSpacing: 0.0,
+                              fontWeight: FlutterFlowTheme.of(context)
+                                  .labelLarge
+                                  .fontWeight,
+                              fontStyle: FlutterFlowTheme.of(context)
+                                  .labelLarge
+                                  .fontStyle,
+                              lineHeight: 1.6,
                             ),
-                          ),
-                          wrapWithModel(
-                            model: _model.bodyParagraphModel4,
-                            updateCallback: () => safeSetState(() {}),
-                            child: BodyParagraphWidget(
-                              content:
-                                  'We offer shipping across India, subject to service availability. Estimated delivery times may vary depending on location, courier operations, weather, and other unforeseen circumstances. We will make reasonable efforts to assist customers with delivery issues. Your statutory rights remain unaffected.',
-                            ),
-                          ),
-                          wrapWithModel(
-                            model: _model.sectionHeaderModel5,
-                            updateCallback: () => safeSetState(() {}),
-                            child: SectionHeader4Widget(
-                              title: '5. Replacements',
-                            ),
-                          ),
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              wrapWithModel(
-                                model: _model.bulletItemModel5,
-                                updateCallback: () => safeSetState(() {}),
-                                child: BulletItemWidget(
-                                  content:
-                                      'Lenses, frames and contact lenses cannot be returned. If an item arrives damaged, defective or incorrect, it will be replaced free of charge.',
-                                ),
-                              ),
-                              wrapWithModel(
-                                model: _model.bulletItemModel6,
-                                updateCallback: () => safeSetState(() {}),
-                                child: BulletItemWidget(
-                                  content:
-                                      'Replacement requests must be reported within 7 days of delivery.',
-                                ),
-                              ),
-                              wrapWithModel(
-                                model: _model.bulletItemModel7,
-                                updateCallback: () => safeSetState(() {}),
-                                child: BulletItemWidget(
-                                  content:
-                                      'Only damaged, defective or incorrect items are eligible for replacement.',
-                                ),
-                              ),
-                              wrapWithModel(
-                                model: _model.bulletItemModel8,
-                                updateCallback: () => safeSetState(() {}),
-                                child: BulletItemWidget(
-                                  content:
-                                      'Lenses, frames and contact lenses cannot be returned.',
-                                ),
-                              ),
-                            ].divide(SizedBox(height: 16.0)),
-                          ),
-                          wrapWithModel(
-                            model: _model.sectionHeaderModel6,
-                            updateCallback: () => safeSetState(() {}),
-                            child: SectionHeader4Widget(
-                              title: '6. Contact Lens Policy',
-                            ),
-                          ),
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              wrapWithModel(
-                                model: _model.bodyParagraphModel5,
-                                updateCallback: () => safeSetState(() {}),
-                                child: BodyParagraphWidget(
-                                  content:
-                                      'Contact lenses are hygiene-sensitive products and are supplied in sealed, original packaging. Customers should carefully verify the lens power, type, quantity, and product details before placing an order.',
-                                ),
-                              ),
-                              wrapWithModel(
-                                model: _model.bulletItemModel9,
-                                updateCallback: () => safeSetState(() {}),
-                                child: BulletItemWidget(
-                                  content:
-                                      'COD is not available for contact lens orders. Payment must be made online at checkout.',
-                                ),
-                              ),
-                              wrapWithModel(
-                                model: _model.bulletItemModel10,
-                                updateCallback: () => safeSetState(() {}),
-                                child: BulletItemWidget(
-                                  content:
-                                      'Eligible issues must be reported within 7 days of delivery.',
-                                ),
-                              ),
-                              wrapWithModel(
-                                model: _model.bulletItemModel11,
-                                updateCallback: () => safeSetState(() {}),
-                                child: BulletItemWidget(
-                                  content:
-                                      'Customers are responsible for providing accurate prescription/power details when placing an order.',
-                                ),
-                              ),
-                            ].divide(SizedBox(height: 16.0)),
-                          ),
-                          wrapWithModel(
-                            model: _model.sectionHeaderModel7,
-                            updateCallback: () => safeSetState(() {}),
-                            child: SectionHeader4Widget(
-                              title: '7. Limitation of Liability',
-                            ),
-                          ),
-                          wrapWithModel(
-                            model: _model.bodyParagraphModel6,
-                            updateCallback: () => safeSetState(() {}),
-                            child: BodyParagraphWidget(
-                              content:
-                                  'To the extent permitted by applicable law, Optic Suit is not liable for indirect or consequential losses arising from the use of our website, app, or products.',
-                            ),
-                          ),
-                          wrapWithModel(
-                            model: _model.sectionHeaderModel8,
-                            updateCallback: () => safeSetState(() {}),
-                            child: SectionHeader4Widget(
-                              title: '8. Privacy & Data Protection',
-                            ),
-                          ),
-                          wrapWithModel(
-                            model: _model.bodyParagraphModel7,
-                            updateCallback: () => safeSetState(() {}),
-                            child: BodyParagraphWidget(
-                              content:
-                                  'Personal information is handled in accordance with our Privacy Policy and applicable data protection laws.',
-                            ),
-                          ),
-                          wrapWithModel(
-                            model: _model.sectionHeaderModel9,
-                            updateCallback: () => safeSetState(() {}),
-                            child: SectionHeader4Widget(
-                              title: '9. Governing Law & Disputes',
-                            ),
-                          ),
-                          wrapWithModel(
-                            model: _model.bodyParagraphModel8,
-                            updateCallback: () => safeSetState(() {}),
-                            child: BodyParagraphWidget(
-                              content:
-                                  'These Terms & Conditions are governed by the laws of India. Disputes will be handled by the competent courts or authorities having jurisdiction under applicable law.',
-                            ),
-                          ),
-                          Container(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(16.0),
-                              shape: BoxShape.rectangle,
-                              border: Border.all(
-                                color: FlutterFlowTheme.of(context).alternate,
-                                width: 1.0,
-                              ),
-                            ),
-                            child: Padding(
-                              padding: EdgeInsets.all(24.0),
-                              child: Container(
-                                decoration: BoxDecoration(),
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  mainAxisAlignment: MainAxisAlignment.start,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    wrapWithModel(
-                                      model: _model.contactModel,
-                                      updateCallback: () => safeSetState(() {}),
-                                      child: ContactWidget(),
-                                    ),
-                                  ].divide(SizedBox(height: 8.0)),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ].divide(SizedBox(height: 24.0)),
                       ),
                     ),
                   ),
-                ),
+                  Padding(
+                    padding:
+                        EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 0.0),
+                    child: Text(
+                      '9. Governing Law',
+                      style: FlutterFlowTheme.of(context).titleSmall.override(
+                            font: GoogleFonts.inter(
+                              fontWeight: FontWeight.bold,
+                              fontStyle: FlutterFlowTheme.of(context)
+                                  .titleSmall
+                                  .fontStyle,
+                            ),
+                            color: Color(0xFF0F172A),
+                            letterSpacing: 0.0,
+                            fontWeight: FontWeight.bold,
+                            fontStyle: FlutterFlowTheme.of(context)
+                                .titleSmall
+                                .fontStyle,
+                          ),
+                    ),
+                  ),
+                  Text(
+                    'These Terms & Conditions shall be governed by the laws of India. Any disputes shall be subject to the exclusive jurisdiction of the competent courts in India.',
+                    style: FlutterFlowTheme.of(context).labelLarge.override(
+                          font: GoogleFonts.inter(
+                            fontWeight: FlutterFlowTheme.of(context)
+                                .labelLarge
+                                .fontWeight,
+                            fontStyle: FlutterFlowTheme.of(context)
+                                .labelLarge
+                                .fontStyle,
+                          ),
+                          color: Color(0xFF5B6475),
+                          letterSpacing: 0.0,
+                          fontWeight: FlutterFlowTheme.of(context)
+                              .labelLarge
+                              .fontWeight,
+                          fontStyle:
+                              FlutterFlowTheme.of(context).labelLarge.fontStyle,
+                          lineHeight: 1.6,
+                        ),
+                  ),
+                  Padding(
+                    padding:
+                        EdgeInsetsDirectional.fromSTEB(0.0, 20.0, 0.0, 0.0),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Color(0xFFE8EEFB),
+                        borderRadius: BorderRadius.circular(12.0),
+                      ),
+                      child: Padding(
+                        padding: EdgeInsets.all(16.0),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.max,
+                          mainAxisAlignment: MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Text(
+                              'Contact Us',
+                              style: FlutterFlowTheme.of(context)
+                                  .titleSmall
+                                  .override(
+                                    font: GoogleFonts.inter(
+                                      fontWeight: FontWeight.bold,
+                                      fontStyle: FlutterFlowTheme.of(context)
+                                          .titleSmall
+                                          .fontStyle,
+                                    ),
+                                    color: Color(0xFF0F172A),
+                                    letterSpacing: 0.0,
+                                    fontWeight: FontWeight.bold,
+                                    fontStyle: FlutterFlowTheme.of(context)
+                                        .titleSmall
+                                        .fontStyle,
+                                  ),
+                            ),
+                            InkWell(
+                              splashColor: Colors.transparent,
+                              focusColor: Colors.transparent,
+                              hoverColor: Colors.transparent,
+                              highlightColor: Colors.transparent,
+                              onTap: () async {
+                                logFirebaseEvent(
+                                    'TERMS_CONDITIONS_PAGE_Text_ON_TAP');
+                                logFirebaseEvent('Text_custom_action');
+                                await actions.openSupportLink(
+                                  context,
+                                  'tel:+919847822555',
+                                );
+                              },
+                              child: Text(
+                                '+91 9847822555',
+                                style: FlutterFlowTheme.of(context)
+                                    .labelLarge
+                                    .override(
+                                      font: GoogleFonts.inter(
+                                        fontWeight: FlutterFlowTheme.of(context)
+                                            .labelLarge
+                                            .fontWeight,
+                                        fontStyle: FlutterFlowTheme.of(context)
+                                            .labelLarge
+                                            .fontStyle,
+                                      ),
+                                      color: Color(0xFF1E3A8A),
+                                      letterSpacing: 0.0,
+                                      fontWeight: FlutterFlowTheme.of(context)
+                                          .labelLarge
+                                          .fontWeight,
+                                      fontStyle: FlutterFlowTheme.of(context)
+                                          .labelLarge
+                                          .fontStyle,
+                                    ),
+                              ),
+                            ),
+                            InkWell(
+                              splashColor: Colors.transparent,
+                              focusColor: Colors.transparent,
+                              hoverColor: Colors.transparent,
+                              highlightColor: Colors.transparent,
+                              onTap: () async {
+                                logFirebaseEvent(
+                                    'TERMS_CONDITIONS_PAGE_Text_ON_TAP');
+                                logFirebaseEvent('Text_custom_action');
+                                await actions.openSupportLink(
+                                  context,
+                                  'mailto:support@opticsuit.com',
+                                );
+                              },
+                              child: Text(
+                                'support@opticsuit.com',
+                                style: FlutterFlowTheme.of(context)
+                                    .labelLarge
+                                    .override(
+                                      font: GoogleFonts.inter(
+                                        fontWeight: FlutterFlowTheme.of(context)
+                                            .labelLarge
+                                            .fontWeight,
+                                        fontStyle: FlutterFlowTheme.of(context)
+                                            .labelLarge
+                                            .fontStyle,
+                                      ),
+                                      color: Color(0xFF1E3A8A),
+                                      letterSpacing: 0.0,
+                                      fontWeight: FlutterFlowTheme.of(context)
+                                          .labelLarge
+                                          .fontWeight,
+                                      fontStyle: FlutterFlowTheme.of(context)
+                                          .labelLarge
+                                          .fontStyle,
+                                    ),
+                              ),
+                            ),
+                          ].divide(SizedBox(height: 8.0)),
+                        ),
+                      ),
+                    ),
+                  ),
+                ].divide(SizedBox(height: 8.0)),
               ),
-            ],
+            ),
           ),
         ),
       ),

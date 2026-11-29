@@ -5,6 +5,8 @@ import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
+import '/custom_code/actions/index.dart' as actions;
+import '/flutter_flow/custom_functions.dart' as functions;
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -365,7 +367,14 @@ export 'contact_support_model.dart';
 /// - Email Support: Open the email app with the support email address.
 /// - Back Arrow: Navigate back to the Help & Support page.
 class ContactSupportWidget extends StatefulWidget {
-  const ContactSupportWidget({super.key});
+  const ContactSupportWidget({
+    super.key,
+    this.topic,
+    this.orderNumber,
+  });
+
+  final String? topic;
+  final String? orderNumber;
 
   static String routeName = 'ContactSupport';
   static String routePath = 'contactSupport';
@@ -386,6 +395,12 @@ class _ContactSupportWidgetState extends State<ContactSupportWidget> {
 
     logFirebaseEvent('screen_view',
         parameters: {'screen_name': 'ContactSupport'});
+    _model.subjectInputTextController ??= TextEditingController();
+    _model.subjectInputFocusNode ??= FocusNode();
+
+    _model.messageInputTextController ??= TextEditingController();
+    _model.messageInputFocusNode ??= FocusNode();
+
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
 
@@ -495,7 +510,11 @@ class _ContactSupportWidgetState extends State<ContactSupportWidget> {
                                 textBaseline: TextBaseline.alphabetic,
                                 children: [
                                   Text(
-                                    'We\'re Here to Help!',
+                                    (widget!.orderNumber != null &&
+                                                widget!.orderNumber != '') &&
+                                            (widget!.orderNumber != '')
+                                        ? 'Order #${widget!.orderNumber}'
+                                        : 'We\'re Here to Help!',
                                     style: FlutterFlowTheme.of(context)
                                         .titleMedium
                                         .override(
@@ -562,7 +581,10 @@ class _ContactSupportWidgetState extends State<ContactSupportWidget> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          'Get in Touch',
+                          (widget!.topic != null && widget!.topic != '') &&
+                                  (widget!.topic != '')
+                              ? widget!.topic!
+                              : 'Get in Touch',
                           style:
                               FlutterFlowTheme.of(context).titleMedium.override(
                                     font: GoogleFonts.inter(
@@ -582,6 +604,229 @@ class _ContactSupportWidgetState extends State<ContactSupportWidget> {
                                         .titleMedium
                                         .fontStyle,
                                   ),
+                        ),
+                        Form(
+                          key: _model.formKey,
+                          autovalidateMode: AutovalidateMode.disabled,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.max,
+                            mainAxisAlignment:
+                                (FFMainAxisAlignment.start).flutterValue,
+                            crossAxisAlignment:
+                                (FFCrossAxisAlignment.center).flutterValue,
+                            textBaseline: TextBaseline.alphabetic,
+                            children: [
+                              TextFormField(
+                                controller: _model.subjectInputTextController,
+                                focusNode: _model.subjectInputFocusNode,
+                                obscureText: false,
+                                decoration: InputDecoration(
+                                  labelText: 'Subject',
+                                  hintText: 'How can we help?',
+                                  enabledBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: Color(0x00000000),
+                                      width: 1.0,
+                                    ),
+                                    borderRadius: const BorderRadius.only(
+                                      topLeft: Radius.circular(4.0),
+                                      topRight: Radius.circular(4.0),
+                                    ),
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: Color(0x00000000),
+                                      width: 1.0,
+                                    ),
+                                    borderRadius: const BorderRadius.only(
+                                      topLeft: Radius.circular(4.0),
+                                      topRight: Radius.circular(4.0),
+                                    ),
+                                  ),
+                                  errorBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: Color(0x00000000),
+                                      width: 1.0,
+                                    ),
+                                    borderRadius: const BorderRadius.only(
+                                      topLeft: Radius.circular(4.0),
+                                      topRight: Radius.circular(4.0),
+                                    ),
+                                  ),
+                                  focusedErrorBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: Color(0x00000000),
+                                      width: 1.0,
+                                    ),
+                                    borderRadius: const BorderRadius.only(
+                                      topLeft: Radius.circular(4.0),
+                                      topRight: Radius.circular(4.0),
+                                    ),
+                                  ),
+                                  filled: true,
+                                ),
+                                style: TextStyle(),
+                                maxLines: null,
+                                validator: _model
+                                    .subjectInputTextControllerValidator
+                                    .asValidator(context),
+                              ),
+                              TextFormField(
+                                controller: _model.messageInputTextController,
+                                focusNode: _model.messageInputFocusNode,
+                                obscureText: false,
+                                decoration: InputDecoration(
+                                  labelText: 'Message',
+                                  hintText: 'Describe how we can help',
+                                  enabledBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: Color(0x00000000),
+                                      width: 1.0,
+                                    ),
+                                    borderRadius: const BorderRadius.only(
+                                      topLeft: Radius.circular(4.0),
+                                      topRight: Radius.circular(4.0),
+                                    ),
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: Color(0x00000000),
+                                      width: 1.0,
+                                    ),
+                                    borderRadius: const BorderRadius.only(
+                                      topLeft: Radius.circular(4.0),
+                                      topRight: Radius.circular(4.0),
+                                    ),
+                                  ),
+                                  errorBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: Color(0x00000000),
+                                      width: 1.0,
+                                    ),
+                                    borderRadius: const BorderRadius.only(
+                                      topLeft: Radius.circular(4.0),
+                                      topRight: Radius.circular(4.0),
+                                    ),
+                                  ),
+                                  focusedErrorBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: Color(0x00000000),
+                                      width: 1.0,
+                                    ),
+                                    borderRadius: const BorderRadius.only(
+                                      topLeft: Radius.circular(4.0),
+                                      topRight: Radius.circular(4.0),
+                                    ),
+                                  ),
+                                  filled: true,
+                                ),
+                                style: TextStyle(),
+                                maxLines: 6,
+                                minLines: 4,
+                                validator: _model
+                                    .messageInputTextControllerValidator
+                                    .asValidator(context),
+                              ),
+                              FFButtonWidget(
+                                onPressed: () async {
+                                  logFirebaseEvent(
+                                      'CONTACT_SUPPORT_PAGE_Button_ON_TAP');
+                                  logFirebaseEvent('Button_validate_form');
+                                  if (_model.formKey.currentState == null ||
+                                      !_model.formKey.currentState!
+                                          .validate()) {
+                                    return;
+                                  }
+                                  logFirebaseEvent('Button_update_page_state');
+                                  _model.emailLink = functions.supportEmailUrl(
+                                      valueOrDefault<String>(
+                                        widget!.topic,
+                                        'Support',
+                                      ),
+                                      _model.subjectInputTextController.text,
+                                      valueOrDefault<String>(
+                                        widget!.orderNumber,
+                                        'N/A',
+                                      ),
+                                      _model.messageInputTextController.text);
+                                  safeSetState(() {});
+                                  logFirebaseEvent('Button_custom_action');
+                                  await actions.openSupportLink(
+                                    context,
+                                    _model.emailLink!,
+                                  );
+                                },
+                                text: 'Submit',
+                                options: FFButtonOptions(
+                                  width: double.infinity,
+                                  height: 48.0,
+                                  padding: EdgeInsetsDirectional.fromSTEB(
+                                      0.0, 0.0, 0.0, 0.0),
+                                  iconPadding: EdgeInsetsDirectional.fromSTEB(
+                                      0.0, 0.0, 0.0, 0.0),
+                                  color: FlutterFlowTheme.of(context).lensBlue,
+                                  textStyle: TextStyle(
+                                    color: Colors.white,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8.0),
+                                ),
+                              ),
+                              FFButtonWidget(
+                                onPressed: () async {
+                                  logFirebaseEvent(
+                                      'CONTACT_SUPPORT_PAGE_Button_ON_TAP');
+                                  logFirebaseEvent('Button_validate_form');
+                                  if (_model.formKey.currentState == null ||
+                                      !_model.formKey.currentState!
+                                          .validate()) {
+                                    return;
+                                  }
+                                  logFirebaseEvent('Button_update_page_state');
+                                  _model.whatsAppLink =
+                                      functions.supportWhatsAppUrl(
+                                          valueOrDefault<String>(
+                                            widget!.topic,
+                                            'Support',
+                                          ),
+                                          _model
+                                              .subjectInputTextController.text,
+                                          valueOrDefault<String>(
+                                            widget!.orderNumber,
+                                            'N/A',
+                                          ),
+                                          _model
+                                              .messageInputTextController.text);
+                                  safeSetState(() {});
+                                  logFirebaseEvent('Button_custom_action');
+                                  await actions.openSupportLink(
+                                    context,
+                                    _model.whatsAppLink!,
+                                  );
+                                },
+                                text: 'Send on WhatsApp',
+                                options: FFButtonOptions(
+                                  width: double.infinity,
+                                  height: 48.0,
+                                  padding: EdgeInsetsDirectional.fromSTEB(
+                                      0.0, 0.0, 0.0, 0.0),
+                                  iconPadding: EdgeInsetsDirectional.fromSTEB(
+                                      0.0, 0.0, 0.0, 0.0),
+                                  color: Colors.transparent,
+                                  textStyle: TextStyle(
+                                    color:
+                                        FlutterFlowTheme.of(context).lensBlue,
+                                  ),
+                                  elevation: 0.0,
+                                  borderSide: BorderSide(
+                                    color:
+                                        FlutterFlowTheme.of(context).lensBlue,
+                                    width: 1.0,
+                                  ),
+                                  borderRadius: BorderRadius.circular(8.0),
+                                ),
+                              ),
+                            ].divide(SizedBox(height: 12.0)),
+                          ),
                         ),
                         Container(
                           decoration: BoxDecoration(

@@ -1,6 +1,7 @@
 import '/backend/api_requests/api_calls.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_drop_down.dart';
+import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
@@ -68,22 +69,48 @@ class _SupportClaimSheetWidgetState extends State<SupportClaimSheetWidget> {
           crossAxisAlignment: (FFCrossAxisAlignment.stretch).flutterValue,
           textBaseline: TextBaseline.alphabetic,
           children: [
-            Text(
-              'Need help with this order?',
-              style: FlutterFlowTheme.of(context).titleMedium.override(
-                    font: GoogleFonts.inter(
-                      fontWeight:
-                          FlutterFlowTheme.of(context).titleMedium.fontWeight,
-                      fontStyle:
-                          FlutterFlowTheme.of(context).titleMedium.fontStyle,
+            Row(
+              mainAxisSize: MainAxisSize.max,
+              mainAxisAlignment: (FFMainAxisAlignment.start).flutterValue,
+              crossAxisAlignment: (FFCrossAxisAlignment.center).flutterValue,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Padding(
+                  padding: EdgeInsets.all(8.0),
+                  child: FlutterFlowIconButton(
+                    buttonSize: 44.0,
+                    icon: Icon(
+                      Icons.arrow_back,
+                      color: FlutterFlowTheme.of(context).primaryText,
+                      size: 24.0,
                     ),
-                    color: FlutterFlowTheme.of(context).primaryText,
-                    letterSpacing: 0.0,
-                    fontWeight:
-                        FlutterFlowTheme.of(context).titleMedium.fontWeight,
-                    fontStyle:
-                        FlutterFlowTheme.of(context).titleMedium.fontStyle,
+                    onPressed: () async {
+                      logFirebaseEvent('SUPPORT_CLAIM_SHEET_IconButton_ON_TAP');
+                      logFirebaseEvent('IconButton_navigate_back');
+                      context.pop();
+                    },
                   ),
+                ),
+                Text(
+                  'Need help with this order?',
+                  style: FlutterFlowTheme.of(context).titleMedium.override(
+                        font: GoogleFonts.inter(
+                          fontWeight: FlutterFlowTheme.of(context)
+                              .titleMedium
+                              .fontWeight,
+                          fontStyle: FlutterFlowTheme.of(context)
+                              .titleMedium
+                              .fontStyle,
+                        ),
+                        color: FlutterFlowTheme.of(context).primaryText,
+                        letterSpacing: 0.0,
+                        fontWeight:
+                            FlutterFlowTheme.of(context).titleMedium.fontWeight,
+                        fontStyle:
+                            FlutterFlowTheme.of(context).titleMedium.fontStyle,
+                      ),
+                ),
+              ].divide(SizedBox(width: 8.0)),
             ),
             FlutterFlowDropDown<String>(
               controller: _model.claimTypeInputValueController ??=

@@ -242,46 +242,77 @@ class _OrderDetailsPageWidgetState extends State<OrderDetailsPageWidget> {
                                             .contains(a0);
                                       }(_model.currentStatus!))! &&
                                       (lineItemItem.productId > 0))
-                                    FFButtonWidget(
-                                      onPressed: () async {
-                                        logFirebaseEvent(
-                                            'ORDER_DETAILS_PAGE_PAGE_Button_ON_TAP');
-                                        logFirebaseEvent('Button_navigate_to');
+                                    Padding(
+                                      padding: EdgeInsetsDirectional.fromSTEB(
+                                          0.0, 4.0, 0.0, 0.0),
+                                      child: FFButtonWidget(
+                                        onPressed: () async {
+                                          logFirebaseEvent(
+                                              'ORDER_DETAILS_PAGE_PAGE_Button_ON_TAP');
+                                          logFirebaseEvent(
+                                              'Button_navigate_to');
 
-                                        context.pushNamed(
-                                          WriteReviewPageWidget.routeName,
-                                          queryParameters: {
-                                            'productId': serializeParam(
-                                              lineItemItem.productId,
-                                              ParamType.int,
-                                            ),
-                                            'productName': serializeParam(
-                                              lineItemItem.name,
-                                              ParamType.String,
-                                            ),
-                                            'productImage': serializeParam(
-                                              lineItemItem.image,
-                                              ParamType.String,
-                                            ),
-                                          }.withoutNulls,
-                                        );
-                                      },
-                                      text: 'Rate product',
-                                      options: FFButtonOptions(
-                                        height: 40.0,
-                                        padding: EdgeInsetsDirectional.fromSTEB(
-                                            0.0, 0.0, 0.0, 0.0),
-                                        iconPadding:
-                                            EdgeInsetsDirectional.fromSTEB(
-                                                0.0, 0.0, 0.0, 0.0),
-                                        color: FlutterFlowTheme.of(context)
-                                            .primary,
-                                        textStyle: TextStyle(
-                                          color: FlutterFlowTheme.of(context)
-                                              .primaryText,
+                                          context.pushNamed(
+                                            WriteReviewPageWidget.routeName,
+                                            queryParameters: {
+                                              'productId': serializeParam(
+                                                lineItemItem.productId,
+                                                ParamType.int,
+                                              ),
+                                              'productName': serializeParam(
+                                                lineItemItem.name,
+                                                ParamType.String,
+                                              ),
+                                              'productImage': serializeParam(
+                                                lineItemItem.image,
+                                                ParamType.String,
+                                              ),
+                                            }.withoutNulls,
+                                          );
+                                        },
+                                        text: 'Rate product',
+                                        icon: Icon(
+                                          Icons.star_border,
+                                          size: 16.0,
                                         ),
-                                        borderRadius:
-                                            BorderRadius.circular(8.0),
+                                        options: FFButtonOptions(
+                                          height: 32.0,
+                                          padding:
+                                              EdgeInsetsDirectional.fromSTEB(
+                                                  12.0, 0.0, 12.0, 0.0),
+                                          iconPadding:
+                                              EdgeInsetsDirectional.fromSTEB(
+                                                  0.0, 0.0, 6.0, 0.0),
+                                          iconColor: Color(0xFF1E3A8A),
+                                          color: Colors.white,
+                                          textStyle: FlutterFlowTheme.of(
+                                                  context)
+                                              .labelMedium
+                                              .override(
+                                                font: GoogleFonts.inter(
+                                                  fontWeight: FontWeight.w600,
+                                                  fontStyle:
+                                                      FlutterFlowTheme.of(
+                                                              context)
+                                                          .labelMedium
+                                                          .fontStyle,
+                                                ),
+                                                color: Color(0xFF1E3A8A),
+                                                letterSpacing: 0.0,
+                                                fontWeight: FontWeight.w600,
+                                                fontStyle:
+                                                    FlutterFlowTheme.of(context)
+                                                        .labelMedium
+                                                        .fontStyle,
+                                              ),
+                                          elevation: 0.0,
+                                          borderSide: BorderSide(
+                                            color: Color(0xFF1E3A8A),
+                                            width: 1.0,
+                                          ),
+                                          borderRadius:
+                                              BorderRadius.circular(8.0),
+                                        ),
                                       ),
                                     ),
                                 ].divide(SizedBox(height: 4.0)),

@@ -26,10 +26,10 @@ class SettingsModel extends FlutterFlowModel<SettingsWidget> {
   late SectionHeader3Model sectionHeaderModel2;
   // Model for SettingItem.
   late SettingItemModel settingItemModel4;
-  // Model for SettingItem.
-  late SettingItemModel settingItemModel5;
   // Model for SectionHeader.
   late SectionHeader3Model sectionHeaderModel3;
+  // Model for SettingItem.
+  late SettingItemModel settingItemModel5;
   // Model for SettingItem.
   late SettingItemModel settingItemModel6;
   // Model for SettingItem.
@@ -45,8 +45,8 @@ class SettingsModel extends FlutterFlowModel<SettingsWidget> {
     settingItemModel3 = createModel(context, () => SettingItemModel());
     sectionHeaderModel2 = createModel(context, () => SectionHeader3Model());
     settingItemModel4 = createModel(context, () => SettingItemModel());
-    settingItemModel5 = createModel(context, () => SettingItemModel());
     sectionHeaderModel3 = createModel(context, () => SectionHeader3Model());
+    settingItemModel5 = createModel(context, () => SettingItemModel());
     settingItemModel6 = createModel(context, () => SettingItemModel());
     settingItemModel7 = createModel(context, () => SettingItemModel());
     settingItemModel8 = createModel(context, () => SettingItemModel());
@@ -60,8 +60,8 @@ class SettingsModel extends FlutterFlowModel<SettingsWidget> {
     settingItemModel3.dispose();
     sectionHeaderModel2.dispose();
     settingItemModel4.dispose();
-    settingItemModel5.dispose();
     sectionHeaderModel3.dispose();
+    settingItemModel5.dispose();
     settingItemModel6.dispose();
     settingItemModel7.dispose();
     settingItemModel8.dispose();

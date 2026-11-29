@@ -38,6 +38,10 @@ class FFAppState extends ChangeNotifier {
       _profileFullName =
           prefs.getString('ff_profileFullName') ?? _profileFullName;
     });
+    _safeInit(() {
+      _wooCustomerEmail =
+          prefs.getString('ff_wooCustomerEmail') ?? _wooCustomerEmail;
+    });
   }
 
   void update(VoidCallback callback) {
@@ -391,6 +395,7 @@ class FFAppState extends ChangeNotifier {
   String get wooCustomerEmail => _wooCustomerEmail;
   set wooCustomerEmail(String value) {
     _wooCustomerEmail = value;
+    prefs.setString('ff_wooCustomerEmail', value);
   }
 }
 

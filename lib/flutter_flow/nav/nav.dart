@@ -129,11 +129,6 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
               builder: (context, params) => EditProfileWidget(),
             ),
             FFRoute(
-              name: ForgotPasswordWidget.routeName,
-              path: ForgotPasswordWidget.routePath,
-              builder: (context, params) => ForgotPasswordWidget(),
-            ),
-            FFRoute(
               name: ChekoutPageWidget.routeName,
               path: ChekoutPageWidget.routePath,
               builder: (context, params) => ChekoutPageWidget(),
@@ -185,7 +180,16 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
             FFRoute(
               name: ContactSupportWidget.routeName,
               path: ContactSupportWidget.routePath,
-              builder: (context, params) => ContactSupportWidget(),
+              builder: (context, params) => ContactSupportWidget(
+                topic: params.getParam(
+                  'topic',
+                  ParamType.String,
+                ),
+                orderNumber: params.getParam(
+                  'orderNumber',
+                  ParamType.String,
+                ),
+              ),
             ),
             FFRoute(
               name: OffersWalletWidget.routeName,
@@ -416,6 +420,28 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
                   ParamType.String,
                 ),
               ),
+            ),
+            FFRoute(
+              name: OrderHelpPageWidget.routeName,
+              path: OrderHelpPageWidget.routePath,
+              builder: (context, params) => OrderHelpPageWidget(
+                order: params.getParam(
+                  'order',
+                  ParamType.DataStruct,
+                  isList: false,
+                  structBuilder: WooOrderStruct.fromSerializableMap,
+                ),
+              ),
+            ),
+            FFRoute(
+              name: ChangePasswordWidget.routeName,
+              path: ChangePasswordWidget.routePath,
+              builder: (context, params) => ChangePasswordWidget(),
+            ),
+            FFRoute(
+              name: ForgotPasswordWidget.routeName,
+              path: ForgotPasswordWidget.routePath,
+              builder: (context, params) => ForgotPasswordWidget(),
             )
           ].map((r) => r.toRoute(appStateNotifier)).toList(),
         ),

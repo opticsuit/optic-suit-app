@@ -8,8 +8,6 @@ export '/pages/onboarding/onboarding_create_account/onboarding_create_account_wi
 export '/pages/profile/profile/profile_widget.dart' show ProfileWidget;
 export '/pages/profile/edit_profile/edit_profile_widget.dart'
     show EditProfileWidget;
-export '/authentication/forgot_password/forgot_password_widget.dart'
-    show ForgotPasswordWidget;
 export '/chekout_page/chekout_page_widget.dart' show ChekoutPageWidget;
 export '/shopping_pages/chekout/chekout_widget.dart' show ChekoutWidget;
 export '/cart_page/cart_page_widget.dart' show CartPageWidget;
@@ -71,3 +69,9 @@ export '/shopping_pages/optic_suit_new_home_page/optic_suit_new_home_page_widget
     show OpticSuitNewHomePageWidget;
 export '/address_support/help_topic_page/help_topic_page_widget.dart'
     show HelpTopicPageWidget;
+export '/orders_bookings/order_help_page/order_help_page_widget.dart'
+    show OrderHelpPageWidget;
+export '/pages/profile/change_password/change_password_widget.dart'
+    show ChangePasswordWidget;
+export '/authentication/forgot_password/forgot_password_widget.dart'
+    show ForgotPasswordWidget;

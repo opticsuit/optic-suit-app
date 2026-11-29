@@ -37,6 +37,12 @@ class WooOrderItemStruct extends FFFirebaseStruct {
 
     /// WooOrderItem.productId
     int? productId,
+
+    /// WooOrderItem.brand
+    String? brand,
+
+    /// WooOrderItem.lens_type
+    String? lensType,
     FirestoreUtilData firestoreUtilData = const FirestoreUtilData(),
   })  : _name = name,
         _qty = qty,
@@ -47,6 +53,8 @@ class WooOrderItemStruct extends FFFirebaseStruct {
         _priceInclTax = priceInclTax,
         _unitPriceInclTax = unitPriceInclTax,
         _productId = productId,
+        _brand = brand,
+        _lensType = lensType,
         super(firestoreUtilData);
 
   // "name" field.
@@ -118,6 +126,20 @@ class WooOrderItemStruct extends FFFirebaseStruct {
 
   bool hasProductId() => _productId != null;
 
+  // "brand" field.
+  String? _brand;
+  String get brand => _brand ?? '';
+  set brand(String? val) => _brand = val;
+
+  bool hasBrand() => _brand != null;
+
+  // "lens_type" field.
+  String? _lensType;
+  String get lensType => _lensType ?? '';
+  set lensType(String? val) => _lensType = val;
+
+  bool hasLensType() => _lensType != null;
+
   static WooOrderItemStruct fromMap(Map<String, dynamic> data) =>
       WooOrderItemStruct(
         name: data['name'] as String?,
@@ -129,6 +151,8 @@ class WooOrderItemStruct extends FFFirebaseStruct {
         priceInclTax: data['price_incl_tax'] as String?,
         unitPriceInclTax: data['unit_price_incl_tax'] as String?,
         productId: castToType<int>(data['productId']),
+        brand: data['brand'] as String?,
+        lensType: data['lens_type'] as String?,
       );
 
   static WooOrderItemStruct? maybeFromMap(dynamic data) => data is Map
@@ -145,6 +169,8 @@ class WooOrderItemStruct extends FFFirebaseStruct {
         'price_incl_tax': _priceInclTax,
         'unit_price_incl_tax': _unitPriceInclTax,
         'productId': _productId,
+        'brand': _brand,
+        'lens_type': _lensType,
       }.withoutNulls;
 
   @override
@@ -184,6 +210,14 @@ class WooOrderItemStruct extends FFFirebaseStruct {
         'productId': serializeParam(
           _productId,
           ParamType.int,
+        ),
+        'brand': serializeParam(
+          _brand,
+          ParamType.String,
+        ),
+        'lens_type': serializeParam(
+          _lensType,
+          ParamType.String,
         ),
       }.withoutNulls;
 
@@ -234,6 +268,16 @@ class WooOrderItemStruct extends FFFirebaseStruct {
           ParamType.int,
           false,
         ),
+        brand: deserializeParam(
+          data['brand'],
+          ParamType.String,
+          false,
+        ),
+        lensType: deserializeParam(
+          data['lens_type'],
+          ParamType.String,
+          false,
+        ),
       );
 
   @override
@@ -250,7 +294,9 @@ class WooOrderItemStruct extends FFFirebaseStruct {
         returnEligible == other.returnEligible &&
         priceInclTax == other.priceInclTax &&
         unitPriceInclTax == other.unitPriceInclTax &&
-        productId == other.productId;
+        productId == other.productId &&
+        brand == other.brand &&
+        lensType == other.lensType;
   }
 
   @override
@@ -263,7 +309,9 @@ class WooOrderItemStruct extends FFFirebaseStruct {
         returnEligible,
         priceInclTax,
         unitPriceInclTax,
-        productId
+        productId,
+        brand,
+        lensType
       ]);
 }
 
@@ -277,6 +325,8 @@ WooOrderItemStruct createWooOrderItemStruct({
   String? priceInclTax,
   String? unitPriceInclTax,
   int? productId,
+  String? brand,
+  String? lensType,
   Map<String, dynamic> fieldValues = const {},
   bool clearUnsetFields = true,
   bool create = false,
@@ -292,6 +342,8 @@ WooOrderItemStruct createWooOrderItemStruct({
       priceInclTax: priceInclTax,
       unitPriceInclTax: unitPriceInclTax,
       productId: productId,
+      brand: brand,
+      lensType: lensType,
       firestoreUtilData: FirestoreUtilData(
         clearUnsetFields: clearUnsetFields,
         create: create,
