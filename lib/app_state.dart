@@ -42,6 +42,9 @@ class FFAppState extends ChangeNotifier {
       _wooCustomerEmail =
           prefs.getString('ff_wooCustomerEmail') ?? _wooCustomerEmail;
     });
+    _safeInit(() {
+      _onboardingSeen = prefs.getBool('ff_onboardingSeen') ?? _onboardingSeen;
+    });
   }
 
   void update(VoidCallback callback) {
@@ -396,6 +399,14 @@ class FFAppState extends ChangeNotifier {
   set wooCustomerEmail(String value) {
     _wooCustomerEmail = value;
     prefs.setString('ff_wooCustomerEmail', value);
+  }
+
+  /// App state onboardingSeen
+  bool _onboardingSeen = false;
+  bool get onboardingSeen => _onboardingSeen;
+  set onboardingSeen(bool value) {
+    _onboardingSeen = value;
+    prefs.setBool('ff_onboardingSeen', value);
   }
 }
 

@@ -100,7 +100,12 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
             FFRoute(
               name: SignInWidget.routeName,
               path: SignInWidget.routePath,
-              builder: (context, params) => SignInWidget(),
+              builder: (context, params) => SignInWidget(
+                redirectTo: params.getParam(
+                  'redirectTo',
+                  ParamType.String,
+                ),
+              ),
             ),
             FFRoute(
               name: OnboardingSlideshowWidget.routeName,
@@ -110,7 +115,12 @@ GoRouter createRouter(AppStateNotifier appStateNotifier) => GoRouter(
             FFRoute(
               name: OnboardingCreateAccountWidget.routeName,
               path: OnboardingCreateAccountWidget.routePath,
-              builder: (context, params) => OnboardingCreateAccountWidget(),
+              builder: (context, params) => OnboardingCreateAccountWidget(
+                email: params.getParam(
+                  'email',
+                  ParamType.String,
+                ),
+              ),
             ),
             FFRoute(
                 name: ProfileWidget.routeName,

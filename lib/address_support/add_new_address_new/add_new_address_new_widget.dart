@@ -1,4 +1,3 @@
-import '/auth/firebase_auth/auth_util.dart';
 import '/backend/api_requests/api_calls.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
@@ -110,18 +109,10 @@ class _AddNewAddressNewWidgetState extends State<AddNewAddressNewWidget> {
         logFirebaseEvent('AddNewAddressNew_update_page_state');
         _model.editWooName = !((FFAppState().profileFullName.trim()) == '')
             ? (FFAppState().profileFullName.trim())
-            : (!(((String a0) {
-                      return (a0 ?? '').trim();
-                    }(currentUserDisplayName)) ==
-                    '')
-                ? (currentUserDisplayName.trim())
-                : (widget!.address!.fullName.trim()));
+            : (widget!.address!.fullName.trim());
         safeSetState(() {});
         logFirebaseEvent('AddNewAddressNew_update_page_state');
-        _model.editWooEmail = FFAppState().wooCustomerEmail != null &&
-                FFAppState().wooCustomerEmail != ''
-            ? FFAppState().wooCustomerEmail
-            : currentUserEmail;
+        _model.editWooEmail = FFAppState().wooCustomerEmail;
         safeSetState(() {});
         logFirebaseEvent('AddNewAddressNew_custom_action');
         _model.editAddressProfileJwt = await actions.getWooJwt(
@@ -213,13 +204,95 @@ class _AddNewAddressNewWidgetState extends State<AddNewAddressNewWidget> {
             }
           }
         }
+      } else if (((FFAppState().profileFullName.trim()) == '') ||
+          ((FFAppState().profilePhoneInternational.trim()) == '')) {
+        logFirebaseEvent('AddNewAddressNew_custom_action');
+        _model.newAddressProfileJwt = await actions.getWooJwt(
+          context,
+        );
+        if ((_model.newAddressProfileJwt != null &&
+                _model.newAddressProfileJwt != '') &&
+            (_model.newAddressProfileJwt != '')) {
+          logFirebaseEvent('AddNewAddressNew_backend_call');
+          _model.newAddressProfileResponse = await WooGetProfileCall.call(
+            token: _model.newAddressProfileJwt,
+          );
+
+          if ((_model.newAddressProfileResponse?.succeeded ?? true)) {
+            if (((int a0, int a1, bool a2) {
+              return (a0 ?? 0) >= 200 && (a1 ?? 0) < 300 && a2 == true;
+            }(
+                (_model.newAddressProfileResponse?.statusCode ?? 200),
+                (_model.newAddressProfileResponse?.statusCode ?? 200),
+                WooGetProfileCall.success(
+                  (_model.newAddressProfileResponse?.jsonBody ?? ''),
+                )!))!) {
+              logFirebaseEvent('AddNewAddressNew_update_page_state');
+              _model.fetchedNewAddressName = !(((dynamic a0) {
+                        return (a0 ?? '').trim();
+                      }(WooGetProfileCall.fullName(
+                        (_model.newAddressProfileResponse?.jsonBody ?? ''),
+                      ))) ==
+                      '')
+                  ? (WooGetProfileCall.fullName(
+                      (_model.newAddressProfileResponse?.jsonBody ?? ''),
+                    ).trim())
+                  : ((dynamic a0, dynamic a1) {
+                      return '${a0 ?? ''} ${a1 ?? ''}'.trim();
+                    }(
+                      WooGetProfileCall.firstName(
+                        (_model.newAddressProfileResponse?.jsonBody ?? ''),
+                      ),
+                      WooGetProfileCall.lastName(
+                        (_model.newAddressProfileResponse?.jsonBody ?? ''),
+                      )));
+              safeSetState(() {});
+              logFirebaseEvent('AddNewAddressNew_update_page_state');
+              _model.fetchedNewAddressPhone =
+                  functions.savedIndianPhoneNumber(((dynamic a0) {
+                return a0 ?? '';
+              }(WooGetProfileCall.billingPhone(
+                (_model.newAddressProfileResponse?.jsonBody ?? ''),
+              )))!
+                      .toString());
+              safeSetState(() {});
+              if (((String a0, String a1) {
+                return (a0.trim()) == '' && a1 != '';
+              }(FFAppState().profileFullName,
+                  _model.fetchedNewAddressName!))!) {
+                logFirebaseEvent('AddNewAddressNew_update_app_state');
+                FFAppState().profileFullName = _model.fetchedNewAddressName!;
+                safeSetState(() {});
+                logFirebaseEvent('AddNewAddressNew_set_form_field');
+                safeSetState(() {
+                  _model.recipientNameInputTextController?.text =
+                      _model.fetchedNewAddressName!;
+                });
+              }
+              if (((String a0, String a1) {
+                return (a0.trim()) == '' && a1 != '';
+              }(FFAppState().profilePhoneInternational,
+                  _model.fetchedNewAddressPhone!))!) {
+                logFirebaseEvent('AddNewAddressNew_update_app_state');
+                FFAppState().profilePhoneInternational =
+                    _model.fetchedNewAddressPhone!;
+                safeSetState(() {});
+                logFirebaseEvent('AddNewAddressNew_set_form_field');
+                safeSetState(() {
+                  _model.mobileNumberInputTextController?.text =
+                      _model.fetchedNewAddressPhone!;
+                });
+              }
+            }
+          }
+        }
       }
     });
 
     _model.recipientNameInputTextController ??= TextEditingController(
         text: widget!.addressId != null && widget!.addressId != ''
             ? _model.editWooName
-            : currentUserDisplayName);
+            : FFAppState().profileFullName);
     _model.recipientNameInputFocusNode ??= FocusNode();
 
     _model.addressEmailInputTextController ??= TextEditingController(text: () {
@@ -228,7 +301,7 @@ class _AddNewAddressNewWidgetState extends State<AddNewAddressNewWidget> {
       } else if (FFAppState().wooCustomerEmail != '') {
         return FFAppState().wooCustomerEmail;
       } else {
-        return currentUserEmail;
+        return FFAppState().wooCustomerEmail;
       }
     }());
     _model.addressEmailInputFocusNode ??= FocusNode();
@@ -236,9 +309,7 @@ class _AddNewAddressNewWidgetState extends State<AddNewAddressNewWidget> {
     _model.mobileNumberInputTextController ??= TextEditingController(
         text: widget!.addressId != null && widget!.addressId != ''
             ? functions.savedIndianPhoneNumber(widget!.address!.mobile)
-            : (FFAppState().profilePhoneInternational != ''
-                ? FFAppState().profilePhoneInternational
-                : currentPhoneNumber));
+            : FFAppState().profilePhoneInternational);
     _model.mobileNumberInputFocusNode ??= FocusNode();
 
     _model.countryInputTextController ??= TextEditingController(
@@ -389,72 +460,62 @@ class _AddNewAddressNewWidgetState extends State<AddNewAddressNewWidget> {
                                         .fontStyle,
                                   ),
                             ),
-                            AuthUserStreamWidget(
-                              builder: (context) => TextFormField(
-                                controller:
-                                    _model.recipientNameInputTextController,
-                                focusNode: _model.recipientNameInputFocusNode,
-                                textCapitalization: TextCapitalization.words,
-                                obscureText: false,
-                                decoration: InputDecoration(
-                                  labelText: 'Full Name',
-                                  labelStyle: TextStyle(
-                                    color: Color(0xFF374151),
-                                  ),
-                                  hintText: 'Enter your full name',
-                                  hintStyle: TextStyle(
-                                    color: Color(0xFF6B7280),
-                                  ),
-                                  errorStyle: TextStyle(
-                                    color: FlutterFlowTheme.of(context).error,
-                                  ),
-                                  enabledBorder: OutlineInputBorder(
-                                    borderSide: BorderSide(
-                                      color: FlutterFlowTheme.of(context)
-                                          .lensBorder,
-                                      width: 1.0,
-                                    ),
-                                    borderRadius: BorderRadius.circular(12.0),
-                                  ),
-                                  focusedBorder: OutlineInputBorder(
-                                    borderSide: BorderSide(
-                                      color:
-                                          FlutterFlowTheme.of(context).lensBlue,
-                                      width: 1.0,
-                                    ),
-                                    borderRadius: BorderRadius.circular(12.0),
-                                  ),
-                                  errorBorder: OutlineInputBorder(
-                                    borderSide: BorderSide(
-                                      color: Color(0x00000000),
-                                      width: 1.0,
-                                    ),
-                                    borderRadius: BorderRadius.circular(12.0),
-                                  ),
-                                  focusedErrorBorder: OutlineInputBorder(
-                                    borderSide: BorderSide(
-                                      color: Color(0x00000000),
-                                      width: 1.0,
-                                    ),
-                                    borderRadius: BorderRadius.circular(12.0),
-                                  ),
-                                  filled: true,
-                                  fillColor: Colors.white,
-                                  contentPadding: EdgeInsets.all(14.0),
+                            TextFormField(
+                              controller:
+                                  _model.recipientNameInputTextController,
+                              focusNode: _model.recipientNameInputFocusNode,
+                              textCapitalization: TextCapitalization.words,
+                              obscureText: false,
+                              decoration: InputDecoration(
+                                labelText: 'Full Name',
+                                labelStyle: TextStyle(
+                                  color: Color(0xFF374151),
                                 ),
-                                style: FlutterFlowTheme.of(context)
-                                    .bodyMedium
-                                    .override(
-                                      font: GoogleFonts.inter(
-                                        fontWeight: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontWeight,
-                                        fontStyle: FlutterFlowTheme.of(context)
-                                            .bodyMedium
-                                            .fontStyle,
-                                      ),
-                                      color: Color(0xFF1F2937),
-                                      letterSpacing: 0.0,
+                                hintText: 'Enter your full name',
+                                hintStyle: TextStyle(
+                                  color: Color(0xFF6B7280),
+                                ),
+                                errorStyle: TextStyle(
+                                  color: FlutterFlowTheme.of(context).error,
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color:
+                                        FlutterFlowTheme.of(context).lensBorder,
+                                    width: 1.0,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12.0),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color:
+                                        FlutterFlowTheme.of(context).lensBlue,
+                                    width: 1.0,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12.0),
+                                ),
+                                errorBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color: Color(0x00000000),
+                                    width: 1.0,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12.0),
+                                ),
+                                focusedErrorBorder: OutlineInputBorder(
+                                  borderSide: BorderSide(
+                                    color: Color(0x00000000),
+                                    width: 1.0,
+                                  ),
+                                  borderRadius: BorderRadius.circular(12.0),
+                                ),
+                                filled: true,
+                                fillColor: Colors.white,
+                                contentPadding: EdgeInsets.all(14.0),
+                              ),
+                              style: FlutterFlowTheme.of(context)
+                                  .bodyMedium
+                                  .override(
+                                    font: GoogleFonts.inter(
                                       fontWeight: FlutterFlowTheme.of(context)
                                           .bodyMedium
                                           .fontWeight,
@@ -462,24 +523,31 @@ class _AddNewAddressNewWidgetState extends State<AddNewAddressNewWidget> {
                                           .bodyMedium
                                           .fontStyle,
                                     ),
-                                maxLines: null,
-                                keyboardType:
-                                    (FFKeyboardType.name).flutterValue,
-                                validator: _model
-                                    .recipientNameInputTextControllerValidator
-                                    .asValidator(context),
-                                inputFormatters: [
-                                  if (!isAndroid && !isiOS)
-                                    TextInputFormatter.withFunction(
-                                        (oldValue, newValue) {
-                                      return TextEditingValue(
-                                        selection: newValue.selection,
-                                        text: newValue.text.toCapitalization(
-                                            TextCapitalization.words),
-                                      );
-                                    }),
-                                ],
-                              ),
+                                    color: Color(0xFF1F2937),
+                                    letterSpacing: 0.0,
+                                    fontWeight: FlutterFlowTheme.of(context)
+                                        .bodyMedium
+                                        .fontWeight,
+                                    fontStyle: FlutterFlowTheme.of(context)
+                                        .bodyMedium
+                                        .fontStyle,
+                                  ),
+                              maxLines: null,
+                              keyboardType: (FFKeyboardType.name).flutterValue,
+                              validator: _model
+                                  .recipientNameInputTextControllerValidator
+                                  .asValidator(context),
+                              inputFormatters: [
+                                if (!isAndroid && !isiOS)
+                                  TextInputFormatter.withFunction(
+                                      (oldValue, newValue) {
+                                    return TextEditingValue(
+                                      selection: newValue.selection,
+                                      text: newValue.text.toCapitalization(
+                                          TextCapitalization.words),
+                                    );
+                                  }),
+                              ],
                             ),
                             TextFormField(
                               controller:
@@ -719,79 +787,67 @@ class _AddNewAddressNewWidgetState extends State<AddNewAddressNewWidget> {
                                   ),
                                 ),
                                 Expanded(
-                                  child: AuthUserStreamWidget(
-                                    builder: (context) => TextFormField(
-                                      controller: _model
-                                          .mobileNumberInputTextController,
-                                      focusNode:
-                                          _model.mobileNumberInputFocusNode,
-                                      obscureText: false,
-                                      decoration: InputDecoration(
-                                        labelText: 'Mobile Number',
-                                        labelStyle: TextStyle(
-                                          color: Color(0xFF374151),
-                                        ),
-                                        hintText: 'Enter mobile number',
-                                        hintStyle: TextStyle(
-                                          color: Color(0xFF6B7280),
-                                        ),
-                                        errorStyle: TextStyle(
-                                          color: FlutterFlowTheme.of(context)
-                                              .error,
-                                        ),
-                                        enabledBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                            color: FlutterFlowTheme.of(context)
-                                                .lensBorder,
-                                            width: 1.0,
-                                          ),
-                                          borderRadius:
-                                              BorderRadius.circular(12.0),
-                                        ),
-                                        focusedBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                            color: FlutterFlowTheme.of(context)
-                                                .lensBlue,
-                                            width: 1.0,
-                                          ),
-                                          borderRadius:
-                                              BorderRadius.circular(12.0),
-                                        ),
-                                        errorBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                            color: Color(0x00000000),
-                                            width: 1.0,
-                                          ),
-                                          borderRadius:
-                                              BorderRadius.circular(12.0),
-                                        ),
-                                        focusedErrorBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                            color: Color(0x00000000),
-                                            width: 1.0,
-                                          ),
-                                          borderRadius:
-                                              BorderRadius.circular(12.0),
-                                        ),
-                                        filled: true,
-                                        fillColor: Colors.white,
-                                        contentPadding: EdgeInsets.all(14.0),
+                                  child: TextFormField(
+                                    controller:
+                                        _model.mobileNumberInputTextController,
+                                    focusNode:
+                                        _model.mobileNumberInputFocusNode,
+                                    obscureText: false,
+                                    decoration: InputDecoration(
+                                      labelText: 'Mobile Number',
+                                      labelStyle: TextStyle(
+                                        color: Color(0xFF374151),
                                       ),
-                                      style: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .override(
-                                            font: GoogleFonts.inter(
-                                              fontWeight:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodyMedium
-                                                      .fontWeight,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodyMedium
-                                                      .fontStyle,
-                                            ),
-                                            color: Color(0xFF1F2937),
-                                            letterSpacing: 0.0,
+                                      hintText: 'Enter mobile number',
+                                      hintStyle: TextStyle(
+                                        color: Color(0xFF6B7280),
+                                      ),
+                                      errorStyle: TextStyle(
+                                        color:
+                                            FlutterFlowTheme.of(context).error,
+                                      ),
+                                      enabledBorder: OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                          color: FlutterFlowTheme.of(context)
+                                              .lensBorder,
+                                          width: 1.0,
+                                        ),
+                                        borderRadius:
+                                            BorderRadius.circular(12.0),
+                                      ),
+                                      focusedBorder: OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                          color: FlutterFlowTheme.of(context)
+                                              .lensBlue,
+                                          width: 1.0,
+                                        ),
+                                        borderRadius:
+                                            BorderRadius.circular(12.0),
+                                      ),
+                                      errorBorder: OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                          color: Color(0x00000000),
+                                          width: 1.0,
+                                        ),
+                                        borderRadius:
+                                            BorderRadius.circular(12.0),
+                                      ),
+                                      focusedErrorBorder: OutlineInputBorder(
+                                        borderSide: BorderSide(
+                                          color: Color(0x00000000),
+                                          width: 1.0,
+                                        ),
+                                        borderRadius:
+                                            BorderRadius.circular(12.0),
+                                      ),
+                                      filled: true,
+                                      fillColor: Colors.white,
+                                      contentPadding: EdgeInsets.all(14.0),
+                                    ),
+                                    style: FlutterFlowTheme.of(context)
+                                        .bodyMedium
+                                        .override(
+                                          font: GoogleFonts.inter(
                                             fontWeight:
                                                 FlutterFlowTheme.of(context)
                                                     .bodyMedium
@@ -801,13 +857,23 @@ class _AddNewAddressNewWidgetState extends State<AddNewAddressNewWidget> {
                                                     .bodyMedium
                                                     .fontStyle,
                                           ),
-                                      maxLines: null,
-                                      keyboardType:
-                                          (FFKeyboardType.phone).flutterValue,
-                                      validator: _model
-                                          .mobileNumberInputTextControllerValidator
-                                          .asValidator(context),
-                                    ),
+                                          color: Color(0xFF1F2937),
+                                          letterSpacing: 0.0,
+                                          fontWeight:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodyMedium
+                                                  .fontWeight,
+                                          fontStyle:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodyMedium
+                                                  .fontStyle,
+                                        ),
+                                    maxLines: null,
+                                    keyboardType:
+                                        (FFKeyboardType.phone).flutterValue,
+                                    validator: _model
+                                        .mobileNumberInputTextControllerValidator
+                                        .asValidator(context),
                                   ),
                                 ),
                               ].divide(SizedBox(width: 10.0)),

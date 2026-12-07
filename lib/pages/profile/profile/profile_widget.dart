@@ -1,4 +1,3 @@
-import '/auth/firebase_auth/auth_util.dart';
 import '/backend/api_requests/api_calls.dart';
 import '/backend/schema/structs/index.dart';
 import '/components/profile_header_widget.dart';
@@ -45,7 +44,7 @@ class _ProfileWidgetState extends State<ProfileWidget> {
       logFirebaseEvent('Profile_haptic_feedback');
       HapticFeedback.mediumImpact();
       logFirebaseEvent('Profile_update_page_state');
-      _model.profileEmail = currentUserEmail;
+      _model.profileEmail = FFAppState().wooCustomerEmail;
       safeSetState(() {});
       logFirebaseEvent('Profile_update_page_state');
       _model.profilePhone = FFAppState().profilePhoneInternational;
@@ -54,7 +53,8 @@ class _ProfileWidgetState extends State<ProfileWidget> {
       _model.profileToken = await actions.getWooJwt(
         context,
       );
-      if ((_model.profileToken != null && _model.profileToken != '') &&
+      if ((_model.profileEmail == '') &&
+          (_model.profileToken != null && _model.profileToken != '') &&
           (_model.profileToken != '')) {
         logFirebaseEvent('Profile_backend_call');
         _model.wooGetProfileDslRes0 = await WooGetProfileCall.call(
@@ -102,6 +102,9 @@ class _ProfileWidgetState extends State<ProfileWidget> {
               (_model.wooGetProfileDslRes0?.jsonBody ?? ''),
             ));
             safeSetState(() {});
+            logFirebaseEvent('Profile_update_app_state');
+            FFAppState().wooCustomerEmail = _model.profileEmail!;
+            safeSetState(() {});
             logFirebaseEvent('Profile_update_page_state');
             _model.profilePhone = (dynamic a0) {
               return (a0 ?? '').trim();
@@ -114,7 +117,9 @@ class _ProfileWidgetState extends State<ProfileWidget> {
             safeSetState(() {});
           }
         }
-      } else {
+      } else if ((_model.profileEmail == '') &&
+          ((_model.profileToken == null || _model.profileToken == '') ||
+              (_model.profileToken == ''))) {
         logFirebaseEvent('Profile_navigate_to');
         if (Navigator.of(context).canPop()) {
           context.pop();
@@ -991,12 +996,6 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                         context,
                                       );
                                       if (_model.jwtCleared!) {
-                                        logFirebaseEvent('Container_auth');
-                                        GoRouter.of(context).prepareAuthEvent();
-                                        await authManager.signOut();
-                                        GoRouter.of(context)
-                                            .clearRedirectLocation();
-
                                         logFirebaseEvent(
                                             'Container_update_app_state');
                                         FFAppState().profileFullName = '';
@@ -1145,13 +1144,11 @@ class _ProfileWidgetState extends State<ProfileWidget> {
                                             '';
                                         safeSetState(() {});
                                         logFirebaseEvent(
-                                            'Container_navigate_to');
-                                        if (Navigator.of(context).canPop()) {
-                                          context.pop();
-                                        }
-                                        context.pushNamedAuth(
-                                            SignInWidget.routeName,
-                                            context.mounted);
+                                            'Container_custom_action');
+                                        await actions.navigateStackTo(
+                                          context,
+                                          '/sign-in',
+                                        );
                                       } else {
                                         logFirebaseEvent(
                                             'Container_show_snack_bar');

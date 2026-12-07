@@ -1,6 +1,4 @@
-import '/auth/firebase_auth/auth_util.dart';
 import '/backend/api_requests/api_calls.dart';
-import '/backend/backend.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -11,7 +9,6 @@ import '/custom_code/actions/index.dart' as actions;
 import '/custom_code/widgets/index.dart' as custom_widgets;
 import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
-import 'package:cloud_firestore/cloud_firestore.dart' hide Type;
 import 'package:easy_debounce/easy_debounce.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -369,14 +366,14 @@ class _PersonalInformationEditPageWidgetState
                                   children: [
                                     if (_model.selectedAvatar == 'male')
                                       Icon(
-                                        Icons.face_3,
+                                        Icons.face_6,
                                         color: FlutterFlowTheme.of(context)
                                             .lensBlue,
                                         size: 64.0,
                                       ),
                                     if (_model.selectedAvatar == 'female')
                                       Icon(
-                                        Icons.face_6,
+                                        Icons.face_3,
                                         color: FlutterFlowTheme.of(context)
                                             .lensBlue,
                                         size: 64.0,
@@ -430,7 +427,7 @@ class _PersonalInformationEditPageWidgetState
                                       textBaseline: TextBaseline.alphabetic,
                                       children: [
                                         Icon(
-                                          Icons.face_3,
+                                          Icons.face_6,
                                           color: FlutterFlowTheme.of(context)
                                               .lensBlue,
                                           size: 20.0,
@@ -511,7 +508,7 @@ class _PersonalInformationEditPageWidgetState
                                       textBaseline: TextBaseline.alphabetic,
                                       children: [
                                         Icon(
-                                          Icons.face_6,
+                                          Icons.face_3,
                                           color: FlutterFlowTheme.of(context)
                                               .lensBlue,
                                           size: 20.0,
@@ -813,7 +810,6 @@ class _PersonalInformationEditPageWidgetState
                                 obscureText: false,
                                 decoration: InputDecoration(
                                   isDense: true,
-                                  labelText: 'Email Address',
                                   labelStyle: FlutterFlowTheme.of(context)
                                       .labelMedium
                                       .override(
@@ -835,7 +831,6 @@ class _PersonalInformationEditPageWidgetState
                                             .labelMedium
                                             .fontStyle,
                                       ),
-                                  hintText: 'Enter your email address',
                                   hintStyle: FlutterFlowTheme.of(context)
                                       .labelMedium
                                       .override(
@@ -1263,21 +1258,6 @@ class _PersonalInformationEditPageWidgetState
                                           .fullNameTextController.text
                                           .trim())!;
                                       safeSetState(() {});
-                                      logFirebaseEvent('Button_backend_call');
-
-                                      await currentUserReference!
-                                          .update(createUsersRecordData(
-                                        displayName: _model
-                                            .fullNameTextController.text
-                                            .trim(),
-                                        email: _model
-                                            .emailAddressTextController.text
-                                            .trim(),
-                                        phoneNumber: functions
-                                            .normalizeProfilePhone(FFAppState()
-                                                .profilePhoneInternational),
-                                        avatarChoice: _model.selectedAvatar,
-                                      ));
                                       logFirebaseEvent(
                                           'Button_update_page_state');
                                       _model.profileFullName = (dynamic a0) {

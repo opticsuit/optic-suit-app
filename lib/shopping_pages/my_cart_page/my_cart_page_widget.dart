@@ -532,14 +532,32 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                                               TextBaseline
                                                                   .alphabetic,
                                                           children: [
-                                                            Text(
-                                                              'OPTIC SUIT',
-                                                              style: FlutterFlowTheme
-                                                                      .of(context)
-                                                                  .labelSmall
-                                                                  .override(
-                                                                    font: GoogleFonts
-                                                                        .inter(
+                                                            if (functions.wooCartItemValue(
+                                                                    cartItemItem,
+                                                                    'brand') !=
+                                                                '')
+                                                              Text(
+                                                                functions.wooCartItemValue(
+                                                                    cartItemItem,
+                                                                    'brand'),
+                                                                style: FlutterFlowTheme.of(
+                                                                        context)
+                                                                    .labelSmall
+                                                                    .override(
+                                                                      font: GoogleFonts
+                                                                          .inter(
+                                                                        fontWeight: FlutterFlowTheme.of(context)
+                                                                            .labelSmall
+                                                                            .fontWeight,
+                                                                        fontStyle: FlutterFlowTheme.of(context)
+                                                                            .labelSmall
+                                                                            .fontStyle,
+                                                                      ),
+                                                                      color: FlutterFlowTheme.of(
+                                                                              context)
+                                                                          .lensMuted,
+                                                                      letterSpacing:
+                                                                          1.1,
                                                                       fontWeight: FlutterFlowTheme.of(
                                                                               context)
                                                                           .labelSmall
@@ -549,21 +567,7 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                                                           .labelSmall
                                                                           .fontStyle,
                                                                     ),
-                                                                    color: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .lensMuted,
-                                                                    letterSpacing:
-                                                                        1.1,
-                                                                    fontWeight: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .labelSmall
-                                                                        .fontWeight,
-                                                                    fontStyle: FlutterFlowTheme.of(
-                                                                            context)
-                                                                        .labelSmall
-                                                                        .fontStyle,
-                                                                  ),
-                                                            ),
+                                                              ),
                                                             Text(
                                                               functions.decodeHtml(
                                                                   getJsonField(
@@ -573,17 +577,17 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                                               maxLines: 2,
                                                               style: FlutterFlowTheme
                                                                       .of(context)
-                                                                  .titleMedium
+                                                                  .bodyMedium
                                                                   .override(
                                                                     font: GoogleFonts
                                                                         .inter(
                                                                       fontWeight: FlutterFlowTheme.of(
                                                                               context)
-                                                                          .titleMedium
+                                                                          .bodyMedium
                                                                           .fontWeight,
                                                                       fontStyle: FlutterFlowTheme.of(
                                                                               context)
-                                                                          .titleMedium
+                                                                          .bodyMedium
                                                                           .fontStyle,
                                                                     ),
                                                                     color: FlutterFlowTheme.of(
@@ -593,24 +597,30 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                                                         0.0,
                                                                     fontWeight: FlutterFlowTheme.of(
                                                                             context)
-                                                                        .titleMedium
+                                                                        .bodyMedium
                                                                         .fontWeight,
                                                                     fontStyle: FlutterFlowTheme.of(
                                                                             context)
-                                                                        .titleMedium
+                                                                        .bodyMedium
                                                                         .fontStyle,
                                                                   ),
+                                                              overflow:
+                                                                  TextOverflow
+                                                                      .ellipsis,
                                                             ),
-                                                            if ((FFAppState()
-                                                                        .selectedPrescriptionMethod !=
-                                                                    '') &&
-                                                                (functions.toInt(
-                                                                        getJsonField(
-                                                                      cartItemItem,
-                                                                      r'''$.id''',
-                                                                    )) ==
-                                                                    FFAppState()
-                                                                        .selectedLensProductId))
+                                                            if ((functions.prescriptionCartSummary(
+                                                                        cartItemItem) !=
+                                                                    '') ||
+                                                                ((FFAppState()
+                                                                            .selectedPrescriptionMethod !=
+                                                                        '') &&
+                                                                    (functions.toInt(
+                                                                            getJsonField(
+                                                                          cartItemItem,
+                                                                          r'''$.id''',
+                                                                        )) ==
+                                                                        FFAppState()
+                                                                            .selectedLensProductId)))
                                                               Column(
                                                                 mainAxisSize:
                                                                     MainAxisSize
@@ -631,292 +641,52 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                                                     'Lens: ${FFAppState().selectedLensType} - ${FFAppState().selectedLensPackage}',
                                                                     style: FlutterFlowTheme.of(
                                                                             context)
-                                                                        .labelSmall
+                                                                        .labelMedium
                                                                         .override(
                                                                           font:
                                                                               GoogleFonts.inter(
                                                                             fontWeight:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                                FlutterFlowTheme.of(context).labelMedium.fontWeight,
                                                                             fontStyle:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                                FlutterFlowTheme.of(context).labelMedium.fontStyle,
                                                                           ),
                                                                           color:
-                                                                              FlutterFlowTheme.of(context).lensMuted,
+                                                                              Color(0xFF5B6475),
                                                                           letterSpacing:
                                                                               0.0,
                                                                           fontWeight: FlutterFlowTheme.of(context)
-                                                                              .labelSmall
+                                                                              .labelMedium
                                                                               .fontWeight,
                                                                           fontStyle: FlutterFlowTheme.of(context)
-                                                                              .labelSmall
+                                                                              .labelMedium
                                                                               .fontStyle,
                                                                         ),
                                                                   ),
-                                                                  if (FFAppState()
-                                                                          .selectedPrescriptionMethod ==
-                                                                      'Enter Power')
+                                                                  if (functions
+                                                                          .prescriptionCartSummary(
+                                                                              cartItemItem) !=
+                                                                      '')
                                                                     Text(
-                                                                      'Prescription: Power entered',
+                                                                      functions
+                                                                          .prescriptionCartSummary(
+                                                                              cartItemItem),
                                                                       style: FlutterFlowTheme.of(
                                                                               context)
-                                                                          .labelSmall
+                                                                          .labelMedium
                                                                           .override(
                                                                             font:
                                                                                 GoogleFonts.inter(
-                                                                              fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
-                                                                              fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                              fontWeight: FlutterFlowTheme.of(context).labelMedium.fontWeight,
+                                                                              fontStyle: FlutterFlowTheme.of(context).labelMedium.fontStyle,
                                                                             ),
                                                                             color:
-                                                                                FlutterFlowTheme.of(context).lensMuted,
+                                                                                Color(0xFF5B6475),
                                                                             letterSpacing:
                                                                                 0.0,
                                                                             fontWeight:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                                FlutterFlowTheme.of(context).labelMedium.fontWeight,
                                                                             fontStyle:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
-                                                                          ),
-                                                                    ),
-                                                                  if ((FFAppState()
-                                                                              .selectedPrescriptionMethod ==
-                                                                          'Enter Power') &&
-                                                                      (FFAppState()
-                                                                              .selectedPrescriptionRightSphere !=
-                                                                          ''))
-                                                                    Text(
-                                                                      'Right SPH: ${FFAppState().selectedPrescriptionRightSphere}',
-                                                                      style: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .labelSmall
-                                                                          .override(
-                                                                            font:
-                                                                                GoogleFonts.inter(
-                                                                              fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
-                                                                              fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
-                                                                            ),
-                                                                            color:
-                                                                                FlutterFlowTheme.of(context).lensMuted,
-                                                                            letterSpacing:
-                                                                                0.0,
-                                                                            fontWeight:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
-                                                                            fontStyle:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
-                                                                          ),
-                                                                    ),
-                                                                  if ((FFAppState()
-                                                                              .selectedPrescriptionMethod ==
-                                                                          'Enter Power') &&
-                                                                      (FFAppState()
-                                                                              .selectedPrescriptionRightCylinder !=
-                                                                          ''))
-                                                                    Text(
-                                                                      'Right CYL: ${FFAppState().selectedPrescriptionRightCylinder}',
-                                                                      style: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .labelSmall
-                                                                          .override(
-                                                                            font:
-                                                                                GoogleFonts.inter(
-                                                                              fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
-                                                                              fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
-                                                                            ),
-                                                                            color:
-                                                                                FlutterFlowTheme.of(context).lensMuted,
-                                                                            letterSpacing:
-                                                                                0.0,
-                                                                            fontWeight:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
-                                                                            fontStyle:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
-                                                                          ),
-                                                                    ),
-                                                                  if ((FFAppState()
-                                                                              .selectedPrescriptionMethod ==
-                                                                          'Enter Power') &&
-                                                                      (FFAppState()
-                                                                              .selectedPrescriptionRightAxis !=
-                                                                          ''))
-                                                                    Text(
-                                                                      'Right Axis: ${FFAppState().selectedPrescriptionRightAxis}',
-                                                                      style: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .labelSmall
-                                                                          .override(
-                                                                            font:
-                                                                                GoogleFonts.inter(
-                                                                              fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
-                                                                              fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
-                                                                            ),
-                                                                            color:
-                                                                                FlutterFlowTheme.of(context).lensMuted,
-                                                                            letterSpacing:
-                                                                                0.0,
-                                                                            fontWeight:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
-                                                                            fontStyle:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
-                                                                          ),
-                                                                    ),
-                                                                  if ((FFAppState()
-                                                                              .selectedPrescriptionMethod ==
-                                                                          'Enter Power') &&
-                                                                      (FFAppState()
-                                                                              .selectedPrescriptionRightAdd !=
-                                                                          ''))
-                                                                    Text(
-                                                                      'Right ADD: ${FFAppState().selectedPrescriptionRightAdd}',
-                                                                      style: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .labelSmall
-                                                                          .override(
-                                                                            font:
-                                                                                GoogleFonts.inter(
-                                                                              fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
-                                                                              fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
-                                                                            ),
-                                                                            color:
-                                                                                FlutterFlowTheme.of(context).lensMuted,
-                                                                            letterSpacing:
-                                                                                0.0,
-                                                                            fontWeight:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
-                                                                            fontStyle:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
-                                                                          ),
-                                                                    ),
-                                                                  if ((FFAppState()
-                                                                              .selectedPrescriptionMethod ==
-                                                                          'Enter Power') &&
-                                                                      (FFAppState()
-                                                                              .selectedPrescriptionLeftSphere !=
-                                                                          ''))
-                                                                    Text(
-                                                                      'Left SPH: ${FFAppState().selectedPrescriptionLeftSphere}',
-                                                                      style: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .labelSmall
-                                                                          .override(
-                                                                            font:
-                                                                                GoogleFonts.inter(
-                                                                              fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
-                                                                              fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
-                                                                            ),
-                                                                            color:
-                                                                                FlutterFlowTheme.of(context).lensMuted,
-                                                                            letterSpacing:
-                                                                                0.0,
-                                                                            fontWeight:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
-                                                                            fontStyle:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
-                                                                          ),
-                                                                    ),
-                                                                  if ((FFAppState()
-                                                                              .selectedPrescriptionMethod ==
-                                                                          'Enter Power') &&
-                                                                      (FFAppState()
-                                                                              .selectedPrescriptionLeftCylinder !=
-                                                                          ''))
-                                                                    Text(
-                                                                      'Left CYL: ${FFAppState().selectedPrescriptionLeftCylinder}',
-                                                                      style: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .labelSmall
-                                                                          .override(
-                                                                            font:
-                                                                                GoogleFonts.inter(
-                                                                              fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
-                                                                              fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
-                                                                            ),
-                                                                            color:
-                                                                                FlutterFlowTheme.of(context).lensMuted,
-                                                                            letterSpacing:
-                                                                                0.0,
-                                                                            fontWeight:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
-                                                                            fontStyle:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
-                                                                          ),
-                                                                    ),
-                                                                  if ((FFAppState()
-                                                                              .selectedPrescriptionMethod ==
-                                                                          'Enter Power') &&
-                                                                      (FFAppState()
-                                                                              .selectedPrescriptionLeftAxis !=
-                                                                          ''))
-                                                                    Text(
-                                                                      'Left Axis: ${FFAppState().selectedPrescriptionLeftAxis}',
-                                                                      style: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .labelSmall
-                                                                          .override(
-                                                                            font:
-                                                                                GoogleFonts.inter(
-                                                                              fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
-                                                                              fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
-                                                                            ),
-                                                                            color:
-                                                                                FlutterFlowTheme.of(context).lensMuted,
-                                                                            letterSpacing:
-                                                                                0.0,
-                                                                            fontWeight:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
-                                                                            fontStyle:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
-                                                                          ),
-                                                                    ),
-                                                                  if ((FFAppState()
-                                                                              .selectedPrescriptionMethod ==
-                                                                          'Enter Power') &&
-                                                                      (FFAppState()
-                                                                              .selectedPrescriptionLeftAdd !=
-                                                                          ''))
-                                                                    Text(
-                                                                      'Left ADD: ${FFAppState().selectedPrescriptionLeftAdd}',
-                                                                      style: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .labelSmall
-                                                                          .override(
-                                                                            font:
-                                                                                GoogleFonts.inter(
-                                                                              fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
-                                                                              fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
-                                                                            ),
-                                                                            color:
-                                                                                FlutterFlowTheme.of(context).lensMuted,
-                                                                            letterSpacing:
-                                                                                0.0,
-                                                                            fontWeight:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
-                                                                            fontStyle:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
-                                                                          ),
-                                                                    ),
-                                                                  if ((FFAppState()
-                                                                              .selectedPrescriptionMethod ==
-                                                                          'Enter Power') &&
-                                                                      (FFAppState()
-                                                                              .selectedPrescriptionPd !=
-                                                                          ''))
-                                                                    Text(
-                                                                      'PD: ${FFAppState().selectedPrescriptionPd}',
-                                                                      style: FlutterFlowTheme.of(
-                                                                              context)
-                                                                          .labelSmall
-                                                                          .override(
-                                                                            font:
-                                                                                GoogleFonts.inter(
-                                                                              fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
-                                                                              fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
-                                                                            ),
-                                                                            color:
-                                                                                FlutterFlowTheme.of(context).lensMuted,
-                                                                            letterSpacing:
-                                                                                0.0,
-                                                                            fontWeight:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
-                                                                            fontStyle:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                                FlutterFlowTheme.of(context).labelMedium.fontStyle,
                                                                           ),
                                                                     ),
                                                                   if ((FFAppState()
@@ -973,21 +743,21 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                                                       'Prescription: Will send later',
                                                                       style: FlutterFlowTheme.of(
                                                                               context)
-                                                                          .labelSmall
+                                                                          .labelMedium
                                                                           .override(
                                                                             font:
                                                                                 GoogleFonts.inter(
-                                                                              fontWeight: FlutterFlowTheme.of(context).labelSmall.fontWeight,
-                                                                              fontStyle: FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                              fontWeight: FlutterFlowTheme.of(context).labelMedium.fontWeight,
+                                                                              fontStyle: FlutterFlowTheme.of(context).labelMedium.fontStyle,
                                                                             ),
                                                                             color:
-                                                                                FlutterFlowTheme.of(context).lensMuted,
+                                                                                Color(0xFF5B6475),
                                                                             letterSpacing:
                                                                                 0.0,
                                                                             fontWeight:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontWeight,
+                                                                                FlutterFlowTheme.of(context).labelMedium.fontWeight,
                                                                             fontStyle:
-                                                                                FlutterFlowTheme.of(context).labelSmall.fontStyle,
+                                                                                FlutterFlowTheme.of(context).labelMedium.fontStyle,
                                                                           ),
                                                                     ),
                                                                 ].divide(SizedBox(
@@ -1292,8 +1062,8 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                                                 .alphabetic,
                                                         children: [
                                                           Container(
-                                                            width: 32.0,
-                                                            height: 32.0,
+                                                            width: 36.0,
+                                                            height: 36.0,
                                                             decoration:
                                                                 BoxDecoration(
                                                               color: FlutterFlowTheme
@@ -1302,11 +1072,11 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                                               borderRadius:
                                                                   BorderRadius
                                                                       .circular(
-                                                                          8.0),
+                                                                          10.0),
                                                             ),
                                                             child:
                                                                 FlutterFlowIconButton(
-                                                              buttonSize: 32.0,
+                                                              buttonSize: 36.0,
                                                               icon: Icon(
                                                                 Icons
                                                                     .remove_rounded,
@@ -1354,38 +1124,40 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                                               ).toString()}',
                                                               style: FlutterFlowTheme
                                                                       .of(context)
-                                                                  .bodyMedium
+                                                                  .bodyLarge
                                                                   .override(
                                                                     font: GoogleFonts
                                                                         .inter(
                                                                       fontWeight: FlutterFlowTheme.of(
                                                                               context)
-                                                                          .bodyMedium
+                                                                          .bodyLarge
                                                                           .fontWeight,
                                                                       fontStyle: FlutterFlowTheme.of(
                                                                               context)
-                                                                          .bodyMedium
+                                                                          .bodyLarge
                                                                           .fontStyle,
                                                                     ),
                                                                     color: FlutterFlowTheme.of(
                                                                             context)
                                                                         .lensInk,
+                                                                    fontSize:
+                                                                        15.0,
                                                                     letterSpacing:
                                                                         0.0,
                                                                     fontWeight: FlutterFlowTheme.of(
                                                                             context)
-                                                                        .bodyMedium
+                                                                        .bodyLarge
                                                                         .fontWeight,
                                                                     fontStyle: FlutterFlowTheme.of(
                                                                             context)
-                                                                        .bodyMedium
+                                                                        .bodyLarge
                                                                         .fontStyle,
                                                                   ),
                                                             ),
                                                           ),
                                                           Container(
-                                                            width: 32.0,
-                                                            height: 32.0,
+                                                            width: 36.0,
+                                                            height: 36.0,
                                                             decoration:
                                                                 BoxDecoration(
                                                               color: FlutterFlowTheme
@@ -1394,11 +1166,11 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                                               borderRadius:
                                                                   BorderRadius
                                                                       .circular(
-                                                                          8.0),
+                                                                          10.0),
                                                             ),
                                                             child:
                                                                 FlutterFlowIconButton(
-                                                              buttonSize: 32.0,
+                                                              buttonSize: 36.0,
                                                               icon: Icon(
                                                                 Icons
                                                                     .add_rounded,
@@ -1473,19 +1245,37 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                 textBaseline: TextBaseline.alphabetic,
                                 children: [
                                   Expanded(
-                                    child: TextFormField(
-                                      controller:
-                                          _model.couponCodeInputTextController,
-                                      focusNode:
-                                          _model.couponCodeInputFocusNode,
-                                      obscureText: false,
-                                      decoration: InputDecoration(
-                                        labelText: 'Enter coupon code',
-                                        hintText: 'e.g. VISION10',
-                                        hintStyle: FlutterFlowTheme.of(context)
-                                            .labelLarge
-                                            .override(
-                                              font: GoogleFonts.inter(
+                                    child: Container(
+                                      height: 44.0,
+                                      child: TextFormField(
+                                        controller: _model
+                                            .couponCodeInputTextController,
+                                        focusNode:
+                                            _model.couponCodeInputFocusNode,
+                                        obscureText: false,
+                                        decoration: InputDecoration(
+                                          labelText: 'Enter coupon code',
+                                          hintText: 'e.g. VISION10',
+                                          hintStyle: FlutterFlowTheme.of(
+                                                  context)
+                                              .labelLarge
+                                              .override(
+                                                font: GoogleFonts.inter(
+                                                  fontWeight:
+                                                      FlutterFlowTheme.of(
+                                                              context)
+                                                          .labelLarge
+                                                          .fontWeight,
+                                                  fontStyle:
+                                                      FlutterFlowTheme.of(
+                                                              context)
+                                                          .labelLarge
+                                                          .fontStyle,
+                                                ),
+                                                color:
+                                                    FlutterFlowTheme.of(context)
+                                                        .lensMuted,
+                                                letterSpacing: 0.0,
                                                 fontWeight:
                                                     FlutterFlowTheme.of(context)
                                                         .labelLarge
@@ -1495,85 +1285,75 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                                         .labelLarge
                                                         .fontStyle,
                                               ),
+                                          enabledBorder: OutlineInputBorder(
+                                            borderSide: BorderSide(
                                               color:
                                                   FlutterFlowTheme.of(context)
-                                                      .lensMuted,
+                                                      .lensBorder,
+                                              width: 1.0,
+                                            ),
+                                            borderRadius:
+                                                BorderRadius.circular(10.0),
+                                          ),
+                                          focusedBorder: OutlineInputBorder(
+                                            borderSide: BorderSide(
+                                              color: Color(0x00000000),
+                                              width: 1.0,
+                                            ),
+                                            borderRadius:
+                                                BorderRadius.circular(10.0),
+                                          ),
+                                          errorBorder: OutlineInputBorder(
+                                            borderSide: BorderSide(
+                                              color: Color(0x00000000),
+                                              width: 1.0,
+                                            ),
+                                            borderRadius:
+                                                BorderRadius.circular(10.0),
+                                          ),
+                                          focusedErrorBorder:
+                                              OutlineInputBorder(
+                                            borderSide: BorderSide(
+                                              color: Color(0x00000000),
+                                              width: 1.0,
+                                            ),
+                                            borderRadius:
+                                                BorderRadius.circular(10.0),
+                                          ),
+                                          filled: true,
+                                          fillColor: Colors.white,
+                                          contentPadding:
+                                              EdgeInsetsDirectional.fromSTEB(
+                                                  12.0, 12.0, 12.0, 12.0),
+                                        ),
+                                        style: FlutterFlowTheme.of(context)
+                                            .bodyMedium
+                                            .override(
+                                              font: GoogleFonts.inter(
+                                                fontWeight:
+                                                    FlutterFlowTheme.of(context)
+                                                        .bodyMedium
+                                                        .fontWeight,
+                                                fontStyle:
+                                                    FlutterFlowTheme.of(context)
+                                                        .bodyMedium
+                                                        .fontStyle,
+                                              ),
                                               letterSpacing: 0.0,
                                               fontWeight:
                                                   FlutterFlowTheme.of(context)
-                                                      .labelLarge
+                                                      .bodyMedium
                                                       .fontWeight,
                                               fontStyle:
                                                   FlutterFlowTheme.of(context)
-                                                      .labelLarge
+                                                      .bodyMedium
                                                       .fontStyle,
                                             ),
-                                        enabledBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                            color: FlutterFlowTheme.of(context)
-                                                .lensBorder,
-                                            width: 1.0,
-                                          ),
-                                          borderRadius:
-                                              BorderRadius.circular(10.0),
-                                        ),
-                                        focusedBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                            color: Color(0x00000000),
-                                            width: 1.0,
-                                          ),
-                                          borderRadius:
-                                              BorderRadius.circular(10.0),
-                                        ),
-                                        errorBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                            color: Color(0x00000000),
-                                            width: 1.0,
-                                          ),
-                                          borderRadius:
-                                              BorderRadius.circular(10.0),
-                                        ),
-                                        focusedErrorBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                            color: Color(0x00000000),
-                                            width: 1.0,
-                                          ),
-                                          borderRadius:
-                                              BorderRadius.circular(10.0),
-                                        ),
-                                        filled: true,
-                                        fillColor: Colors.white,
-                                        contentPadding:
-                                            EdgeInsetsDirectional.fromSTEB(
-                                                12.0, 12.0, 12.0, 12.0),
+                                        maxLines: null,
+                                        validator: _model
+                                            .couponCodeInputTextControllerValidator
+                                            .asValidator(context),
                                       ),
-                                      style: FlutterFlowTheme.of(context)
-                                          .bodyMedium
-                                          .override(
-                                            font: GoogleFonts.inter(
-                                              fontWeight:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodyMedium
-                                                      .fontWeight,
-                                              fontStyle:
-                                                  FlutterFlowTheme.of(context)
-                                                      .bodyMedium
-                                                      .fontStyle,
-                                            ),
-                                            letterSpacing: 0.0,
-                                            fontWeight:
-                                                FlutterFlowTheme.of(context)
-                                                    .bodyMedium
-                                                    .fontWeight,
-                                            fontStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .bodyMedium
-                                                    .fontStyle,
-                                          ),
-                                      maxLines: null,
-                                      validator: _model
-                                          .couponCodeInputTextControllerValidator
-                                          .asValidator(context),
                                     ),
                                   ),
                                   FFButtonWidget(
@@ -1583,14 +1363,13 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                                     text: 'Apply',
                                     options: FFButtonOptions(
                                       width: 88.0,
-                                      height: 48.0,
+                                      height: 44.0,
                                       padding: EdgeInsetsDirectional.fromSTEB(
                                           0.0, 0.0, 0.0, 0.0),
                                       iconPadding:
                                           EdgeInsetsDirectional.fromSTEB(
                                               0.0, 0.0, 0.0, 0.0),
-                                      color:
-                                          FlutterFlowTheme.of(context).lensInk,
+                                      color: Color(0xFF1E3A8A),
                                       textStyle: TextStyle(
                                         color: Colors.white,
                                       ),
@@ -2026,16 +1805,18 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                             logFirebaseEvent('Button_update_page_state');
                             _model.checkingCheckoutAddress = false;
                             safeSetState(() {});
-                            logFirebaseEvent('Button_show_snack_bar');
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Sign in to check your delivery address.',
-                                  style: TextStyle(),
+                            logFirebaseEvent('Button_navigate_to');
+
+                            context.pushNamed(
+                              SignInWidget.routeName,
+                              queryParameters: {
+                                'redirectTo': serializeParam(
+                                  'Chekout',
+                                  ParamType.String,
                                 ),
-                                duration: Duration(milliseconds: 4000),
-                              ),
+                              }.withoutNulls,
                             );
+
                             if (_shouldSetState) safeSetState(() {});
                             return;
                           }
@@ -2104,16 +1885,6 @@ class _MyCartPageWidgetState extends State<MyCartPageWidget> {
                               logFirebaseEvent('Button_update_page_state');
                               _model.checkingCheckoutAddress = false;
                               safeSetState(() {});
-                              logFirebaseEvent('Button_show_snack_bar');
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Please add your delivery address before proceeding to checkout.',
-                                    style: TextStyle(),
-                                  ),
-                                  duration: Duration(milliseconds: 4000),
-                                ),
-                              );
                               logFirebaseEvent('Button_navigate_to');
 
                               context.pushNamed(

@@ -17,7 +17,12 @@ import 'onboarding_create_account_model.dart';
 export 'onboarding_create_account_model.dart';
 
 class OnboardingCreateAccountWidget extends StatefulWidget {
-  const OnboardingCreateAccountWidget({super.key});
+  const OnboardingCreateAccountWidget({
+    super.key,
+    this.email,
+  });
+
+  final String? email;
 
   static String routeName = 'Onboarding_CreateAccount';
   static String routePath = 'create-account';
@@ -46,7 +51,6 @@ class _OnboardingCreateAccountWidgetState
       logFirebaseEvent('Onboarding_CreateAccount_clear_text_fiel');
       safeSetState(() {
         _model.fullNameTextController?.clear();
-        _model.emailAddressTextController?.clear();
         _model.passwordTextController?.clear();
       });
     });
@@ -54,7 +58,8 @@ class _OnboardingCreateAccountWidgetState
     _model.fullNameTextController ??= TextEditingController();
     _model.fullNameFocusNode ??= FocusNode();
 
-    _model.emailAddressTextController ??= TextEditingController();
+    _model.emailAddressTextController ??=
+        TextEditingController(text: widget!.email);
     _model.emailAddressFocusNode ??= FocusNode();
 
     _model.passwordTextController ??= TextEditingController();
@@ -62,7 +67,6 @@ class _OnboardingCreateAccountWidgetState
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {
           _model.fullNameTextController?.text = '';
-          _model.emailAddressTextController?.text = '';
           _model.passwordTextController?.text = '';
         }));
   }
@@ -434,9 +438,13 @@ class _OnboardingCreateAccountWidgetState
                                       .secondaryBackground,
                                   suffixIcon: InkWell(
                                     onTap: () async {
-                                      safeSetState(() =>
-                                          _model.passwordVisibility =
-                                              !_model.passwordVisibility);
+                                      await ffTogglePasswordVisibility(
+                                        _model.passwordFocusNode,
+                                        _model.passwordTextController,
+                                        () => safeSetState(() =>
+                                            _model.passwordVisibility =
+                                                !_model.passwordVisibility),
+                                      );
                                     },
                                     focusNode: _model
                                         .passwordPasswordVisibilityFocusNode

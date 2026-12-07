@@ -37,6 +37,7 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
   void initState() {
     super.initState();
     _model = createModel(context, () => ChekoutModel());
+    _model.setOnUpdate(onUpdate: () => safeSetState(() {}));
 
     logFirebaseEvent('screen_view', parameters: {'screen_name': 'Chekout'});
     // On page load action.
@@ -281,6 +282,15 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
             .toList()
             .cast<dynamic>();
         safeSetState(() {});
+        logFirebaseEvent('Chekout_update_page_state');
+        _model.onlinePaymentRequired = functions.wooCartRequiresOnlinePayment(
+            _model.cartItems.toList(), FFAppState().selectedLensProductId);
+        safeSetState(() {});
+        if (_model.onlinePaymentRequired!) {
+          logFirebaseEvent('Chekout_update_page_state');
+          _model.selectedPaymentMethod = 'razorpay';
+          safeSetState(() {});
+        }
         logFirebaseEvent('Chekout_update_page_state');
         _model.cartSubtotal = functions.wooCartMajorItemsIncludingTax(
             (_model.checkoutCart?.jsonBody ?? ''));
@@ -1025,6 +1035,9 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
                             FFButtonWidget(
                               onPressed: () async {
                                 logFirebaseEvent('CHEKOUT_PAGE_Button_ON_TAP');
+                                if (_model.onlinePaymentRequired!) {
+                                  return;
+                                }
                                 logFirebaseEvent('Button_navigate_to');
                                 if (Navigator.of(context).canPop()) {
                                   context.pop();
@@ -2423,183 +2436,195 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
                                       .fontStyle,
                                 ),
                           ),
-                          InkWell(
-                            splashColor: Colors.transparent,
-                            focusColor: Colors.transparent,
-                            hoverColor: Colors.transparent,
-                            highlightColor: Colors.transparent,
-                            onTap: () async {
-                              logFirebaseEvent('CHEKOUT_PAGE_Container_ON_TAP');
-                              logFirebaseEvent('Container_update_page_state');
-                              _model.selectedPaymentMethod = 'cod';
-                              safeSetState(() {});
-                              logFirebaseEvent('Container_update_page_state');
-                              _model.loadingTotals = false;
-                              safeSetState(() {});
-                              logFirebaseEvent('Container_update_page_state');
-                              _model.totalsLoaded = true;
-                              safeSetState(() {});
-                              logFirebaseEvent('Container_update_page_state');
-                              _model.cartTotal =
-                                  functions.checkoutPayableMinorUnits(
-                                      _model.cartSubtotal,
-                                      _model.cartShipping,
-                                      _model.cartDiscount,
-                                      _model.cartCodCharge,
-                                      true);
-                              safeSetState(() {});
-                            },
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: _model.selectedPaymentMethod == 'cod'
-                                    ? Color(0xFFF1F5FF)
-                                    : Colors.white,
-                                borderRadius: BorderRadius.circular(14.0),
-                                border: Border.all(
-                                  color: FlutterFlowTheme.of(context).lensBlue,
-                                  width: 1.0,
+                          if (!_model.onlinePaymentRequired!)
+                            InkWell(
+                              splashColor: Colors.transparent,
+                              focusColor: Colors.transparent,
+                              hoverColor: Colors.transparent,
+                              highlightColor: Colors.transparent,
+                              onTap: () async {
+                                logFirebaseEvent(
+                                    'CHEKOUT_PAGE_Container_ON_TAP');
+                                if (_model.onlinePaymentRequired!) {
+                                  return;
+                                }
+                                logFirebaseEvent('Container_update_page_state');
+                                _model.selectedPaymentMethod = 'cod';
+                                safeSetState(() {});
+                                logFirebaseEvent('Container_update_page_state');
+                                _model.loadingTotals = false;
+                                safeSetState(() {});
+                                logFirebaseEvent('Container_update_page_state');
+                                _model.totalsLoaded = true;
+                                safeSetState(() {});
+                                logFirebaseEvent('Container_update_page_state');
+                                _model.cartTotal =
+                                    functions.checkoutPayableMinorUnits(
+                                        _model.cartSubtotal,
+                                        _model.cartShipping,
+                                        _model.cartDiscount,
+                                        _model.cartCodCharge,
+                                        true);
+                                safeSetState(() {});
+                              },
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: _model.selectedPaymentMethod == 'cod'
+                                      ? Color(0xFFF1F5FF)
+                                      : Colors.white,
+                                  borderRadius: BorderRadius.circular(14.0),
+                                  border: Border.all(
+                                    color:
+                                        FlutterFlowTheme.of(context).lensBlue,
+                                    width: 1.0,
+                                  ),
                                 ),
-                              ),
-                              child: Padding(
-                                padding: EdgeInsets.all(16.0),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.max,
-                                  mainAxisAlignment:
-                                      (FFMainAxisAlignment.start).flutterValue,
-                                  crossAxisAlignment:
-                                      (FFCrossAxisAlignment.center)
-                                          .flutterValue,
-                                  textBaseline: TextBaseline.alphabetic,
-                                  children: [
-                                    Container(
-                                      width: 44.0,
-                                      height: 44.0,
-                                      decoration: BoxDecoration(
-                                        color: Color(0xFFEAF0FF),
-                                        borderRadius:
-                                            BorderRadius.circular(10.0),
-                                      ),
-                                      alignment: AlignmentDirectional(0.0, 0.0),
-                                      child: Icon(
-                                        Icons.payments_outlined,
-                                        color: FlutterFlowTheme.of(context)
-                                            .lensBlue,
-                                        size: 24.0,
-                                      ),
-                                    ),
-                                    Expanded(
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.max,
-                                        mainAxisAlignment:
-                                            (FFMainAxisAlignment.start)
-                                                .flutterValue,
-                                        crossAxisAlignment:
-                                            (FFCrossAxisAlignment.start)
-                                                .flutterValue,
-                                        textBaseline: TextBaseline.alphabetic,
-                                        children: [
-                                          Text(
-                                            'Cash on Delivery (COD)',
-                                            style: FlutterFlowTheme.of(context)
-                                                .bodyMedium
-                                                .override(
-                                                  font: GoogleFonts.inter(
-                                                    fontWeight:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodyMedium
-                                                            .fontWeight,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .bodyMedium
-                                                            .fontStyle,
-                                                  ),
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .lensInk,
-                                                  letterSpacing: 0.0,
-                                                  fontWeight:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodyMedium
-                                                          .fontWeight,
-                                                  fontStyle:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .bodyMedium
-                                                          .fontStyle,
-                                                ),
-                                          ),
-                                          Text(
-                                            'Pay when your order is delivered.',
-                                            style: FlutterFlowTheme.of(context)
-                                                .labelSmall
-                                                .override(
-                                                  font: GoogleFonts.inter(
-                                                    fontWeight:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .labelSmall
-                                                            .fontWeight,
-                                                    fontStyle:
-                                                        FlutterFlowTheme.of(
-                                                                context)
-                                                            .labelSmall
-                                                            .fontStyle,
-                                                  ),
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .checkoutMuted,
-                                                  letterSpacing: 0.0,
-                                                  fontWeight:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .labelSmall
-                                                          .fontWeight,
-                                                  fontStyle:
-                                                      FlutterFlowTheme.of(
-                                                              context)
-                                                          .labelSmall
-                                                          .fontStyle,
-                                                ),
-                                          ),
-                                        ].divide(SizedBox(height: 4.0)),
-                                      ),
-                                    ),
-                                    Container(
-                                      width: 24.0,
-                                      height: 24.0,
-                                      child: Stack(
+                                child: Padding(
+                                  padding: EdgeInsets.all(16.0),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.max,
+                                    mainAxisAlignment:
+                                        (FFMainAxisAlignment.start)
+                                            .flutterValue,
+                                    crossAxisAlignment:
+                                        (FFCrossAxisAlignment.center)
+                                            .flutterValue,
+                                    textBaseline: TextBaseline.alphabetic,
+                                    children: [
+                                      Container(
+                                        width: 44.0,
+                                        height: 44.0,
+                                        decoration: BoxDecoration(
+                                          color: Color(0xFFEAF0FF),
+                                          borderRadius:
+                                              BorderRadius.circular(10.0),
+                                        ),
                                         alignment:
                                             AlignmentDirectional(0.0, 0.0),
-                                        children: [
-                                          if (_model.selectedPaymentMethod ==
-                                              'cod')
-                                            Icon(
-                                              Icons.radio_button_checked,
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .lensBlue,
-                                              size: 24.0,
-                                            ),
-                                          if (_model.selectedPaymentMethod !=
-                                              'cod')
-                                            Icon(
-                                              Icons.radio_button_unchecked,
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .checkoutMuted,
-                                              size: 24.0,
-                                            ),
-                                        ],
+                                        child: Icon(
+                                          Icons.payments_outlined,
+                                          color: FlutterFlowTheme.of(context)
+                                              .lensBlue,
+                                          size: 24.0,
+                                        ),
                                       ),
-                                    ),
-                                  ].divide(SizedBox(width: 12.0)),
+                                      Expanded(
+                                        child: Column(
+                                          mainAxisSize: MainAxisSize.max,
+                                          mainAxisAlignment:
+                                              (FFMainAxisAlignment.start)
+                                                  .flutterValue,
+                                          crossAxisAlignment:
+                                              (FFCrossAxisAlignment.start)
+                                                  .flutterValue,
+                                          textBaseline: TextBaseline.alphabetic,
+                                          children: [
+                                            Text(
+                                              'Cash on Delivery (COD)',
+                                              style:
+                                                  FlutterFlowTheme.of(context)
+                                                      .bodyMedium
+                                                      .override(
+                                                        font: GoogleFonts.inter(
+                                                          fontWeight:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .bodyMedium
+                                                                  .fontWeight,
+                                                          fontStyle:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .bodyMedium
+                                                                  .fontStyle,
+                                                        ),
+                                                        color:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .lensInk,
+                                                        letterSpacing: 0.0,
+                                                        fontWeight:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .bodyMedium
+                                                                .fontWeight,
+                                                        fontStyle:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .bodyMedium
+                                                                .fontStyle,
+                                                      ),
+                                            ),
+                                            Text(
+                                              'Pay when your order is delivered.',
+                                              style:
+                                                  FlutterFlowTheme.of(context)
+                                                      .labelSmall
+                                                      .override(
+                                                        font: GoogleFonts.inter(
+                                                          fontWeight:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .labelSmall
+                                                                  .fontWeight,
+                                                          fontStyle:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .labelSmall
+                                                                  .fontStyle,
+                                                        ),
+                                                        color:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .checkoutMuted,
+                                                        letterSpacing: 0.0,
+                                                        fontWeight:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .labelSmall
+                                                                .fontWeight,
+                                                        fontStyle:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .labelSmall
+                                                                .fontStyle,
+                                                      ),
+                                            ),
+                                          ].divide(SizedBox(height: 4.0)),
+                                        ),
+                                      ),
+                                      Container(
+                                        width: 24.0,
+                                        height: 24.0,
+                                        child: Stack(
+                                          alignment:
+                                              AlignmentDirectional(0.0, 0.0),
+                                          children: [
+                                            if (_model.selectedPaymentMethod ==
+                                                'cod')
+                                              Icon(
+                                                Icons.radio_button_checked,
+                                                color:
+                                                    FlutterFlowTheme.of(context)
+                                                        .lensBlue,
+                                                size: 24.0,
+                                              ),
+                                            if (_model.selectedPaymentMethod !=
+                                                'cod')
+                                              Icon(
+                                                Icons.radio_button_unchecked,
+                                                color:
+                                                    FlutterFlowTheme.of(context)
+                                                        .checkoutMuted,
+                                                size: 24.0,
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                    ].divide(SizedBox(width: 12.0)),
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
                           InkWell(
                             splashColor: Colors.transparent,
                             focusColor: Colors.transparent,
@@ -2800,33 +2825,33 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
                               ),
                             ),
                           ),
-                          if (_model.selectedPaymentMethod == 'razorpay')
-                            Text(
-                              'Razorpay checkout is not available yet. Secure payment services are not configured.',
-                              style: FlutterFlowTheme.of(context)
-                                  .labelSmall
-                                  .override(
-                                    font: GoogleFonts.inter(
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .labelSmall
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .labelSmall
-                                          .fontStyle,
-                                    ),
-                                    color: FlutterFlowTheme.of(context)
-                                        .checkoutMuted,
-                                    letterSpacing: 0.0,
-                                    fontWeight: FlutterFlowTheme.of(context)
-                                        .labelSmall
-                                        .fontWeight,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .labelSmall
-                                        .fontStyle,
-                                  ),
-                            ),
                         ].divide(SizedBox(height: 12.0)),
                       ),
+                      if (_model.onlinePaymentRequired ?? true)
+                        Text(
+                          'Frame + Lens and contact lens orders must be paid online.',
+                          style: FlutterFlowTheme.of(context)
+                              .bodySmall
+                              .override(
+                                font: GoogleFonts.inter(
+                                  fontWeight: FlutterFlowTheme.of(context)
+                                      .bodySmall
+                                      .fontWeight,
+                                  fontStyle: FlutterFlowTheme.of(context)
+                                      .bodySmall
+                                      .fontStyle,
+                                ),
+                                color:
+                                    FlutterFlowTheme.of(context).checkoutMuted,
+                                letterSpacing: 0.0,
+                                fontWeight: FlutterFlowTheme.of(context)
+                                    .bodySmall
+                                    .fontWeight,
+                                fontStyle: FlutterFlowTheme.of(context)
+                                    .bodySmall
+                                    .fontStyle,
+                              ),
+                        ),
                     ].divide(SizedBox(height: 24.0)),
                   ),
                 ),
@@ -3123,7 +3148,9 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
                                     .fontStyle,
                               ),
                         ),
-                      if (_model.selectedPaymentMethod == 'razorpay')
+                      if ((_model.selectedPaymentMethod == 'razorpay') &&
+                          !_model.waitingForPayment! &&
+                          !_model.paymentNotCompleted!)
                         FFButtonWidget(
                           onPressed: (_model.loadingCart! ||
                                   _model.cartFailed! ||
@@ -3135,18 +3162,216 @@ class _ChekoutWidgetState extends State<ChekoutWidget> {
                               : () async {
                                   logFirebaseEvent(
                                       'CHEKOUT_PAGE_Button_ON_TAP');
-                                  logFirebaseEvent('Button_show_snack_bar');
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        'Razorpay payments are not available yet. No payment was started.',
-                                        style: TextStyle(),
-                                      ),
-                                      duration: Duration(milliseconds: 4000),
-                                    ),
+                                  var _shouldSetState = false;
+                                  if (_model.placingOrder! ||
+                                      !_model.hasShippingAddress! ||
+                                      (_model.customerEmail == '')) {
+                                    if (_shouldSetState) safeSetState(() {});
+                                    return;
+                                  }
+                                  logFirebaseEvent('Button_update_page_state');
+                                  _model.placingOrder = true;
+                                  safeSetState(() {});
+                                  logFirebaseEvent('Button_update_page_state');
+                                  _model.checkoutTotalSnapshot =
+                                      _model.cartTotal;
+                                  safeSetState(() {});
+                                  logFirebaseEvent('Button_custom_action');
+                                  _model.onlineCheckoutResult =
+                                      await actions.wooPlaceOnlineOrder(
+                                    context,
+                                    _model.deliveryName!,
+                                    _model.customerEmail!,
+                                    _model.deliveryPhone!,
+                                    _model.deliveryStreet!,
+                                    _model.deliveryAddress2!,
+                                    _model.deliveryCity!,
+                                    _model.deliveryState!,
+                                    _model.deliveryPostcode!,
+                                    _model.deliveryCountryCode!,
                                   );
+                                  _shouldSetState = true;
+                                  logFirebaseEvent('Button_update_page_state');
+                                  _model.placingOrder = false;
+                                  safeSetState(() {});
+                                  logFirebaseEvent('Button_update_page_state');
+                                  _model.onlineOrderResponse =
+                                      _model.onlineCheckoutResult;
+                                  safeSetState(() {});
+                                  if (functions.wooCodOrderSucceeded(
+                                      _model.onlineOrderResponse!)) {
+                                    logFirebaseEvent(
+                                        'Button_update_page_state');
+                                    _model.onlineOrderId =
+                                        functions.wooOnlineOrderValue(
+                                            _model.onlineOrderResponse!,
+                                            'order_id');
+                                    safeSetState(() {});
+                                    logFirebaseEvent(
+                                        'Button_update_page_state');
+                                    _model.onlineRedirectUrl =
+                                        functions.wooOnlineOrderValue(
+                                            _model.onlineOrderResponse!,
+                                            'redirect_url');
+                                    safeSetState(() {});
+                                    logFirebaseEvent('Button_action_block');
+                                    await _model.openOnlinePayment(context);
+                                  } else {
+                                    logFirebaseEvent(
+                                        'Button_update_page_state');
+                                    _model.checkoutFailureMessage =
+                                        functions.wooOnlineOrderValue(
+                                            _model.onlineOrderResponse!,
+                                            'message');
+                                    safeSetState(() {});
+                                  }
+
+                                  if (_shouldSetState) safeSetState(() {});
                                 },
                           text: 'Pay Now',
+                          options: FFButtonOptions(
+                            width: double.infinity,
+                            height: 54.0,
+                            padding: EdgeInsetsDirectional.fromSTEB(
+                                0.0, 0.0, 0.0, 0.0),
+                            iconPadding: EdgeInsetsDirectional.fromSTEB(
+                                0.0, 0.0, 0.0, 0.0),
+                            color: FlutterFlowTheme.of(context).lensBlue,
+                            textStyle: TextStyle(
+                              color: Colors.white,
+                            ),
+                            borderRadius: BorderRadius.circular(14.0),
+                          ),
+                        ),
+                      if ((_model.selectedPaymentMethod == 'razorpay') &&
+                          _model.placingOrder!)
+                        FFButtonWidget(
+                          onPressed: true
+                              ? null
+                              : () {
+                                  print('Button pressed ...');
+                                },
+                          text: 'Opening payment...',
+                          options: FFButtonOptions(
+                            width: double.infinity,
+                            height: 54.0,
+                            padding: EdgeInsetsDirectional.fromSTEB(
+                                0.0, 0.0, 0.0, 0.0),
+                            iconPadding: EdgeInsetsDirectional.fromSTEB(
+                                0.0, 0.0, 0.0, 0.0),
+                            color: FlutterFlowTheme.of(context).lensBlue,
+                            textStyle: TextStyle(
+                              color: Colors.white,
+                            ),
+                            borderRadius: BorderRadius.circular(14.0),
+                          ),
+                        ),
+                      if (_model.paymentNotCompleted ?? true)
+                        Text(
+                          'Payment not completed. You can try again.',
+                          style: FlutterFlowTheme.of(context)
+                              .bodyMedium
+                              .override(
+                                font: GoogleFonts.inter(
+                                  fontWeight: FlutterFlowTheme.of(context)
+                                      .bodyMedium
+                                      .fontWeight,
+                                  fontStyle: FlutterFlowTheme.of(context)
+                                      .bodyMedium
+                                      .fontStyle,
+                                ),
+                                color:
+                                    FlutterFlowTheme.of(context).checkoutError,
+                                letterSpacing: 0.0,
+                                fontWeight: FlutterFlowTheme.of(context)
+                                    .bodyMedium
+                                    .fontWeight,
+                                fontStyle: FlutterFlowTheme.of(context)
+                                    .bodyMedium
+                                    .fontStyle,
+                              ),
+                        ),
+                      if (_model.waitingForPayment ?? true)
+                        Text(
+                          'Waiting for payment…',
+                          style: FlutterFlowTheme.of(context)
+                              .bodyMedium
+                              .override(
+                                font: GoogleFonts.inter(
+                                  fontWeight: FlutterFlowTheme.of(context)
+                                      .bodyMedium
+                                      .fontWeight,
+                                  fontStyle: FlutterFlowTheme.of(context)
+                                      .bodyMedium
+                                      .fontStyle,
+                                ),
+                                color:
+                                    FlutterFlowTheme.of(context).checkoutNavy,
+                                letterSpacing: 0.0,
+                                fontWeight: FlutterFlowTheme.of(context)
+                                    .bodyMedium
+                                    .fontWeight,
+                                fontStyle: FlutterFlowTheme.of(context)
+                                    .bodyMedium
+                                    .fontStyle,
+                              ),
+                        ),
+                      if (_model.waitingForPayment ?? true)
+                        FFButtonWidget(
+                          onPressed: _model.verifyingPayment!
+                              ? null
+                              : () async {
+                                  logFirebaseEvent(
+                                      'CHEKOUT_PAGE_Button_ON_TAP');
+                                  logFirebaseEvent('Button_action_block');
+                                  await _model.verifyOnlinePayment(context);
+                                },
+                          text: 'I have completed the payment',
+                          options: FFButtonOptions(
+                            width: double.infinity,
+                            height: 54.0,
+                            padding: EdgeInsetsDirectional.fromSTEB(
+                                0.0, 0.0, 0.0, 0.0),
+                            iconPadding: EdgeInsetsDirectional.fromSTEB(
+                                0.0, 0.0, 0.0, 0.0),
+                            color: FlutterFlowTheme.of(context).lensBlue,
+                            textStyle: TextStyle(
+                              color: Colors.white,
+                            ),
+                            borderRadius: BorderRadius.circular(14.0),
+                          ),
+                        ),
+                      if (_model.waitingForPayment ?? true)
+                        FFButtonWidget(
+                          onPressed: () async {
+                            logFirebaseEvent('CHEKOUT_PAGE_Button_ON_TAP');
+                            logFirebaseEvent('Button_update_page_state');
+                            _model.waitingForPayment = false;
+                            safeSetState(() {});
+                          },
+                          text: 'Cancel',
+                          options: FFButtonOptions(
+                            width: double.infinity,
+                            height: 48.0,
+                            padding: EdgeInsetsDirectional.fromSTEB(
+                                0.0, 0.0, 0.0, 0.0),
+                            iconPadding: EdgeInsetsDirectional.fromSTEB(
+                                0.0, 0.0, 0.0, 0.0),
+                            color: Colors.white,
+                            textStyle: TextStyle(
+                              color: FlutterFlowTheme.of(context).lensBlue,
+                            ),
+                            borderRadius: BorderRadius.circular(14.0),
+                          ),
+                        ),
+                      if (_model.paymentNotCompleted ?? true)
+                        FFButtonWidget(
+                          onPressed: () async {
+                            logFirebaseEvent('CHEKOUT_PAGE_Button_ON_TAP');
+                            logFirebaseEvent('Button_action_block');
+                            await _model.openOnlinePayment(context);
+                          },
+                          text: 'Pay again',
                           options: FFButtonOptions(
                             width: double.infinity,
                             height: 54.0,

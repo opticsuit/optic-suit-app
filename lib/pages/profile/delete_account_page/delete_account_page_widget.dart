@@ -1,3 +1,4 @@
+import '/components/confirm_delete_account/confirm_delete_account_widget.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
 import '/flutter_flow/flutter_flow_drop_down.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
@@ -6,7 +7,9 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import '/flutter_flow/form_field_controller.dart';
 import 'dart:ui';
+import '/custom_code/actions/index.dart' as actions;
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'delete_account_page_model.dart';
@@ -35,6 +38,20 @@ class _DeleteAccountPageWidgetState extends State<DeleteAccountPageWidget> {
 
     logFirebaseEvent('screen_view',
         parameters: {'screen_name': 'DeleteAccountPage'});
+    // On page load action.
+    SchedulerBinding.instance.addPostFrameCallback((_) async {
+      logFirebaseEvent('DELETE_ACCOUNT_DeleteAccountPage_ON_INIT');
+      logFirebaseEvent('DeleteAccountPage_custom_action');
+      _model.deleteAccountJwt = await actions.getWooJwt(
+        context,
+      );
+      logFirebaseEvent('DeleteAccountPage_update_page_state');
+      _model.loggedIn =
+          (_model.deleteAccountJwt != null && _model.deleteAccountJwt != '') &&
+              (_model.deleteAccountJwt != '');
+      safeSetState(() {});
+    });
+
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
   }
 
@@ -466,21 +483,46 @@ class _DeleteAccountPageWidgetState extends State<DeleteAccountPageWidget> {
                         (FFCrossAxisAlignment.center).flutterValue,
                     textBaseline: TextBaseline.alphabetic,
                     children: [
-                      FFButtonWidget(
-                        onPressed: () {
-                          print('Button pressed ...');
-                        },
-                        text: 'Delete My Account',
-                        options: FFButtonOptions(
-                          width: double.infinity,
-                          height: 52.0,
-                          padding: EdgeInsetsDirectional.fromSTEB(
-                              0.0, 0.0, 0.0, 0.0),
-                          iconPadding: EdgeInsetsDirectional.fromSTEB(
-                              0.0, 0.0, 0.0, 0.0),
-                          color: Color(0xFFDC3545),
-                          textStyle:
-                              FlutterFlowTheme.of(context).titleSmall.override(
+                      if (_model.loggedIn ?? true)
+                        Builder(
+                          builder: (context) => FFButtonWidget(
+                            onPressed: () async {
+                              logFirebaseEvent(
+                                  'DELETE_ACCOUNT_PAGE_PAGE_Button_ON_TAP');
+                              logFirebaseEvent('Button_alert_dialog');
+                              await showDialog(
+                                context: context,
+                                builder: (dialogContext) {
+                                  return Dialog(
+                                    elevation: 0,
+                                    insetPadding: EdgeInsets.zero,
+                                    backgroundColor: Colors.transparent,
+                                    alignment: AlignmentDirectional(0.0, 0.0)
+                                        .resolve(Directionality.of(context)),
+                                    child: GestureDetector(
+                                      onTap: () {
+                                        FocusScope.of(dialogContext).unfocus();
+                                        FocusManager.instance.primaryFocus
+                                            ?.unfocus();
+                                      },
+                                      child: ConfirmDeleteAccountWidget(),
+                                    ),
+                                  );
+                                },
+                              );
+                            },
+                            text: 'Delete My Account',
+                            options: FFButtonOptions(
+                              width: double.infinity,
+                              height: 52.0,
+                              padding: EdgeInsetsDirectional.fromSTEB(
+                                  0.0, 0.0, 0.0, 0.0),
+                              iconPadding: EdgeInsetsDirectional.fromSTEB(
+                                  0.0, 0.0, 0.0, 0.0),
+                              color: Color(0xFFDC2626),
+                              textStyle: FlutterFlowTheme.of(context)
+                                  .titleSmall
+                                  .override(
                                     font: GoogleFonts.poppins(
                                       fontWeight: FlutterFlowTheme.of(context)
                                           .titleSmall
@@ -498,10 +540,34 @@ class _DeleteAccountPageWidgetState extends State<DeleteAccountPageWidget> {
                                         .titleSmall
                                         .fontStyle,
                                   ),
-                          elevation: 0.0,
-                          borderRadius: BorderRadius.circular(12.0),
+                              elevation: 0.0,
+                              borderRadius: BorderRadius.circular(12.0),
+                            ),
+                          ),
                         ),
-                      ),
+                      if (!_model.loggedIn!)
+                        Text(
+                          'Please log in to delete your account.',
+                          style:
+                              FlutterFlowTheme.of(context).bodyMedium.override(
+                                    font: GoogleFonts.inter(
+                                      fontWeight: FlutterFlowTheme.of(context)
+                                          .bodyMedium
+                                          .fontWeight,
+                                      fontStyle: FlutterFlowTheme.of(context)
+                                          .bodyMedium
+                                          .fontStyle,
+                                    ),
+                                    color: Color(0xFF6B7280),
+                                    letterSpacing: 0.0,
+                                    fontWeight: FlutterFlowTheme.of(context)
+                                        .bodyMedium
+                                        .fontWeight,
+                                    fontStyle: FlutterFlowTheme.of(context)
+                                        .bodyMedium
+                                        .fontStyle,
+                                  ),
+                        ),
                       FFButtonWidget(
                         onPressed: () async {
                           logFirebaseEvent(

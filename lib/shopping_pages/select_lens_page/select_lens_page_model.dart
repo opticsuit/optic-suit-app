@@ -1,11 +1,9 @@
 import '/backend/api_requests/api_calls.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
-import '/flutter_flow/flutter_flow_drop_down.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
-import '/flutter_flow/form_field_controller.dart';
 import '/flutter_flow/upload_data.dart';
 import 'dart:ui';
 import '/custom_code/actions/index.dart' as actions;
@@ -97,6 +95,24 @@ class SelectLensPageModel extends FlutterFlowModel<SelectLensPageWidget> {
 
   String? prescriptionPd = '';
 
+  String? rightSphereError = '';
+
+  String? leftSphereError = '';
+
+  String? rightCylinderError = '';
+
+  String? leftCylinderError = '';
+
+  String? rightAxisError = '';
+
+  String? leftAxisError = '';
+
+  String? rightAddError = '';
+
+  String? leftAddError = '';
+
+  String? prescriptionPdError = '';
+
   FFUploadedFile? prescriptionLocalFile;
 
   String? prescriptionUrl = '';
@@ -111,18 +127,26 @@ class SelectLensPageModel extends FlutterFlowModel<SelectLensPageWidget> {
 
   ///  State fields for stateful widgets in this page.
 
-  // State field(s) for rightSphereDropdown widget.
-  String? rightSphereDropdownValue;
-  FormFieldController<String>? rightSphereDropdownValueController;
-  // State field(s) for leftSphereDropdown widget.
-  String? leftSphereDropdownValue;
-  FormFieldController<String>? leftSphereDropdownValueController;
-  // State field(s) for rightCylinderDropdown widget.
-  String? rightCylinderDropdownValue;
-  FormFieldController<String>? rightCylinderDropdownValueController;
-  // State field(s) for leftCylinderDropdown widget.
-  String? leftCylinderDropdownValue;
-  FormFieldController<String>? leftCylinderDropdownValueController;
+  // State field(s) for rightSphereInput widget.
+  FocusNode? rightSphereInputFocusNode;
+  TextEditingController? rightSphereInputTextController;
+  String? Function(BuildContext, String?)?
+      rightSphereInputTextControllerValidator;
+  // State field(s) for leftSphereInput widget.
+  FocusNode? leftSphereInputFocusNode;
+  TextEditingController? leftSphereInputTextController;
+  String? Function(BuildContext, String?)?
+      leftSphereInputTextControllerValidator;
+  // State field(s) for rightCylinderInput widget.
+  FocusNode? rightCylinderInputFocusNode;
+  TextEditingController? rightCylinderInputTextController;
+  String? Function(BuildContext, String?)?
+      rightCylinderInputTextControllerValidator;
+  // State field(s) for leftCylinderInput widget.
+  FocusNode? leftCylinderInputFocusNode;
+  TextEditingController? leftCylinderInputTextController;
+  String? Function(BuildContext, String?)?
+      leftCylinderInputTextControllerValidator;
   // State field(s) for rightAxisInput widget.
   FocusNode? rightAxisInputFocusNode;
   TextEditingController? rightAxisInputTextController;
@@ -161,6 +185,18 @@ class SelectLensPageModel extends FlutterFlowModel<SelectLensPageWidget> {
 
   @override
   void dispose() {
+    rightSphereInputFocusNode?.dispose();
+    rightSphereInputTextController?.dispose();
+
+    leftSphereInputFocusNode?.dispose();
+    leftSphereInputTextController?.dispose();
+
+    rightCylinderInputFocusNode?.dispose();
+    rightCylinderInputTextController?.dispose();
+
+    leftCylinderInputFocusNode?.dispose();
+    leftCylinderInputTextController?.dispose();
+
     rightAxisInputFocusNode?.dispose();
     rightAxisInputTextController?.dispose();
 

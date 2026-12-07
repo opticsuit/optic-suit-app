@@ -16,3 +16,6 @@ export '/custom_code/actions/save_woo_checkout_address.dart'
     show saveWooCheckoutAddress;
 export '/custom_code/actions/upload_review_image.dart' show uploadReviewImage;
 export '/custom_code/actions/open_support_link.dart' show openSupportLink;
+export '/custom_code/actions/woo_place_online_order.dart'
+    show wooPlaceOnlineOrder;
+export '/custom_code/actions/navigate_stack_to.dart' show navigateStackTo;

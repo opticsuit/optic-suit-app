@@ -106,6 +106,20 @@ class ChekoutModel extends FlutterFlowModel<ChekoutWidget> {
 
   String? currencySymbol = '₹';
 
+  bool? onlinePaymentRequired = false;
+
+  bool? waitingForPayment = false;
+
+  bool? paymentNotCompleted = false;
+
+  String? onlineOrderResponse = '';
+
+  String? onlineOrderId = '';
+
+  String? onlineRedirectUrl = '';
+
+  bool? verifyingPayment = false;
+
   ///  State fields for stateful widgets in this page.
 
   // Stores action output result for [Custom Action - getWooJwt] action in Chekout widget.
@@ -122,6 +136,8 @@ class ChekoutModel extends FlutterFlowModel<ChekoutWidget> {
   String? Function(BuildContext, String?)? textFieldTextControllerValidator;
   // Stores action output result for [Custom Action - wooPlaceCodOrder] action in Button widget.
   String? codCheckoutResult;
+  // Stores action output result for [Custom Action - wooPlaceOnlineOrder] action in Button widget.
+  String? onlineCheckoutResult;
 
   @override
   void initState(BuildContext context) {}
@@ -130,5 +146,191 @@ class ChekoutModel extends FlutterFlowModel<ChekoutWidget> {
   void dispose() {
     textFieldFocusNode?.dispose();
     textFieldTextController?.dispose();
+  }
+
+  /// Action blocks.
+  Future onResume(BuildContext context) async {
+    if (waitingForPayment! && (onlineOrderId != '')) {
+      logFirebaseEvent('onResume_action_block');
+      await verifyOnlinePayment(context);
+    }
+  }
+
+  Future openOnlinePayment(BuildContext context) async {
+    bool? paymentBrowserOpened;
+
+    logFirebaseEvent('openOnlinePayment_custom_action');
+    paymentBrowserOpened = await actions.openSupportLink(
+      context,
+      onlineRedirectUrl!,
+    );
+    logFirebaseEvent('openOnlinePayment_update_page_state');
+    waitingForPayment = true;
+    updatePage(() {});
+    logFirebaseEvent('openOnlinePayment_update_page_state');
+    paymentNotCompleted = false;
+    updatePage(() {});
+  }
+
+  Future verifyOnlinePayment(BuildContext context) async {
+    String? onlineVerifyJwt;
+    ApiCallResponse? onlineVerifyProfile;
+    ApiCallResponse? onlineVerifyOrders;
+
+    if (verifyingPayment! || (onlineOrderId == '')) {
+      return;
+    }
+    logFirebaseEvent('verifyOnlinePayment_update_page_state');
+    verifyingPayment = true;
+    updatePage(() {});
+    logFirebaseEvent('verifyOnlinePayment_custom_action');
+    onlineVerifyJwt = await actions.getWooJwt(
+      context,
+    );
+    if ((onlineVerifyJwt == null || onlineVerifyJwt == '') ||
+        (onlineVerifyJwt == '')) {
+      logFirebaseEvent('verifyOnlinePayment_update_page_state');
+      verifyingPayment = false;
+      updatePage(() {});
+      logFirebaseEvent('verifyOnlinePayment_show_snack_bar');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Unable to verify payment. Please sign in and try again.',
+            style: TextStyle(),
+          ),
+          duration: Duration(milliseconds: 4000),
+        ),
+      );
+      return;
+    }
+    logFirebaseEvent('verifyOnlinePayment_backend_call');
+    onlineVerifyProfile = await WooGetProfileCall.call(
+      token: onlineVerifyJwt,
+    );
+
+    if ((onlineVerifyProfile?.succeeded ?? true)) {
+      if (((int a0, int a1) {
+        return a0 != 200 || (a1 != null) != true;
+      }(
+          (onlineVerifyProfile?.statusCode ?? 200),
+          WooGetProfileCall.customerId(
+            (onlineVerifyProfile?.jsonBody ?? ''),
+          )!))!) {
+        logFirebaseEvent('verifyOnlinePayment_update_page_state');
+        verifyingPayment = false;
+        updatePage(() {});
+        logFirebaseEvent('verifyOnlinePayment_show_snack_bar');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Unable to verify payment. Please try again.',
+              style: TextStyle(),
+            ),
+            duration: Duration(milliseconds: 4000),
+          ),
+        );
+        return;
+      }
+      logFirebaseEvent('verifyOnlinePayment_backend_call');
+      onlineVerifyOrders = await GetOrdersCall.call(
+        token: onlineVerifyJwt,
+        customerId: WooGetProfileCall.customerId(
+          (onlineVerifyProfile?.jsonBody ?? ''),
+        ),
+      );
+
+      if ((onlineVerifyOrders?.succeeded ?? true)) {
+        logFirebaseEvent('verifyOnlinePayment_update_page_state');
+        verifyingPayment = false;
+        updatePage(() {});
+        if (functions.wooOnlineOrderPaid(
+            ((onlineVerifyOrders?.jsonBody ?? '')
+                    .toList()
+                    .map<WooOrderStruct?>(WooOrderStruct.maybeFromMap)
+                    .toList() as Iterable<WooOrderStruct?>)
+                .withoutNulls
+                ?.toList(),
+            onlineOrderId!)) {
+          logFirebaseEvent('verifyOnlinePayment_update_app_state');
+          FFAppState().cartBadgeCount = 0;
+          updatePage(() {});
+          logFirebaseEvent('verifyOnlinePayment_update_app_state');
+          FFAppState().cartToken = '';
+          updatePage(() {});
+          logFirebaseEvent('verifyOnlinePayment_custom_action');
+          await actions.clearWooCartToken(
+            context,
+          );
+          logFirebaseEvent('verifyOnlinePayment_navigate_to');
+
+          context.pushNamed(
+            OrderSuccessWidget.routeName,
+            queryParameters: {
+              'orderId': serializeParam(
+                onlineOrderId,
+                ParamType.String,
+              ),
+              'orderTotal': serializeParam(
+                checkoutTotalSnapshot,
+                ParamType.String,
+              ),
+              'paymentMethod': serializeParam(
+                'Razorpay',
+                ParamType.String,
+              ),
+              'orderDate': serializeParam(
+                dateTimeFormat(
+                  "yMMMd",
+                  getCurrentTimestamp,
+                  locale: FFLocalizations.of(context).languageCode,
+                ),
+                ParamType.String,
+              ),
+              'itemSubtotal': serializeParam(
+                functions.formatCheckoutMajorPrice(
+                    cartSubtotal, currencySymbol),
+                ParamType.String,
+              ),
+            }.withoutNulls,
+          );
+        } else {
+          logFirebaseEvent('verifyOnlinePayment_update_page_state');
+          waitingForPayment = false;
+          updatePage(() {});
+          logFirebaseEvent('verifyOnlinePayment_update_page_state');
+          paymentNotCompleted = true;
+          updatePage(() {});
+        }
+      } else {
+        logFirebaseEvent('verifyOnlinePayment_update_page_state');
+        verifyingPayment = false;
+        updatePage(() {});
+        logFirebaseEvent('verifyOnlinePayment_show_snack_bar');
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'Unable to verify payment. Please try again.',
+              style: TextStyle(),
+            ),
+            duration: Duration(milliseconds: 4000),
+          ),
+        );
+      }
+    } else {
+      logFirebaseEvent('verifyOnlinePayment_update_page_state');
+      verifyingPayment = false;
+      updatePage(() {});
+      logFirebaseEvent('verifyOnlinePayment_show_snack_bar');
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Unable to verify payment. Please try again.',
+            style: TextStyle(),
+          ),
+          duration: Duration(milliseconds: 4000),
+        ),
+      );
+    }
   }
 }

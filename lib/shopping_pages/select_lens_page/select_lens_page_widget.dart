@@ -1,10 +1,8 @@
 import '/flutter_flow/ff_builtin_enums.dart';
-import '/flutter_flow/flutter_flow_drop_down.dart';
 import '/flutter_flow/flutter_flow_icon_button.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
 import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
-import '/flutter_flow/form_field_controller.dart';
 import '/flutter_flow/upload_data.dart';
 import 'dart:ui';
 import '/custom_code/actions/index.dart' as actions;
@@ -62,6 +60,18 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
       logFirebaseEvent('SelectLensPage_action_block');
       await _model.loadLensPricing(context);
     });
+
+    _model.rightSphereInputTextController ??= TextEditingController();
+    _model.rightSphereInputFocusNode ??= FocusNode();
+
+    _model.leftSphereInputTextController ??= TextEditingController();
+    _model.leftSphereInputFocusNode ??= FocusNode();
+
+    _model.rightCylinderInputTextController ??= TextEditingController();
+    _model.rightCylinderInputFocusNode ??= FocusNode();
+
+    _model.leftCylinderInputTextController ??= TextEditingController();
+    _model.leftCylinderInputFocusNode ??= FocusNode();
 
     _model.rightAxisInputTextController ??= TextEditingController();
     _model.rightAxisInputFocusNode ??= FocusNode();
@@ -3724,7 +3734,7 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                           ),
                                     ),
                                     Text(
-                                      'Enter the values from your prescription. These fields are visual placeholders.',
+                                      'Enter the values from your prescription.',
                                       style: FlutterFlowTheme.of(context)
                                           .labelMedium
                                           .override(
@@ -3844,319 +3854,161 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                       textBaseline: TextBaseline.alphabetic,
                                       children: [
                                         Expanded(
-                                          child: FlutterFlowDropDown<String>(
+                                          child: TextFormField(
                                             controller: _model
-                                                    .rightSphereDropdownValueController ??=
-                                                FormFieldController<String>(
-                                                    null),
-                                            options: [
-                                              '-5.00',
-                                              '-4.75',
-                                              '-4.50',
-                                              '-4.25',
-                                              '-4.00',
-                                              '-3.75',
-                                              '-3.50',
-                                              '-3.25',
-                                              '-3.00',
-                                              '-2.75',
-                                              '-2.50',
-                                              '-2.25',
-                                              '-2.00',
-                                              '-1.75',
-                                              '-1.50',
-                                              '-1.25',
-                                              '-1.00',
-                                              '-0.75',
-                                              '-0.50',
-                                              '-0.25',
-                                              '0.00',
-                                              '+0.25',
-                                              '+0.50',
-                                              '+0.75',
-                                              '+1.00',
-                                              '+1.25',
-                                              '+1.50',
-                                              '+1.75',
-                                              '+2.00',
-                                              '+2.25',
-                                              '+2.50',
-                                              '+2.75',
-                                              '+3.00',
-                                              '+3.25',
-                                              '+3.50',
-                                              '+3.75',
-                                              '+4.00',
-                                              '+4.25',
-                                              '+4.50',
-                                              '+4.75',
-                                              '+5.00',
-                                              '+5.25',
-                                              '+5.50',
-                                              '+5.75',
-                                              '+6.00',
-                                              '+6.25',
-                                              '+6.50',
-                                              '+6.75',
-                                              '+7.00',
-                                              '+7.25',
-                                              '+7.50',
-                                              '+7.75',
-                                              '+8.00',
-                                              '+8.25',
-                                              '+8.50',
-                                              '+8.75',
-                                              '+9.00',
-                                              '+9.25',
-                                              '+9.50',
-                                              '+9.75',
-                                              '+10.00',
-                                              '+10.25',
-                                              '+10.50',
-                                              '+10.75',
-                                              '+11.00',
-                                              '+11.25',
-                                              '+11.50',
-                                              '+11.75',
-                                              '+12.00',
-                                              '+12.25',
-                                              '+12.50',
-                                              '+12.75',
-                                              '+13.00',
-                                              '+13.25',
-                                              '+13.50',
-                                              '+13.75',
-                                              '+14.00',
-                                              '+14.25',
-                                              '+14.50',
-                                              '+14.75',
-                                              '+15.00'
-                                            ],
-                                            onChanged: (val) async {
-                                              safeSetState(() => _model
-                                                      .rightSphereDropdownValue =
-                                                  val);
-                                              logFirebaseEvent(
-                                                  'SELECT_LENS_rightSphereDropdown_ON_FORM_');
-                                              logFirebaseEvent(
-                                                  'rightSphereDropdown_update_page_state');
-                                              _model.rightSphere = _model
-                                                  .rightSphereDropdownValue;
-                                              safeSetState(() {});
-                                            },
-                                            textStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .bodyMedium
-                                                    .override(
-                                                      font: GoogleFonts.inter(
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontStyle,
-                                                      ),
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontStyle,
-                                                    ),
-                                            hintText: 'Select sphere',
-                                            icon: Icon(
-                                              Icons.keyboard_arrow_down_rounded,
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .secondaryText,
-                                              size: 24.0,
+                                                .rightSphereInputTextController,
+                                            focusNode: _model
+                                                .rightSphereInputFocusNode,
+                                            onChanged: (_) =>
+                                                EasyDebounce.debounce(
+                                              '_model.rightSphereInputTextController',
+                                              Duration(milliseconds: 2000),
+                                              () async {
+                                                logFirebaseEvent(
+                                                    'SELECT_LENS_rightSphereInput_ON_TEXTFIEL');
+                                                logFirebaseEvent(
+                                                    'rightSphereInput_update_page_state');
+                                                _model.rightSphere = _model
+                                                    .rightSphereInputTextController
+                                                    .text;
+                                                safeSetState(() {});
+                                                logFirebaseEvent(
+                                                    'rightSphereInput_update_page_state');
+                                                _model.rightSphereError = '';
+                                                safeSetState(() {});
+                                              },
                                             ),
-                                            fillColor: Colors.white,
-                                            elevation: 2.0,
-                                            borderColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .lensBorder,
-                                            focusBorderColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .lensBlue,
-                                            borderWidth: 1.0,
-                                            borderRadius: 10.0,
-                                            margin:
-                                                EdgeInsetsDirectional.fromSTEB(
-                                                    12.0, 0.0, 12.0, 0.0),
-                                            hidesUnderline: true,
-                                            isOverButton: false,
-                                            isSearchable: false,
-                                            isMultiSelect: false,
-                                            labelText: 'Sphere',
-                                            labelTextStyle: TextStyle(),
+                                            obscureText: false,
+                                            decoration: InputDecoration(
+                                              labelText: 'Sphere',
+                                              hintText: '-20.00 to +20.00',
+                                              enabledBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .lensBorder,
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              focusedBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .lensBlue,
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              errorBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: Color(0x00000000),
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              focusedErrorBorder:
+                                                  OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: Color(0x00000000),
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              filled: true,
+                                              fillColor: Colors.white,
+                                            ),
+                                            style: TextStyle(),
+                                            maxLines: null,
+                                            keyboardType:
+                                                (FFKeyboardType.decimal)
+                                                    .flutterValue,
+                                            validator: _model
+                                                .rightSphereInputTextControllerValidator
+                                                .asValidator(context),
                                           ),
                                         ),
                                         Expanded(
-                                          child: FlutterFlowDropDown<String>(
+                                          child: TextFormField(
                                             controller: _model
-                                                    .leftSphereDropdownValueController ??=
-                                                FormFieldController<String>(
-                                                    null),
-                                            options: [
-                                              '-5.00',
-                                              '-4.75',
-                                              '-4.50',
-                                              '-4.25',
-                                              '-4.00',
-                                              '-3.75',
-                                              '-3.50',
-                                              '-3.25',
-                                              '-3.00',
-                                              '-2.75',
-                                              '-2.50',
-                                              '-2.25',
-                                              '-2.00',
-                                              '-1.75',
-                                              '-1.50',
-                                              '-1.25',
-                                              '-1.00',
-                                              '-0.75',
-                                              '-0.50',
-                                              '-0.25',
-                                              '0.00',
-                                              '+0.25',
-                                              '+0.50',
-                                              '+0.75',
-                                              '+1.00',
-                                              '+1.25',
-                                              '+1.50',
-                                              '+1.75',
-                                              '+2.00',
-                                              '+2.25',
-                                              '+2.50',
-                                              '+2.75',
-                                              '+3.00',
-                                              '+3.25',
-                                              '+3.50',
-                                              '+3.75',
-                                              '+4.00',
-                                              '+4.25',
-                                              '+4.50',
-                                              '+4.75',
-                                              '+5.00',
-                                              '+5.25',
-                                              '+5.50',
-                                              '+5.75',
-                                              '+6.00',
-                                              '+6.25',
-                                              '+6.50',
-                                              '+6.75',
-                                              '+7.00',
-                                              '+7.25',
-                                              '+7.50',
-                                              '+7.75',
-                                              '+8.00',
-                                              '+8.25',
-                                              '+8.50',
-                                              '+8.75',
-                                              '+9.00',
-                                              '+9.25',
-                                              '+9.50',
-                                              '+9.75',
-                                              '+10.00',
-                                              '+10.25',
-                                              '+10.50',
-                                              '+10.75',
-                                              '+11.00',
-                                              '+11.25',
-                                              '+11.50',
-                                              '+11.75',
-                                              '+12.00',
-                                              '+12.25',
-                                              '+12.50',
-                                              '+12.75',
-                                              '+13.00',
-                                              '+13.25',
-                                              '+13.50',
-                                              '+13.75',
-                                              '+14.00',
-                                              '+14.25',
-                                              '+14.50',
-                                              '+14.75',
-                                              '+15.00'
-                                            ],
-                                            onChanged: (val) async {
-                                              safeSetState(() => _model
-                                                      .leftSphereDropdownValue =
-                                                  val);
-                                              logFirebaseEvent(
-                                                  'SELECT_LENS_leftSphereDropdown_ON_FORM_W');
-                                              logFirebaseEvent(
-                                                  'leftSphereDropdown_update_page_state');
-                                              _model.leftSphere = _model
-                                                  .leftSphereDropdownValue;
-                                              safeSetState(() {});
-                                            },
-                                            textStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .bodyMedium
-                                                    .override(
-                                                      font: GoogleFonts.inter(
-                                                        fontWeight:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontWeight,
-                                                        fontStyle:
-                                                            FlutterFlowTheme.of(
-                                                                    context)
-                                                                .bodyMedium
-                                                                .fontStyle,
-                                                      ),
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontStyle,
-                                                    ),
-                                            hintText: 'Select sphere',
-                                            icon: Icon(
-                                              Icons.keyboard_arrow_down_rounded,
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .secondaryText,
-                                              size: 24.0,
+                                                .leftSphereInputTextController,
+                                            focusNode:
+                                                _model.leftSphereInputFocusNode,
+                                            onChanged: (_) =>
+                                                EasyDebounce.debounce(
+                                              '_model.leftSphereInputTextController',
+                                              Duration(milliseconds: 2000),
+                                              () async {
+                                                logFirebaseEvent(
+                                                    'SELECT_LENS_leftSphereInput_ON_TEXTFIELD');
+                                                logFirebaseEvent(
+                                                    'leftSphereInput_update_page_state');
+                                                _model.leftSphere = _model
+                                                    .leftSphereInputTextController
+                                                    .text;
+                                                safeSetState(() {});
+                                                logFirebaseEvent(
+                                                    'leftSphereInput_update_page_state');
+                                                _model.leftSphereError = '';
+                                                safeSetState(() {});
+                                              },
                                             ),
-                                            fillColor: Colors.white,
-                                            elevation: 2.0,
-                                            borderColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .lensBorder,
-                                            focusBorderColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .lensBlue,
-                                            borderWidth: 1.0,
-                                            borderRadius: 10.0,
-                                            margin:
-                                                EdgeInsetsDirectional.fromSTEB(
-                                                    12.0, 0.0, 12.0, 0.0),
-                                            hidesUnderline: true,
-                                            isOverButton: false,
-                                            isSearchable: false,
-                                            isMultiSelect: false,
-                                            labelText: 'Sphere',
-                                            labelTextStyle: TextStyle(),
+                                            obscureText: false,
+                                            decoration: InputDecoration(
+                                              labelText: 'Sphere',
+                                              hintText: '-20.00 to +20.00',
+                                              enabledBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .lensBorder,
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              focusedBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .lensBlue,
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              errorBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: Color(0x00000000),
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              focusedErrorBorder:
+                                                  OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: Color(0x00000000),
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              filled: true,
+                                              fillColor: Colors.white,
+                                            ),
+                                            style: TextStyle(),
+                                            maxLines: null,
+                                            keyboardType:
+                                                (FFKeyboardType.decimal)
+                                                    .flutterValue,
+                                            validator: _model
+                                                .leftSphereInputTextControllerValidator
+                                                .asValidator(context),
                                           ),
                                         ),
                                       ].divide(SizedBox(width: 10.0)),
@@ -4171,226 +4023,346 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                               .flutterValue,
                                       textBaseline: TextBaseline.alphabetic,
                                       children: [
-                                        Expanded(
-                                          child: FlutterFlowDropDown<String>(
-                                            controller: _model
-                                                    .rightCylinderDropdownValueController ??=
-                                                FormFieldController<String>(
-                                                    null),
-                                            options: [
-                                              '-3.00',
-                                              '-2.75',
-                                              '-2.50',
-                                              '-2.25',
-                                              '-2.00',
-                                              '-1.75',
-                                              '-1.50',
-                                              '-1.25',
-                                              '-1.00',
-                                              '-0.75',
-                                              '-0.50',
-                                              '-0.25',
-                                              '0.00',
-                                              '+0.25',
-                                              '+0.50',
-                                              '+0.75',
-                                              '+1.00',
-                                              '+1.25',
-                                              '+1.50',
-                                              '+1.75',
-                                              '+2.00',
-                                              '+2.25',
-                                              '+2.50',
-                                              '+2.75',
-                                              '+3.00',
-                                              '+3.25',
-                                              '+3.50',
-                                              '+3.75',
-                                              '+4.00',
-                                              '+4.25',
-                                              '+4.50',
-                                              '+4.75',
-                                              '+5.00'
-                                            ],
-                                            onChanged: (val) async {
-                                              safeSetState(() => _model
-                                                      .rightCylinderDropdownValue =
-                                                  val);
-                                              logFirebaseEvent(
-                                                  'SELECT_LENS_rightCylinderDropdown_ON_FOR');
-                                              logFirebaseEvent(
-                                                  'rightCylinderDropdown_update_page_state');
-                                              _model.rightCylinder = _model
-                                                  .rightCylinderDropdownValue;
-                                              safeSetState(() {});
-                                            },
-                                            textStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .bodyMedium
-                                                    .override(
-                                                      font: GoogleFonts.inter(
+                                        if (_model.rightSphereError != '')
+                                          Expanded(
+                                            child: Text(
+                                              _model.rightSphereError!,
+                                              style:
+                                                  FlutterFlowTheme.of(context)
+                                                      .labelSmall
+                                                      .override(
+                                                        font: GoogleFonts.inter(
+                                                          fontWeight:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .labelSmall
+                                                                  .fontWeight,
+                                                          fontStyle:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .labelSmall
+                                                                  .fontStyle,
+                                                        ),
+                                                        color:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .checkoutError,
+                                                        fontSize: 12.0,
+                                                        letterSpacing: 0.0,
                                                         fontWeight:
                                                             FlutterFlowTheme.of(
                                                                     context)
-                                                                .bodyMedium
+                                                                .labelSmall
                                                                 .fontWeight,
                                                         fontStyle:
                                                             FlutterFlowTheme.of(
                                                                     context)
-                                                                .bodyMedium
+                                                                .labelSmall
                                                                 .fontStyle,
                                                       ),
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontStyle,
-                                                    ),
-                                            hintText: 'Select cylinder',
-                                            icon: Icon(
-                                              Icons.keyboard_arrow_down_rounded,
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .secondaryText,
-                                              size: 24.0,
                                             ),
-                                            fillColor: Colors.white,
-                                            elevation: 2.0,
-                                            borderColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .lensBorder,
-                                            focusBorderColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .lensBlue,
-                                            borderWidth: 1.0,
-                                            borderRadius: 10.0,
-                                            margin:
-                                                EdgeInsetsDirectional.fromSTEB(
-                                                    12.0, 0.0, 12.0, 0.0),
-                                            hidesUnderline: true,
-                                            isOverButton: false,
-                                            isSearchable: false,
-                                            isMultiSelect: false,
-                                            labelText: 'Cylinder',
-                                            labelTextStyle: TextStyle(),
                                           ),
-                                        ),
-                                        Expanded(
-                                          child: FlutterFlowDropDown<String>(
-                                            controller: _model
-                                                    .leftCylinderDropdownValueController ??=
-                                                FormFieldController<String>(
-                                                    null),
-                                            options: [
-                                              '-3.00',
-                                              '-2.75',
-                                              '-2.50',
-                                              '-2.25',
-                                              '-2.00',
-                                              '-1.75',
-                                              '-1.50',
-                                              '-1.25',
-                                              '-1.00',
-                                              '-0.75',
-                                              '-0.50',
-                                              '-0.25',
-                                              '0.00',
-                                              '+0.25',
-                                              '+0.50',
-                                              '+0.75',
-                                              '+1.00',
-                                              '+1.25',
-                                              '+1.50',
-                                              '+1.75',
-                                              '+2.00',
-                                              '+2.25',
-                                              '+2.50',
-                                              '+2.75',
-                                              '+3.00',
-                                              '+3.25',
-                                              '+3.50',
-                                              '+3.75',
-                                              '+4.00',
-                                              '+4.25',
-                                              '+4.50',
-                                              '+4.75',
-                                              '+5.00'
-                                            ],
-                                            onChanged: (val) async {
-                                              safeSetState(() => _model
-                                                      .leftCylinderDropdownValue =
-                                                  val);
-                                              logFirebaseEvent(
-                                                  'SELECT_LENS_leftCylinderDropdown_ON_FORM');
-                                              logFirebaseEvent(
-                                                  'leftCylinderDropdown_update_page_state');
-                                              _model.leftCylinder = _model
-                                                  .leftCylinderDropdownValue;
-                                              safeSetState(() {});
-                                            },
-                                            textStyle:
-                                                FlutterFlowTheme.of(context)
-                                                    .bodyMedium
-                                                    .override(
-                                                      font: GoogleFonts.inter(
+                                        if (_model.leftSphereError != '')
+                                          Expanded(
+                                            child: Text(
+                                              _model.leftSphereError!,
+                                              style:
+                                                  FlutterFlowTheme.of(context)
+                                                      .labelSmall
+                                                      .override(
+                                                        font: GoogleFonts.inter(
+                                                          fontWeight:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .labelSmall
+                                                                  .fontWeight,
+                                                          fontStyle:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .labelSmall
+                                                                  .fontStyle,
+                                                        ),
+                                                        color:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .checkoutError,
+                                                        fontSize: 12.0,
+                                                        letterSpacing: 0.0,
                                                         fontWeight:
                                                             FlutterFlowTheme.of(
                                                                     context)
-                                                                .bodyMedium
+                                                                .labelSmall
                                                                 .fontWeight,
                                                         fontStyle:
                                                             FlutterFlowTheme.of(
                                                                     context)
-                                                                .bodyMedium
+                                                                .labelSmall
                                                                 .fontStyle,
                                                       ),
-                                                      letterSpacing: 0.0,
-                                                      fontWeight:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontWeight,
-                                                      fontStyle:
-                                                          FlutterFlowTheme.of(
-                                                                  context)
-                                                              .bodyMedium
-                                                              .fontStyle,
-                                                    ),
-                                            hintText: 'Select cylinder',
-                                            icon: Icon(
-                                              Icons.keyboard_arrow_down_rounded,
-                                              color:
-                                                  FlutterFlowTheme.of(context)
-                                                      .secondaryText,
-                                              size: 24.0,
                                             ),
-                                            fillColor: Colors.white,
-                                            elevation: 2.0,
-                                            borderColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .lensBorder,
-                                            focusBorderColor:
-                                                FlutterFlowTheme.of(context)
-                                                    .lensBlue,
-                                            borderWidth: 1.0,
-                                            borderRadius: 10.0,
-                                            margin:
-                                                EdgeInsetsDirectional.fromSTEB(
-                                                    12.0, 0.0, 12.0, 0.0),
-                                            hidesUnderline: true,
-                                            isOverButton: false,
-                                            isSearchable: false,
-                                            isMultiSelect: false,
-                                            labelText: 'Cylinder',
-                                            labelTextStyle: TextStyle(),
+                                          ),
+                                      ].divide(SizedBox(width: 10.0)),
+                                    ),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.max,
+                                      mainAxisAlignment:
+                                          (FFMainAxisAlignment.start)
+                                              .flutterValue,
+                                      crossAxisAlignment:
+                                          (FFCrossAxisAlignment.center)
+                                              .flutterValue,
+                                      textBaseline: TextBaseline.alphabetic,
+                                      children: [
+                                        Expanded(
+                                          child: TextFormField(
+                                            controller: _model
+                                                .rightCylinderInputTextController,
+                                            focusNode: _model
+                                                .rightCylinderInputFocusNode,
+                                            onChanged: (_) =>
+                                                EasyDebounce.debounce(
+                                              '_model.rightCylinderInputTextController',
+                                              Duration(milliseconds: 2000),
+                                              () async {
+                                                logFirebaseEvent(
+                                                    'SELECT_LENS_rightCylinderInput_ON_TEXTFI');
+                                                logFirebaseEvent(
+                                                    'rightCylinderInput_update_page_state');
+                                                _model.rightCylinder = _model
+                                                    .rightCylinderInputTextController
+                                                    .text;
+                                                safeSetState(() {});
+                                                logFirebaseEvent(
+                                                    'rightCylinderInput_update_page_state');
+                                                _model.rightCylinderError = '';
+                                                safeSetState(() {});
+                                              },
+                                            ),
+                                            obscureText: false,
+                                            decoration: InputDecoration(
+                                              labelText: 'Cylinder',
+                                              hintText:
+                                                  '-6.00 to +6.00 (optional)',
+                                              enabledBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .lensBorder,
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              focusedBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .lensBlue,
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              errorBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: Color(0x00000000),
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              focusedErrorBorder:
+                                                  OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: Color(0x00000000),
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              filled: true,
+                                              fillColor: Colors.white,
+                                            ),
+                                            style: TextStyle(),
+                                            maxLines: null,
+                                            keyboardType:
+                                                (FFKeyboardType.decimal)
+                                                    .flutterValue,
+                                            validator: _model
+                                                .rightCylinderInputTextControllerValidator
+                                                .asValidator(context),
                                           ),
                                         ),
+                                        Expanded(
+                                          child: TextFormField(
+                                            controller: _model
+                                                .leftCylinderInputTextController,
+                                            focusNode: _model
+                                                .leftCylinderInputFocusNode,
+                                            onChanged: (_) =>
+                                                EasyDebounce.debounce(
+                                              '_model.leftCylinderInputTextController',
+                                              Duration(milliseconds: 2000),
+                                              () async {
+                                                logFirebaseEvent(
+                                                    'SELECT_LENS_leftCylinderInput_ON_TEXTFIE');
+                                                logFirebaseEvent(
+                                                    'leftCylinderInput_update_page_state');
+                                                _model.leftCylinder = _model
+                                                    .leftCylinderInputTextController
+                                                    .text;
+                                                safeSetState(() {});
+                                                logFirebaseEvent(
+                                                    'leftCylinderInput_update_page_state');
+                                                _model.leftCylinderError = '';
+                                                safeSetState(() {});
+                                              },
+                                            ),
+                                            obscureText: false,
+                                            decoration: InputDecoration(
+                                              labelText: 'Cylinder',
+                                              hintText:
+                                                  '-6.00 to +6.00 (optional)',
+                                              enabledBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .lensBorder,
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              focusedBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: FlutterFlowTheme.of(
+                                                          context)
+                                                      .lensBlue,
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              errorBorder: OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: Color(0x00000000),
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              focusedErrorBorder:
+                                                  OutlineInputBorder(
+                                                borderSide: BorderSide(
+                                                  color: Color(0x00000000),
+                                                  width: 1.0,
+                                                ),
+                                                borderRadius:
+                                                    BorderRadius.circular(10.0),
+                                              ),
+                                              filled: true,
+                                              fillColor: Colors.white,
+                                            ),
+                                            style: TextStyle(),
+                                            maxLines: null,
+                                            keyboardType:
+                                                (FFKeyboardType.decimal)
+                                                    .flutterValue,
+                                            validator: _model
+                                                .leftCylinderInputTextControllerValidator
+                                                .asValidator(context),
+                                          ),
+                                        ),
+                                      ].divide(SizedBox(width: 10.0)),
+                                    ),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.max,
+                                      mainAxisAlignment:
+                                          (FFMainAxisAlignment.start)
+                                              .flutterValue,
+                                      crossAxisAlignment:
+                                          (FFCrossAxisAlignment.center)
+                                              .flutterValue,
+                                      textBaseline: TextBaseline.alphabetic,
+                                      children: [
+                                        if (_model.rightCylinderError != '')
+                                          Expanded(
+                                            child: Text(
+                                              _model.rightCylinderError!,
+                                              style:
+                                                  FlutterFlowTheme.of(context)
+                                                      .labelSmall
+                                                      .override(
+                                                        font: GoogleFonts.inter(
+                                                          fontWeight:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .labelSmall
+                                                                  .fontWeight,
+                                                          fontStyle:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .labelSmall
+                                                                  .fontStyle,
+                                                        ),
+                                                        color:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .checkoutError,
+                                                        fontSize: 12.0,
+                                                        letterSpacing: 0.0,
+                                                        fontWeight:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .labelSmall
+                                                                .fontWeight,
+                                                        fontStyle:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .labelSmall
+                                                                .fontStyle,
+                                                      ),
+                                            ),
+                                          ),
+                                        if (_model.leftCylinderError != '')
+                                          Expanded(
+                                            child: Text(
+                                              _model.leftCylinderError!,
+                                              style:
+                                                  FlutterFlowTheme.of(context)
+                                                      .labelSmall
+                                                      .override(
+                                                        font: GoogleFonts.inter(
+                                                          fontWeight:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .labelSmall
+                                                                  .fontWeight,
+                                                          fontStyle:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .labelSmall
+                                                                  .fontStyle,
+                                                        ),
+                                                        color:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .checkoutError,
+                                                        fontSize: 12.0,
+                                                        letterSpacing: 0.0,
+                                                        fontWeight:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .labelSmall
+                                                                .fontWeight,
+                                                        fontStyle:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .labelSmall
+                                                                .fontStyle,
+                                                      ),
+                                            ),
+                                          ),
                                       ].divide(SizedBox(width: 10.0)),
                                     ),
                                     Row(
@@ -4421,6 +4393,10 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                                 _model.rightAxis = _model
                                                     .rightAxisInputTextController
                                                     .text;
+                                                safeSetState(() {});
+                                                logFirebaseEvent(
+                                                    'rightAxisInput_update_page_state');
+                                                _model.rightAxisError = '';
                                                 safeSetState(() {});
                                               },
                                             ),
@@ -4497,6 +4473,10 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                                     .leftAxisInputTextController
                                                     .text;
                                                 safeSetState(() {});
+                                                logFirebaseEvent(
+                                                    'leftAxisInput_update_page_state');
+                                                _model.leftAxisError = '';
+                                                safeSetState(() {});
                                               },
                                             ),
                                             obscureText: false,
@@ -4565,158 +4545,364 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                               .flutterValue,
                                       textBaseline: TextBaseline.alphabetic,
                                       children: [
-                                        Expanded(
-                                          child: TextFormField(
-                                            controller: _model
-                                                .rightAddInputTextController,
-                                            focusNode:
-                                                _model.rightAddInputFocusNode,
-                                            onChanged: (_) =>
-                                                EasyDebounce.debounce(
-                                              '_model.rightAddInputTextController',
-                                              Duration(milliseconds: 2000),
-                                              () async {
-                                                logFirebaseEvent(
-                                                    'SELECT_LENS_rightAddInput_ON_TEXTFIELD_C');
-                                                logFirebaseEvent(
-                                                    'rightAddInput_update_page_state');
-                                                _model.rightAdd = _model
-                                                    .rightAddInputTextController
-                                                    .text;
-                                                safeSetState(() {});
-                                              },
+                                        if (_model.rightAxisError != '')
+                                          Expanded(
+                                            child: Text(
+                                              _model.rightAxisError!,
+                                              style:
+                                                  FlutterFlowTheme.of(context)
+                                                      .labelSmall
+                                                      .override(
+                                                        font: GoogleFonts.inter(
+                                                          fontWeight:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .labelSmall
+                                                                  .fontWeight,
+                                                          fontStyle:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .labelSmall
+                                                                  .fontStyle,
+                                                        ),
+                                                        color:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .checkoutError,
+                                                        fontSize: 12.0,
+                                                        letterSpacing: 0.0,
+                                                        fontWeight:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .labelSmall
+                                                                .fontWeight,
+                                                        fontStyle:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .labelSmall
+                                                                .fontStyle,
+                                                      ),
                                             ),
-                                            obscureText: false,
-                                            decoration: InputDecoration(
-                                              labelText: 'ADD',
-                                              hintText: '+0.75 to +3.50',
-                                              enabledBorder: OutlineInputBorder(
-                                                borderSide: BorderSide(
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .lensBorder,
-                                                  width: 1.0,
-                                                ),
-                                                borderRadius:
-                                                    BorderRadius.circular(10.0),
-                                              ),
-                                              focusedBorder: OutlineInputBorder(
-                                                borderSide: BorderSide(
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .lensBlue,
-                                                  width: 1.0,
-                                                ),
-                                                borderRadius:
-                                                    BorderRadius.circular(10.0),
-                                              ),
-                                              errorBorder: OutlineInputBorder(
-                                                borderSide: BorderSide(
-                                                  color: Color(0x00000000),
-                                                  width: 1.0,
-                                                ),
-                                                borderRadius:
-                                                    BorderRadius.circular(10.0),
-                                              ),
-                                              focusedErrorBorder:
-                                                  OutlineInputBorder(
-                                                borderSide: BorderSide(
-                                                  color: Color(0x00000000),
-                                                  width: 1.0,
-                                                ),
-                                                borderRadius:
-                                                    BorderRadius.circular(10.0),
-                                              ),
-                                              filled: true,
-                                              fillColor: Colors.white,
-                                            ),
-                                            style: TextStyle(),
-                                            maxLines: null,
-                                            keyboardType:
-                                                (FFKeyboardType.decimal)
-                                                    .flutterValue,
-                                            validator: _model
-                                                .rightAddInputTextControllerValidator
-                                                .asValidator(context),
                                           ),
-                                        ),
-                                        Expanded(
-                                          child: TextFormField(
-                                            controller: _model
-                                                .leftAddInputTextController,
-                                            focusNode:
-                                                _model.leftAddInputFocusNode,
-                                            onChanged: (_) =>
-                                                EasyDebounce.debounce(
-                                              '_model.leftAddInputTextController',
-                                              Duration(milliseconds: 2000),
-                                              () async {
-                                                logFirebaseEvent(
-                                                    'SELECT_LENS_leftAddInput_ON_TEXTFIELD_CH');
-                                                logFirebaseEvent(
-                                                    'leftAddInput_update_page_state');
-                                                _model.leftAdd = _model
-                                                    .leftAddInputTextController
-                                                    .text;
-                                                safeSetState(() {});
-                                              },
+                                        if (_model.leftAxisError != '')
+                                          Expanded(
+                                            child: Text(
+                                              _model.leftAxisError!,
+                                              style:
+                                                  FlutterFlowTheme.of(context)
+                                                      .labelSmall
+                                                      .override(
+                                                        font: GoogleFonts.inter(
+                                                          fontWeight:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .labelSmall
+                                                                  .fontWeight,
+                                                          fontStyle:
+                                                              FlutterFlowTheme.of(
+                                                                      context)
+                                                                  .labelSmall
+                                                                  .fontStyle,
+                                                        ),
+                                                        color:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .checkoutError,
+                                                        fontSize: 12.0,
+                                                        letterSpacing: 0.0,
+                                                        fontWeight:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .labelSmall
+                                                                .fontWeight,
+                                                        fontStyle:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .labelSmall
+                                                                .fontStyle,
+                                                      ),
                                             ),
-                                            obscureText: false,
-                                            decoration: InputDecoration(
-                                              labelText: 'ADD',
-                                              hintText: '+0.75 to +3.50',
-                                              enabledBorder: OutlineInputBorder(
-                                                borderSide: BorderSide(
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .lensBorder,
-                                                  width: 1.0,
-                                                ),
-                                                borderRadius:
-                                                    BorderRadius.circular(10.0),
-                                              ),
-                                              focusedBorder: OutlineInputBorder(
-                                                borderSide: BorderSide(
-                                                  color: FlutterFlowTheme.of(
-                                                          context)
-                                                      .lensBlue,
-                                                  width: 1.0,
-                                                ),
-                                                borderRadius:
-                                                    BorderRadius.circular(10.0),
-                                              ),
-                                              errorBorder: OutlineInputBorder(
-                                                borderSide: BorderSide(
-                                                  color: Color(0x00000000),
-                                                  width: 1.0,
-                                                ),
-                                                borderRadius:
-                                                    BorderRadius.circular(10.0),
-                                              ),
-                                              focusedErrorBorder:
-                                                  OutlineInputBorder(
-                                                borderSide: BorderSide(
-                                                  color: Color(0x00000000),
-                                                  width: 1.0,
-                                                ),
-                                                borderRadius:
-                                                    BorderRadius.circular(10.0),
-                                              ),
-                                              filled: true,
-                                              fillColor: Colors.white,
-                                            ),
-                                            style: TextStyle(),
-                                            maxLines: null,
-                                            keyboardType:
-                                                (FFKeyboardType.decimal)
-                                                    .flutterValue,
-                                            validator: _model
-                                                .leftAddInputTextControllerValidator
-                                                .asValidator(context),
                                           ),
-                                        ),
                                       ].divide(SizedBox(width: 10.0)),
                                     ),
+                                    Row(
+                                      mainAxisSize: MainAxisSize.max,
+                                      mainAxisAlignment:
+                                          (FFMainAxisAlignment.start)
+                                              .flutterValue,
+                                      crossAxisAlignment:
+                                          (FFCrossAxisAlignment.center)
+                                              .flutterValue,
+                                      textBaseline: TextBaseline.alphabetic,
+                                      children: [
+                                        if (_model.selectedLensType ==
+                                            'Progressive')
+                                          Expanded(
+                                            child: TextFormField(
+                                              controller: _model
+                                                  .rightAddInputTextController,
+                                              focusNode:
+                                                  _model.rightAddInputFocusNode,
+                                              onChanged: (_) =>
+                                                  EasyDebounce.debounce(
+                                                '_model.rightAddInputTextController',
+                                                Duration(milliseconds: 2000),
+                                                () async {
+                                                  logFirebaseEvent(
+                                                      'SELECT_LENS_rightAddInput_ON_TEXTFIELD_C');
+                                                  logFirebaseEvent(
+                                                      'rightAddInput_update_page_state');
+                                                  _model.rightAdd = _model
+                                                      .rightAddInputTextController
+                                                      .text;
+                                                  safeSetState(() {});
+                                                  logFirebaseEvent(
+                                                      'rightAddInput_update_page_state');
+                                                  _model.rightAddError = '';
+                                                  safeSetState(() {});
+                                                },
+                                              ),
+                                              obscureText: false,
+                                              decoration: InputDecoration(
+                                                labelText: 'ADD',
+                                                hintText: '+0.75 to +3.50',
+                                                enabledBorder:
+                                                    OutlineInputBorder(
+                                                  borderSide: BorderSide(
+                                                    color: FlutterFlowTheme.of(
+                                                            context)
+                                                        .lensBorder,
+                                                    width: 1.0,
+                                                  ),
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                          10.0),
+                                                ),
+                                                focusedBorder:
+                                                    OutlineInputBorder(
+                                                  borderSide: BorderSide(
+                                                    color: FlutterFlowTheme.of(
+                                                            context)
+                                                        .lensBlue,
+                                                    width: 1.0,
+                                                  ),
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                          10.0),
+                                                ),
+                                                errorBorder: OutlineInputBorder(
+                                                  borderSide: BorderSide(
+                                                    color: Color(0x00000000),
+                                                    width: 1.0,
+                                                  ),
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                          10.0),
+                                                ),
+                                                focusedErrorBorder:
+                                                    OutlineInputBorder(
+                                                  borderSide: BorderSide(
+                                                    color: Color(0x00000000),
+                                                    width: 1.0,
+                                                  ),
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                          10.0),
+                                                ),
+                                                filled: true,
+                                                fillColor: Colors.white,
+                                              ),
+                                              style: TextStyle(),
+                                              maxLines: null,
+                                              keyboardType:
+                                                  (FFKeyboardType.decimal)
+                                                      .flutterValue,
+                                              validator: _model
+                                                  .rightAddInputTextControllerValidator
+                                                  .asValidator(context),
+                                            ),
+                                          ),
+                                        if (_model.selectedLensType ==
+                                            'Progressive')
+                                          Expanded(
+                                            child: TextFormField(
+                                              controller: _model
+                                                  .leftAddInputTextController,
+                                              focusNode:
+                                                  _model.leftAddInputFocusNode,
+                                              onChanged: (_) =>
+                                                  EasyDebounce.debounce(
+                                                '_model.leftAddInputTextController',
+                                                Duration(milliseconds: 2000),
+                                                () async {
+                                                  logFirebaseEvent(
+                                                      'SELECT_LENS_leftAddInput_ON_TEXTFIELD_CH');
+                                                  logFirebaseEvent(
+                                                      'leftAddInput_update_page_state');
+                                                  _model.leftAdd = _model
+                                                      .leftAddInputTextController
+                                                      .text;
+                                                  safeSetState(() {});
+                                                  logFirebaseEvent(
+                                                      'leftAddInput_update_page_state');
+                                                  _model.leftAddError = '';
+                                                  safeSetState(() {});
+                                                },
+                                              ),
+                                              obscureText: false,
+                                              decoration: InputDecoration(
+                                                labelText: 'ADD',
+                                                hintText: '+0.75 to +3.50',
+                                                enabledBorder:
+                                                    OutlineInputBorder(
+                                                  borderSide: BorderSide(
+                                                    color: FlutterFlowTheme.of(
+                                                            context)
+                                                        .lensBorder,
+                                                    width: 1.0,
+                                                  ),
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                          10.0),
+                                                ),
+                                                focusedBorder:
+                                                    OutlineInputBorder(
+                                                  borderSide: BorderSide(
+                                                    color: FlutterFlowTheme.of(
+                                                            context)
+                                                        .lensBlue,
+                                                    width: 1.0,
+                                                  ),
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                          10.0),
+                                                ),
+                                                errorBorder: OutlineInputBorder(
+                                                  borderSide: BorderSide(
+                                                    color: Color(0x00000000),
+                                                    width: 1.0,
+                                                  ),
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                          10.0),
+                                                ),
+                                                focusedErrorBorder:
+                                                    OutlineInputBorder(
+                                                  borderSide: BorderSide(
+                                                    color: Color(0x00000000),
+                                                    width: 1.0,
+                                                  ),
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                          10.0),
+                                                ),
+                                                filled: true,
+                                                fillColor: Colors.white,
+                                              ),
+                                              style: TextStyle(),
+                                              maxLines: null,
+                                              keyboardType:
+                                                  (FFKeyboardType.decimal)
+                                                      .flutterValue,
+                                              validator: _model
+                                                  .leftAddInputTextControllerValidator
+                                                  .asValidator(context),
+                                            ),
+                                          ),
+                                      ].divide(SizedBox(width: 10.0)),
+                                    ),
+                                    if (_model.selectedLensType ==
+                                        'Progressive')
+                                      Row(
+                                        mainAxisSize: MainAxisSize.max,
+                                        mainAxisAlignment:
+                                            (FFMainAxisAlignment.start)
+                                                .flutterValue,
+                                        crossAxisAlignment:
+                                            (FFCrossAxisAlignment.center)
+                                                .flutterValue,
+                                        textBaseline: TextBaseline.alphabetic,
+                                        children: [
+                                          if (_model.rightAddError != '')
+                                            Expanded(
+                                              child: Text(
+                                                _model.rightAddError!,
+                                                style: FlutterFlowTheme.of(
+                                                        context)
+                                                    .labelSmall
+                                                    .override(
+                                                      font: GoogleFonts.inter(
+                                                        fontWeight:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .labelSmall
+                                                                .fontWeight,
+                                                        fontStyle:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .labelSmall
+                                                                .fontStyle,
+                                                      ),
+                                                      color:
+                                                          FlutterFlowTheme.of(
+                                                                  context)
+                                                              .checkoutError,
+                                                      fontSize: 12.0,
+                                                      letterSpacing: 0.0,
+                                                      fontWeight:
+                                                          FlutterFlowTheme.of(
+                                                                  context)
+                                                              .labelSmall
+                                                              .fontWeight,
+                                                      fontStyle:
+                                                          FlutterFlowTheme.of(
+                                                                  context)
+                                                              .labelSmall
+                                                              .fontStyle,
+                                                    ),
+                                              ),
+                                            ),
+                                          if (_model.leftAddError != '')
+                                            Expanded(
+                                              child: Text(
+                                                _model.leftAddError!,
+                                                style: FlutterFlowTheme.of(
+                                                        context)
+                                                    .labelSmall
+                                                    .override(
+                                                      font: GoogleFonts.inter(
+                                                        fontWeight:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .labelSmall
+                                                                .fontWeight,
+                                                        fontStyle:
+                                                            FlutterFlowTheme.of(
+                                                                    context)
+                                                                .labelSmall
+                                                                .fontStyle,
+                                                      ),
+                                                      color:
+                                                          FlutterFlowTheme.of(
+                                                                  context)
+                                                              .checkoutError,
+                                                      fontSize: 12.0,
+                                                      letterSpacing: 0.0,
+                                                      fontWeight:
+                                                          FlutterFlowTheme.of(
+                                                                  context)
+                                                              .labelSmall
+                                                              .fontWeight,
+                                                      fontStyle:
+                                                          FlutterFlowTheme.of(
+                                                                  context)
+                                                              .labelSmall
+                                                              .fontStyle,
+                                                    ),
+                                              ),
+                                            ),
+                                        ].divide(SizedBox(width: 10.0)),
+                                      ),
                                     TextFormField(
                                       controller: _model
                                           .prescriptionPdInputTextController,
@@ -4733,6 +4919,10 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                           _model.prescriptionPd = _model
                                               .prescriptionPdInputTextController
                                               .text;
+                                          safeSetState(() {});
+                                          logFirebaseEvent(
+                                              'prescriptionPdInput_update_page_state');
+                                          _model.prescriptionPdError = '';
                                           safeSetState(() {});
                                         },
                                       ),
@@ -4785,6 +4975,37 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                           .prescriptionPdInputTextControllerValidator
                                           .asValidator(context),
                                     ),
+                                    if (_model.prescriptionPdError != '')
+                                      Text(
+                                        _model.prescriptionPdError!,
+                                        style: FlutterFlowTheme.of(context)
+                                            .labelSmall
+                                            .override(
+                                              font: GoogleFonts.inter(
+                                                fontWeight:
+                                                    FlutterFlowTheme.of(context)
+                                                        .labelSmall
+                                                        .fontWeight,
+                                                fontStyle:
+                                                    FlutterFlowTheme.of(context)
+                                                        .labelSmall
+                                                        .fontStyle,
+                                              ),
+                                              color:
+                                                  FlutterFlowTheme.of(context)
+                                                      .checkoutError,
+                                              fontSize: 12.0,
+                                              letterSpacing: 0.0,
+                                              fontWeight:
+                                                  FlutterFlowTheme.of(context)
+                                                      .labelSmall
+                                                      .fontWeight,
+                                              fontStyle:
+                                                  FlutterFlowTheme.of(context)
+                                                      .labelSmall
+                                                      .fontStyle,
+                                            ),
+                                      ),
                                   ].divide(SizedBox(height: 12.0)),
                                 ),
                               ),
@@ -5660,77 +5881,101 @@ class _SelectLensPageWidgetState extends State<SelectLensPageWidget> {
                                       );
                                       return;
                                     }
-                                    if ((_model.selectedPrescription ==
-                                            'Enter Power') &&
-                                        (_model.rightSphere == '') &&
-                                        (_model.rightCylinder == '')) {
-                                      logFirebaseEvent('Button_show_snack_bar');
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            'Enter a Right Eye SPH or CYL value. AXIS cannot be entered without CYL.',
-                                            style: TextStyle(),
-                                          ),
-                                          duration:
-                                              Duration(milliseconds: 4000),
-                                        ),
-                                      );
-                                      return;
-                                    }
-                                    if ((_model.selectedPrescription ==
-                                            'Enter Power') &&
-                                        (_model.rightAxis != '') &&
-                                        (_model.rightCylinder == '')) {
-                                      logFirebaseEvent('Button_show_snack_bar');
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            'Right Eye AXIS requires a CYL value.',
-                                            style: TextStyle(),
-                                          ),
-                                          duration:
-                                              Duration(milliseconds: 4000),
-                                        ),
-                                      );
-                                      return;
-                                    }
-                                    if ((_model.selectedPrescription ==
-                                            'Enter Power') &&
-                                        (_model.leftSphere == '') &&
-                                        (_model.leftCylinder == '')) {
-                                      logFirebaseEvent('Button_show_snack_bar');
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            'Enter a Left Eye SPH or CYL value. AXIS cannot be entered without CYL.',
-                                            style: TextStyle(),
-                                          ),
-                                          duration:
-                                              Duration(milliseconds: 4000),
-                                        ),
-                                      );
-                                      return;
-                                    }
-                                    if ((_model.selectedPrescription ==
-                                            'Enter Power') &&
-                                        (_model.leftAxis != '') &&
-                                        (_model.leftCylinder == '')) {
-                                      logFirebaseEvent('Button_show_snack_bar');
-                                      ScaffoldMessenger.of(context)
-                                          .showSnackBar(
-                                        SnackBar(
-                                          content: Text(
-                                            'Left Eye AXIS requires a CYL value.',
-                                            style: TextStyle(),
-                                          ),
-                                          duration:
-                                              Duration(milliseconds: 4000),
-                                        ),
-                                      );
-                                      return;
+                                    if (_model.selectedPrescription ==
+                                        'Enter Power') {
+                                      logFirebaseEvent(
+                                          'Button_update_page_state');
+                                      _model.rightSphereError =
+                                          functions.prescriptionFieldError(
+                                              _model.rightSphere!, 'sph', true);
+                                      safeSetState(() {});
+                                      logFirebaseEvent(
+                                          'Button_update_page_state');
+                                      _model.leftSphereError =
+                                          functions.prescriptionFieldError(
+                                              _model.leftSphere!, 'sph', true);
+                                      safeSetState(() {});
+                                      logFirebaseEvent(
+                                          'Button_update_page_state');
+                                      _model.rightCylinderError =
+                                          functions.prescriptionFieldError(
+                                              _model.rightCylinder!,
+                                              'cyl',
+                                              false);
+                                      safeSetState(() {});
+                                      logFirebaseEvent(
+                                          'Button_update_page_state');
+                                      _model.leftCylinderError =
+                                          functions.prescriptionFieldError(
+                                              _model.leftCylinder!,
+                                              'cyl',
+                                              false);
+                                      safeSetState(() {});
+                                      logFirebaseEvent(
+                                          'Button_update_page_state');
+                                      _model.rightAxisError =
+                                          functions.prescriptionFieldError(
+                                              _model.rightAxis!,
+                                              'axis',
+                                              !(((_model.rightCylinder!)
+                                                          .trim()) ==
+                                                      '') &&
+                                                  !((double.tryParse((_model
+                                                              .rightCylinder!)) ??
+                                                          0) ==
+                                                      0.0));
+                                      safeSetState(() {});
+                                      logFirebaseEvent(
+                                          'Button_update_page_state');
+                                      _model.leftAxisError =
+                                          functions.prescriptionFieldError(
+                                              _model.leftAxis!,
+                                              'axis',
+                                              !(((_model.leftCylinder!)
+                                                          .trim()) ==
+                                                      '') &&
+                                                  !((double.tryParse((_model
+                                                              .leftCylinder!)) ??
+                                                          0) ==
+                                                      0.0));
+                                      safeSetState(() {});
+                                      logFirebaseEvent(
+                                          'Button_update_page_state');
+                                      _model.rightAddError = _model
+                                                  .selectedLensType ==
+                                              'Progressive'
+                                          ? functions.prescriptionFieldError(
+                                              _model.rightAdd!, 'add', false)
+                                          : '';
+                                      safeSetState(() {});
+                                      logFirebaseEvent(
+                                          'Button_update_page_state');
+                                      _model.leftAddError = _model
+                                                  .selectedLensType ==
+                                              'Progressive'
+                                          ? functions.prescriptionFieldError(
+                                              _model.leftAdd!, 'add', false)
+                                          : '';
+                                      safeSetState(() {});
+                                      logFirebaseEvent(
+                                          'Button_update_page_state');
+                                      _model.prescriptionPdError =
+                                          functions.prescriptionFieldError(
+                                              _model.prescriptionPd!,
+                                              'pd',
+                                              true);
+                                      safeSetState(() {});
+                                      if ((_model.rightSphereError != '') ||
+                                          (_model.leftSphereError != '') ||
+                                          (_model.rightCylinderError != '') ||
+                                          (_model.leftCylinderError != '') ||
+                                          (_model.rightAxisError != '') ||
+                                          (_model.leftAxisError != '') ||
+                                          (_model.rightAddError != '') ||
+                                          (_model.leftAddError != '') ||
+                                          (_model.prescriptionPdError != '')) {
+                                        return;
+                                      }
                                     }
                                     if ((_model.selectedPrescription ==
                                             'Upload Prescription') &&

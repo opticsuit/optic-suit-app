@@ -271,9 +271,13 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
                               14.0, 14.0, 14.0, 14.0),
                           suffixIcon: InkWell(
                             onTap: () async {
-                              safeSetState(() =>
-                                  _model.currentPasswordVisibility =
-                                      !_model.currentPasswordVisibility);
+                              await ffTogglePasswordVisibility(
+                                _model.currentPasswordFocusNode,
+                                _model.currentPasswordTextController,
+                                () => safeSetState(() =>
+                                    _model.currentPasswordVisibility =
+                                        !_model.currentPasswordVisibility),
+                              );
                             },
                             focusNode: _model
                                 .currentPasswordPasswordVisibilityFocusNode
@@ -408,8 +412,13 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
                               14.0, 14.0, 14.0, 14.0),
                           suffixIcon: InkWell(
                             onTap: () async {
-                              safeSetState(() => _model.newPasswordVisibility =
-                                  !_model.newPasswordVisibility);
+                              await ffTogglePasswordVisibility(
+                                _model.newPasswordFocusNode,
+                                _model.newPasswordTextController,
+                                () => safeSetState(() =>
+                                    _model.newPasswordVisibility =
+                                        !_model.newPasswordVisibility),
+                              );
                             },
                             focusNode:
                                 _model.newPasswordPasswordVisibilityFocusNode
@@ -564,9 +573,13 @@ class _ChangePasswordWidgetState extends State<ChangePasswordWidget> {
                               14.0, 14.0, 14.0, 14.0),
                           suffixIcon: InkWell(
                             onTap: () async {
-                              safeSetState(() =>
-                                  _model.confirmNewPasswordVisibility =
-                                      !_model.confirmNewPasswordVisibility);
+                              await ffTogglePasswordVisibility(
+                                _model.confirmNewPasswordFocusNode,
+                                _model.confirmNewPasswordTextController,
+                                () => safeSetState(() =>
+                                    _model.confirmNewPasswordVisibility =
+                                        !_model.confirmNewPasswordVisibility),
+                              );
                             },
                             focusNode: _model
                                 .confirmNewPasswordPasswordVisibilityFocusNode

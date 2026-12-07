@@ -9,6 +9,7 @@ import 'dart:ui';
 import '/custom_code/actions/index.dart' as actions;
 import '/index.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:easy_debounce/easy_debounce.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
@@ -19,7 +20,12 @@ import 'sign_in_model.dart';
 export 'sign_in_model.dart';
 
 class SignInWidget extends StatefulWidget {
-  const SignInWidget({super.key});
+  const SignInWidget({
+    super.key,
+    this.redirectTo,
+  });
+
+  final String? redirectTo;
 
   static String routeName = 'SignIn';
   static String routePath = 'sign-in';
@@ -51,11 +57,19 @@ class _SignInWidgetState extends State<SignInWidget> {
       );
       if ((_model.savedLoginToken != null && _model.savedLoginToken != '') &&
           (_model.savedLoginToken != '')) {
-        logFirebaseEvent('SignIn_navigate_to');
-        if (Navigator.of(context).canPop()) {
-          context.pop();
+        if (widget!.redirectTo == 'Chekout') {
+          logFirebaseEvent('SignIn_navigate_to');
+          if (Navigator.of(context).canPop()) {
+            context.pop();
+          }
+          context.pushNamed(ChekoutWidget.routeName);
+        } else {
+          logFirebaseEvent('SignIn_custom_action');
+          await actions.navigateStackTo(
+            context,
+            '/optic-suit-home-header',
+          );
         }
-        context.pushNamed(OpticSuitNewHomePageWidget.routeName);
       }
     });
 
@@ -130,14 +144,24 @@ class _SignInWidgetState extends State<SignInWidget> {
                         Padding(
                           padding: EdgeInsetsDirectional.fromSTEB(
                               0.0, 8.0, 0.0, 0.0),
-                          child: CachedNetworkImage(
-                            fadeInDuration: Duration(milliseconds: 500),
-                            fadeOutDuration: Duration(milliseconds: 500),
-                            imageUrl:
-                                'projects/optic-suitapp-xqxmc1/assets/nggypdbvdreg/logo_optic.png',
-                            width: 154.0,
-                            height: 66.0,
-                            fit: BoxFit.contain,
+                          child: Text(
+                            'OPTIC SUIT',
+                            style: FlutterFlowTheme.of(context)
+                                .headlineMedium
+                                .override(
+                                  font: GoogleFonts.inter(
+                                    fontWeight: FontWeight.w800,
+                                    fontStyle: FlutterFlowTheme.of(context)
+                                        .headlineMedium
+                                        .fontStyle,
+                                  ),
+                                  color: Color(0xFF1E3A8A),
+                                  letterSpacing: 0.0,
+                                  fontWeight: FontWeight.w800,
+                                  fontStyle: FlutterFlowTheme.of(context)
+                                      .headlineMedium
+                                      .fontStyle,
+                                ),
                           ),
                         ),
                         Padding(
@@ -232,6 +256,22 @@ class _SignInWidgetState extends State<SignInWidget> {
                                       controller:
                                           _model.emailAddressTextController,
                                       focusNode: _model.emailAddressFocusNode,
+                                      onChanged: (_) => EasyDebounce.debounce(
+                                        '_model.emailAddressTextController',
+                                        Duration(milliseconds: 2000),
+                                        () async {
+                                          logFirebaseEvent(
+                                              'SIGN_IN_emailAddress_ON_TEXTFIELD_CHANGE');
+                                          logFirebaseEvent(
+                                              'emailAddress_update_page_state');
+                                          _model.emailError = '';
+                                          safeSetState(() {});
+                                          logFirebaseEvent(
+                                              'emailAddress_update_page_state');
+                                          _model.showCreateAccountLink = false;
+                                          safeSetState(() {});
+                                        },
+                                      ),
                                       autofocus: false,
                                       autofillHints: [AutofillHints.email],
                                       textInputAction: TextInputAction.next,
@@ -242,7 +282,9 @@ class _SignInWidgetState extends State<SignInWidget> {
                                         ),
                                         enabledBorder: OutlineInputBorder(
                                           borderSide: BorderSide(
-                                            color: Color(0xFFE5E7EB),
+                                            color: _model.emailError != ''
+                                                ? Color(0xFFB91C1C)
+                                                : Color(0xFFE5E7EB),
                                             width: 1.0,
                                           ),
                                           borderRadius:
@@ -309,9 +351,86 @@ class _SignInWidgetState extends State<SignInWidget> {
                                           .emailAddressTextControllerValidator
                                           .asValidator(context),
                                     ),
-                                  ],
+                                  ].divide(SizedBox(height: 4.0)),
                                 ),
                               ),
+                              if (_model.emailError != '')
+                                Text(
+                                  _model.emailError!,
+                                  style: FlutterFlowTheme.of(context)
+                                      .bodySmall
+                                      .override(
+                                        font: GoogleFonts.inter(
+                                          fontWeight:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodySmall
+                                                  .fontWeight,
+                                          fontStyle:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodySmall
+                                                  .fontStyle,
+                                        ),
+                                        color: Color(0xFFB91C1C),
+                                        fontSize: 12.0,
+                                        letterSpacing: 0.0,
+                                        fontWeight: FlutterFlowTheme.of(context)
+                                            .bodySmall
+                                            .fontWeight,
+                                        fontStyle: FlutterFlowTheme.of(context)
+                                            .bodySmall
+                                            .fontStyle,
+                                      ),
+                                ),
+                              if (_model.showCreateAccountLink ?? true)
+                                InkWell(
+                                  splashColor: Colors.transparent,
+                                  focusColor: Colors.transparent,
+                                  hoverColor: Colors.transparent,
+                                  highlightColor: Colors.transparent,
+                                  onTap: () async {
+                                    logFirebaseEvent(
+                                        'SIGN_IN_PAGE_Text_ON_TAP');
+                                    logFirebaseEvent('Text_navigate_to');
+
+                                    context.pushNamed(
+                                      OnboardingCreateAccountWidget.routeName,
+                                      queryParameters: {
+                                        'email': serializeParam(
+                                          _model
+                                              .emailAddressTextController.text,
+                                          ParamType.String,
+                                        ),
+                                      }.withoutNulls,
+                                    );
+                                  },
+                                  child: Text(
+                                    'Create an account',
+                                    style: FlutterFlowTheme.of(context)
+                                        .bodySmall
+                                        .override(
+                                          font: GoogleFonts.inter(
+                                            fontWeight:
+                                                FlutterFlowTheme.of(context)
+                                                    .bodySmall
+                                                    .fontWeight,
+                                            fontStyle:
+                                                FlutterFlowTheme.of(context)
+                                                    .bodySmall
+                                                    .fontStyle,
+                                          ),
+                                          color: Color(0xFF1E3A8A),
+                                          letterSpacing: 0.0,
+                                          fontWeight:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodySmall
+                                                  .fontWeight,
+                                          fontStyle:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodySmall
+                                                  .fontStyle,
+                                        ),
+                                  ),
+                                ),
                               Padding(
                                 padding: EdgeInsetsDirectional.fromSTEB(
                                     0.0, 18.0, 0.0, 0.0),
@@ -347,6 +466,18 @@ class _SignInWidgetState extends State<SignInWidget> {
                                     TextFormField(
                                       controller: _model.passwordTextController,
                                       focusNode: _model.passwordFocusNode,
+                                      onChanged: (_) => EasyDebounce.debounce(
+                                        '_model.passwordTextController',
+                                        Duration(milliseconds: 2000),
+                                        () async {
+                                          logFirebaseEvent(
+                                              'SIGN_IN_password_ON_TEXTFIELD_CHANGE');
+                                          logFirebaseEvent(
+                                              'password_update_page_state');
+                                          _model.passwordError = '';
+                                          safeSetState(() {});
+                                        },
+                                      ),
                                       autofocus: false,
                                       autofillHints: [AutofillHints.password],
                                       textInputAction: TextInputAction.done,
@@ -357,7 +488,9 @@ class _SignInWidgetState extends State<SignInWidget> {
                                         ),
                                         enabledBorder: OutlineInputBorder(
                                           borderSide: BorderSide(
-                                            color: Color(0xFFE5E7EB),
+                                            color: _model.passwordError != ''
+                                                ? Color(0xFFB91C1C)
+                                                : Color(0xFFE5E7EB),
                                             width: 1.0,
                                           ),
                                           borderRadius:
@@ -398,9 +531,13 @@ class _SignInWidgetState extends State<SignInWidget> {
                                         ),
                                         suffixIcon: InkWell(
                                           onTap: () async {
-                                            safeSetState(() =>
-                                                _model.passwordVisibility =
-                                                    !_model.passwordVisibility);
+                                            await ffTogglePasswordVisibility(
+                                              _model.passwordFocusNode,
+                                              _model.passwordTextController,
+                                              () => safeSetState(() => _model
+                                                      .passwordVisibility =
+                                                  !_model.passwordVisibility),
+                                            );
                                           },
                                           focusNode: _model
                                               .passwordPasswordVisibilityFocusNode
@@ -443,6 +580,33 @@ class _SignInWidgetState extends State<SignInWidget> {
                                   ],
                                 ),
                               ),
+                              if (_model.passwordError != '')
+                                Text(
+                                  _model.passwordError!,
+                                  style: FlutterFlowTheme.of(context)
+                                      .bodySmall
+                                      .override(
+                                        font: GoogleFonts.inter(
+                                          fontWeight:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodySmall
+                                                  .fontWeight,
+                                          fontStyle:
+                                              FlutterFlowTheme.of(context)
+                                                  .bodySmall
+                                                  .fontStyle,
+                                        ),
+                                        color: Color(0xFFB91C1C),
+                                        fontSize: 12.0,
+                                        letterSpacing: 0.0,
+                                        fontWeight: FlutterFlowTheme.of(context)
+                                            .bodySmall
+                                            .fontWeight,
+                                        fontStyle: FlutterFlowTheme.of(context)
+                                            .bodySmall
+                                            .fontStyle,
+                                      ),
+                                ),
                             ],
                           ),
                         ),
@@ -456,27 +620,46 @@ class _SignInWidgetState extends State<SignInWidget> {
                                     logFirebaseEvent(
                                         'SIGN_IN_PAGE_SIGN_IN_BTN_ON_TAP');
                                     var _shouldSetState = false;
-                                    logFirebaseEvent('Button_validate_form');
-                                    if (_model.formKey.currentState == null ||
-                                        !_model.formKey.currentState!
-                                            .validate()) {
-                                      return;
-                                    }
                                     if (_model.signingIn!) {
                                       if (_shouldSetState) safeSetState(() {});
                                       return;
                                     }
-                                    if ((_model.emailAddressTextController
-                                                    .text ==
-                                                null ||
-                                            _model.emailAddressTextController
-                                                    .text ==
-                                                '') ||
-                                        (_model.passwordTextController.text ==
-                                                null ||
-                                            _model.passwordTextController
-                                                    .text ==
-                                                '')) {
+                                    logFirebaseEvent(
+                                        'Button_update_page_state');
+                                    _model.emailError = '';
+                                    safeSetState(() {});
+                                    logFirebaseEvent(
+                                        'Button_update_page_state');
+                                    _model.passwordError = '';
+                                    safeSetState(() {});
+                                    if (((_model.emailAddressTextController.text
+                                                .trim()) ==
+                                            '') ||
+                                        !((String a0) {
+                                          return a0.contains('@');
+                                        }(_model.emailAddressTextController
+                                            .text))! ||
+                                        !((String a0) {
+                                          return a0.contains('.');
+                                        }(_model.emailAddressTextController
+                                            .text))!) {
+                                      logFirebaseEvent(
+                                          'Button_update_page_state');
+                                      _model.emailError =
+                                          'Please enter a valid email';
+                                      safeSetState(() {});
+                                      if (_shouldSetState) safeSetState(() {});
+                                      return;
+                                    }
+                                    if (_model.passwordTextController.text ==
+                                            null ||
+                                        _model.passwordTextController.text ==
+                                            '') {
+                                      logFirebaseEvent(
+                                          'Button_update_page_state');
+                                      _model.passwordError =
+                                          'Please enter your password';
+                                      safeSetState(() {});
                                       if (_shouldSetState) safeSetState(() {});
                                       return;
                                     }
@@ -525,85 +708,67 @@ class _SignInWidgetState extends State<SignInWidget> {
                                             'Button_update_page_state');
                                         _model.signingIn = false;
                                         safeSetState(() {});
-                                        logFirebaseEvent(
-                                            'Button_show_snack_bar');
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              () {
-                                                if ((WooLoginCall.code(
-                                                          (_model.wooLoginDslRes0
-                                                                  ?.jsonBody ??
-                                                              ''),
-                                                        ) ==
-                                                        'invalid_username') ||
-                                                    (WooLoginCall.code(
-                                                          (_model.wooLoginDslRes0
-                                                                  ?.jsonBody ??
-                                                              ''),
-                                                        ) ==
-                                                        'invalid_email') ||
-                                                    (WooLoginCall.code(
-                                                          (_model.wooLoginDslRes0
-                                                                  ?.jsonBody ??
-                                                              ''),
-                                                        ) ==
-                                                        'jwt_auth_invalid_username')) {
-                                                  return 'No account found with this email address.';
-                                                } else if ((WooLoginCall.code(
-                                                          (_model.wooLoginDslRes0
-                                                                  ?.jsonBody ??
-                                                              ''),
-                                                        ) ==
-                                                        'incorrect_password') ||
-                                                    (WooLoginCall.code(
-                                                          (_model.wooLoginDslRes0
-                                                                  ?.jsonBody ??
-                                                              ''),
-                                                        ) ==
-                                                        'jwt_auth_incorrect_password')) {
-                                                  return 'Incorrect password. Please try again.';
-                                                } else if (((_model
-                                                                .wooLoginDslRes0
-                                                                ?.statusCode ??
-                                                            200) ==
-                                                        401) ||
-                                                    ((_model.wooLoginDslRes0
-                                                                ?.statusCode ??
-                                                            200) ==
-                                                        403) ||
-                                                    (WooLoginCall.code(
-                                                          (_model.wooLoginDslRes0
-                                                                  ?.jsonBody ??
-                                                              ''),
-                                                        ) ==
-                                                        'invalid_credentials')) {
-                                                  return 'Incorrect email or password. Please try again.';
-                                                } else {
-                                                  return 'Something went wrong. Please try again later.';
-                                                }
-                                              }(),
-                                              style: TextStyle(),
+                                        if (((String a0) {
+                                          return a0
+                                              .contains('incorrect_password');
+                                        }(WooLoginCall.code(
+                                          (_model.wooLoginDslRes0?.jsonBody ??
+                                              ''),
+                                        )!))!) {
+                                          logFirebaseEvent(
+                                              'Button_update_page_state');
+                                          _model.passwordError =
+                                              'Incorrect password';
+                                          safeSetState(() {});
+                                        } else if (((String a0) {
+                                              return a0
+                                                  .contains('invalid_email');
+                                            }(WooLoginCall.code(
+                                              (_model.wooLoginDslRes0
+                                                      ?.jsonBody ??
+                                                  ''),
+                                            )!))! ||
+                                            ((String a0) {
+                                              return a0
+                                                  .contains('invalid_username');
+                                            }(WooLoginCall.code(
+                                              (_model.wooLoginDslRes0
+                                                      ?.jsonBody ??
+                                                  ''),
+                                            )!))!) {
+                                          logFirebaseEvent(
+                                              'Button_update_page_state');
+                                          _model.emailError =
+                                              'No account found with this email';
+                                          safeSetState(() {});
+                                          logFirebaseEvent(
+                                              'Button_update_page_state');
+                                          _model.showCreateAccountLink = true;
+                                          safeSetState(() {});
+                                        } else {
+                                          logFirebaseEvent(
+                                              'Button_show_snack_bar');
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                'Sign in failed. Please try again.',
+                                                style: TextStyle(),
+                                              ),
+                                              duration:
+                                                  Duration(milliseconds: 4000),
                                             ),
-                                            duration:
-                                                Duration(milliseconds: 4000),
-                                          ),
-                                        );
+                                          );
+                                        }
                                       }
                                     } else {
                                       logFirebaseEvent(
                                           'Button_update_page_state');
                                       _model.signingIn = false;
                                       safeSetState(() {});
-                                      if (((_model.wooLoginDslRes0
-                                                      ?.statusCode ??
-                                                  200) ==
-                                              0) ||
-                                          ((_model.wooLoginDslRes0
-                                                      ?.exceptionMessage ??
-                                                  '') !=
-                                              '')) {
+                                      if ((_model.wooLoginDslRes0?.statusCode ??
+                                              200) ==
+                                          0) {
                                         logFirebaseEvent(
                                             'Button_show_snack_bar');
                                         ScaffoldMessenger.of(context)
@@ -617,89 +782,59 @@ class _SignInWidgetState extends State<SignInWidget> {
                                                 Duration(milliseconds: 4000),
                                           ),
                                         );
-                                      } else if ((_model.wooLoginDslRes0
-                                                  ?.statusCode ??
-                                              200) >=
-                                          500) {
-                                        logFirebaseEvent(
-                                            'Button_show_snack_bar');
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              'Something went wrong. Please try again later.',
-                                              style: TextStyle(),
-                                            ),
-                                            duration:
-                                                Duration(milliseconds: 4000),
-                                          ),
-                                        );
                                       } else {
-                                        logFirebaseEvent(
-                                            'Button_show_snack_bar');
-                                        ScaffoldMessenger.of(context)
-                                            .showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              () {
-                                                if ((WooLoginCall.code(
-                                                          (_model.wooLoginDslRes0
-                                                                  ?.jsonBody ??
-                                                              ''),
-                                                        ) ==
-                                                        'invalid_username') ||
-                                                    (WooLoginCall.code(
-                                                          (_model.wooLoginDslRes0
-                                                                  ?.jsonBody ??
-                                                              ''),
-                                                        ) ==
-                                                        'invalid_email') ||
-                                                    (WooLoginCall.code(
-                                                          (_model.wooLoginDslRes0
-                                                                  ?.jsonBody ??
-                                                              ''),
-                                                        ) ==
-                                                        'jwt_auth_invalid_username')) {
-                                                  return 'No account found with this email address.';
-                                                } else if ((WooLoginCall.code(
-                                                          (_model.wooLoginDslRes0
-                                                                  ?.jsonBody ??
-                                                              ''),
-                                                        ) ==
-                                                        'incorrect_password') ||
-                                                    (WooLoginCall.code(
-                                                          (_model.wooLoginDslRes0
-                                                                  ?.jsonBody ??
-                                                              ''),
-                                                        ) ==
-                                                        'jwt_auth_incorrect_password')) {
-                                                  return 'Incorrect password. Please try again.';
-                                                } else if (((_model
-                                                                .wooLoginDslRes0
-                                                                ?.statusCode ??
-                                                            200) ==
-                                                        401) ||
-                                                    ((_model.wooLoginDslRes0
-                                                                ?.statusCode ??
-                                                            200) ==
-                                                        403) ||
-                                                    (WooLoginCall.code(
-                                                          (_model.wooLoginDslRes0
-                                                                  ?.jsonBody ??
-                                                              ''),
-                                                        ) ==
-                                                        'invalid_credentials')) {
-                                                  return 'Incorrect email or password. Please try again.';
-                                                } else {
-                                                  return 'Something went wrong. Please try again later.';
-                                                }
-                                              }(),
-                                              style: TextStyle(),
+                                        if (((String a0) {
+                                          return a0
+                                              .contains('incorrect_password');
+                                        }(WooLoginCall.code(
+                                          (_model.wooLoginDslRes0?.jsonBody ??
+                                              ''),
+                                        )!))!) {
+                                          logFirebaseEvent(
+                                              'Button_update_page_state');
+                                          _model.passwordError =
+                                              'Incorrect password';
+                                          safeSetState(() {});
+                                        } else if (((String a0) {
+                                              return a0
+                                                  .contains('invalid_email');
+                                            }(WooLoginCall.code(
+                                              (_model.wooLoginDslRes0
+                                                      ?.jsonBody ??
+                                                  ''),
+                                            )!))! ||
+                                            ((String a0) {
+                                              return a0
+                                                  .contains('invalid_username');
+                                            }(WooLoginCall.code(
+                                              (_model.wooLoginDslRes0
+                                                      ?.jsonBody ??
+                                                  ''),
+                                            )!))!) {
+                                          logFirebaseEvent(
+                                              'Button_update_page_state');
+                                          _model.emailError =
+                                              'No account found with this email';
+                                          safeSetState(() {});
+                                          logFirebaseEvent(
+                                              'Button_update_page_state');
+                                          _model.showCreateAccountLink = true;
+                                          safeSetState(() {});
+                                        } else {
+                                          logFirebaseEvent(
+                                              'Button_show_snack_bar');
+                                          ScaffoldMessenger.of(context)
+                                              .showSnackBar(
+                                            SnackBar(
+                                              content: Text(
+                                                'Sign in failed. Please try again.',
+                                                style: TextStyle(),
+                                              ),
+                                              duration:
+                                                  Duration(milliseconds: 4000),
                                             ),
-                                            duration:
-                                                Duration(milliseconds: 4000),
-                                          ),
-                                        );
+                                          );
+                                        }
                                       }
                                     }
 
@@ -713,26 +848,12 @@ class _SignInWidgetState extends State<SignInWidget> {
                                   0.0, 0.0, 0.0, 0.0),
                               iconPadding: EdgeInsetsDirectional.fromSTEB(
                                   0.0, 0.0, 0.0, 0.0),
-                              color: Color(0xFF1F3A87),
-                              textStyle: FlutterFlowTheme.of(context)
-                                  .titleSmall
-                                  .override(
-                                    font: GoogleFonts.poppins(
-                                      fontWeight: FlutterFlowTheme.of(context)
-                                          .titleSmall
-                                          .fontWeight,
-                                      fontStyle: FlutterFlowTheme.of(context)
-                                          .titleSmall
-                                          .fontStyle,
-                                    ),
-                                    letterSpacing: 0.0,
-                                    fontWeight: FlutterFlowTheme.of(context)
-                                        .titleSmall
-                                        .fontWeight,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .titleSmall
-                                        .fontStyle,
-                                  ),
+                              color: Color(0xFF1E3A8A),
+                              textStyle: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15.0,
+                              ),
                               elevation: 0.0,
                               borderSide: BorderSide(
                                 color: Colors.transparent,
@@ -741,79 +862,6 @@ class _SignInWidgetState extends State<SignInWidget> {
                               borderRadius: BorderRadius.circular(14.0),
                             ),
                             showLoadingIndicator: _model.signingIn!,
-                          ),
-                        ),
-                        FFButtonWidget(
-                          onPressed: () async {
-                            logFirebaseEvent('SIGN_IN_PAGE_Button_ON_TAP');
-                            logFirebaseEvent('Button_custom_action');
-                            _model.jwtAvailabilityTest =
-                                await actions.getWooJwt(
-                              context,
-                            );
-                            if ((_model.jwtAvailabilityTest == null ||
-                                    _model.jwtAvailabilityTest == '') ||
-                                (_model.jwtAvailabilityTest == '')) {
-                              logFirebaseEvent('Button_show_snack_bar');
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'JWT Missing',
-                                    style: TextStyle(),
-                                  ),
-                                  duration: Duration(milliseconds: 4000),
-                                ),
-                              );
-                            } else {
-                              logFirebaseEvent('Button_show_snack_bar');
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'JWT Available',
-                                    style: TextStyle(),
-                                  ),
-                                  duration: Duration(milliseconds: 4000),
-                                ),
-                              );
-                            }
-
-                            safeSetState(() {});
-                          },
-                          text: 'Test JWT Availability',
-                          options: FFButtonOptions(
-                            width: double.infinity,
-                            height: 44.0,
-                            padding: EdgeInsetsDirectional.fromSTEB(
-                                0.0, 0.0, 0.0, 0.0),
-                            iconPadding: EdgeInsetsDirectional.fromSTEB(
-                                0.0, 0.0, 0.0, 0.0),
-                            color: Colors.white,
-                            textStyle: FlutterFlowTheme.of(context)
-                                .bodySmall
-                                .override(
-                                  font: GoogleFonts.poppins(
-                                    fontWeight: FlutterFlowTheme.of(context)
-                                        .bodySmall
-                                        .fontWeight,
-                                    fontStyle: FlutterFlowTheme.of(context)
-                                        .bodySmall
-                                        .fontStyle,
-                                  ),
-                                  color: FlutterFlowTheme.of(context).lensBlue,
-                                  letterSpacing: 0.0,
-                                  fontWeight: FlutterFlowTheme.of(context)
-                                      .bodySmall
-                                      .fontWeight,
-                                  fontStyle: FlutterFlowTheme.of(context)
-                                      .bodySmall
-                                      .fontStyle,
-                                ),
-                            elevation: 0.0,
-                            borderSide: BorderSide(
-                              color: FlutterFlowTheme.of(context).lensBlue,
-                              width: 1.0,
-                            ),
-                            borderRadius: BorderRadius.circular(14.0),
                           ),
                         ),
                         Padding(
@@ -1129,7 +1177,14 @@ class _SignInWidgetState extends State<SignInWidget> {
                               logFirebaseEvent('Button_navigate_to');
 
                               context.pushNamed(
-                                  OnboardingCreateAccountWidget.routeName);
+                                OnboardingCreateAccountWidget.routeName,
+                                queryParameters: {
+                                  'email': serializeParam(
+                                    _model.emailAddressTextController.text,
+                                    ParamType.String,
+                                  ),
+                                }.withoutNulls,
+                              );
                             },
                             text: 'Create Account',
                             options: FFButtonOptions(

@@ -10,6 +10,7 @@ import '/custom_code/actions/index.dart' as actions;
 import '/index.dart';
 import 'sign_in_widget.dart' show SignInWidget;
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:easy_debounce/easy_debounce.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
@@ -23,6 +24,12 @@ class SignInModel extends FlutterFlowModel<SignInWidget> {
   bool? signingIn = false;
 
   String? loginToken = '';
+
+  String? emailError = '';
+
+  String? passwordError = '';
+
+  bool? showCreateAccountLink = false;
 
   ///  State fields for stateful widgets in this page.
 
@@ -53,18 +60,8 @@ class SignInModel extends FlutterFlowModel<SignInWidget> {
   TextEditingController? passwordTextController;
   late bool passwordVisibility;
   String? Function(BuildContext, String?)? passwordTextControllerValidator;
-  String? _passwordTextControllerValidator(BuildContext context, String? val) {
-    if (val == null || val.isEmpty) {
-      return 'Passsword is required.';
-    }
-
-    return null;
-  }
-
   // Stores action output result for [Backend Call - API (WooLogin)] action in Button widget.
   ApiCallResponse? wooLoginDslRes0;
-  // Stores action output result for [Custom Action - getWooJwt] action in Button widget.
-  String? jwtAvailabilityTest;
 
   @override
   void initState(BuildContext context) {
@@ -72,7 +69,6 @@ class SignInModel extends FlutterFlowModel<SignInWidget> {
     emailAddressTextControllerValidator = _emailAddressTextControllerValidator;
     passwordPasswordVisibilityFocusNode = FocusNode();
     passwordVisibility = false;
-    passwordTextControllerValidator = _passwordTextControllerValidator;
   }
 
   @override
@@ -96,11 +92,19 @@ class SignInModel extends FlutterFlowModel<SignInWidget> {
       loginToken,
     );
     if (tokenStored!) {
-      logFirebaseEvent('storeLoginToken_navigate_to');
-      if (Navigator.of(context).canPop()) {
-        context.pop();
+      if (widget!.redirectTo == 'Chekout') {
+        logFirebaseEvent('storeLoginToken_navigate_to');
+        if (Navigator.of(context).canPop()) {
+          context.pop();
+        }
+        context.pushNamed(ChekoutWidget.routeName);
+      } else {
+        logFirebaseEvent('storeLoginToken_custom_action');
+        await actions.navigateStackTo(
+          context,
+          '/optic-suit-home-header',
+        );
       }
-      context.pushNamed(OpticSuitNewHomePageWidget.routeName);
     } else {
       logFirebaseEvent('storeLoginToken_update_page_state');
       signingIn = false;

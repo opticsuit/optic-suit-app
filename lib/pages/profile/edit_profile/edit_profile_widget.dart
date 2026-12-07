@@ -1,5 +1,5 @@
 import '/auth/firebase_auth/auth_util.dart';
-import '/backend/backend.dart';
+import '/backend/api_requests/api_calls.dart';
 import '/components/custom_appbar_widget.dart';
 import '/components/title_with_subtitle/title_with_subtitle_widget.dart';
 import '/flutter_flow/flutter_flow_theme.dart';
@@ -7,8 +7,8 @@ import '/flutter_flow/flutter_flow_util.dart';
 import '/flutter_flow/flutter_flow_widgets.dart';
 import 'dart:ui';
 import '/custom_code/actions/index.dart' as actions;
+import '/flutter_flow/custom_functions.dart' as functions;
 import '/index.dart';
-import 'package:cloud_firestore/cloud_firestore.dart' hide Type;
 import 'package:easy_debounce/easy_debounce.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
@@ -54,15 +54,65 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
           context.pop();
         }
         context.pushNamed(SignInWidget.routeName);
+
+        return;
+      }
+      if ((FFAppState().profileFullName == '') ||
+          (FFAppState().wooCustomerEmail == '')) {
+        logFirebaseEvent('EditProfile_backend_call');
+        _model.wooGetProfileDslRes0 = await WooGetProfileCall.call(
+          token: _model.editProfileSessionToken,
+        );
+
+        if ((_model.wooGetProfileDslRes0?.succeeded ?? true)) {
+          if (((_model.wooGetProfileDslRes0?.statusCode ?? 200) == 200 &&
+              (WooGetProfileCall.success(
+                    (_model.wooGetProfileDslRes0?.jsonBody ?? ''),
+                  )!) ==
+                  true)!) {
+            logFirebaseEvent('EditProfile_update_app_state');
+            FFAppState().profileFullName = ((dynamic a0) {
+              return (a0 ?? '').trim();
+            }(WooGetProfileCall.fullName(
+              (_model.wooGetProfileDslRes0?.jsonBody ?? ''),
+            )))!;
+            safeSetState(() {});
+            if (FFAppState().profileFullName == '') {
+              logFirebaseEvent('EditProfile_update_app_state');
+              FFAppState().profileFullName = ((dynamic a0, dynamic a1) {
+                return '${a0 ?? ''} ${a1 ?? ''}'.trim();
+              }(
+                  WooGetProfileCall.firstName(
+                    (_model.wooGetProfileDslRes0?.jsonBody ?? ''),
+                  ),
+                  WooGetProfileCall.lastName(
+                    (_model.wooGetProfileDslRes0?.jsonBody ?? ''),
+                  )))!;
+              safeSetState(() {});
+            }
+            logFirebaseEvent('EditProfile_update_app_state');
+            FFAppState().wooCustomerEmail = ((dynamic a0) {
+              return (a0 ?? '').trim();
+            }(WooGetProfileCall.email(
+              (_model.wooGetProfileDslRes0?.jsonBody ?? ''),
+            )))!;
+            safeSetState(() {});
+            logFirebaseEvent('EditProfile_set_form_field');
+            safeSetState(() {
+              _model.fullNameTextController?.text =
+                  FFAppState().profileFullName;
+            });
+          }
+        }
       }
     });
 
     _model.fullNameTextController ??=
-        TextEditingController(text: currentUserDisplayName);
+        TextEditingController(text: FFAppState().profileFullName);
     _model.fullNameFocusNode ??= FocusNode();
 
     _model.emailAddressTextController ??=
-        TextEditingController(text: currentUserEmail);
+        TextEditingController(text: FFAppState().wooCustomerEmail);
     _model.emailAddressFocusNode ??= FocusNode();
 
     WidgetsBinding.instance.addPostFrameCallback((_) => safeSetState(() {}));
@@ -77,6 +127,8 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
 
   @override
   Widget build(BuildContext context) {
+    context.watch<FFAppState>();
+
     return GestureDetector(
       onTap: () {
         FocusScope.of(context).unfocus();
@@ -117,15 +169,105 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                         actionButtonAction: () async {
                           logFirebaseEvent(
                               'EDIT_PROFILE_Container_or1jni5i_CALLBACK');
-                          logFirebaseEvent('customAppbar_backend_call');
+                          var _shouldSetState = false;
+                          logFirebaseEvent('customAppbar_custom_action');
+                          _model.editProfileSaveToken = await actions.getWooJwt(
+                            context,
+                          );
+                          _shouldSetState = true;
+                          if ((_model.editProfileSaveToken == null ||
+                                  _model.editProfileSaveToken == '') ||
+                              (_model.editProfileSaveToken == '')) {
+                            logFirebaseEvent('customAppbar_show_snack_bar');
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Your session has expired. Sign in again to save your profile.',
+                                  style: TextStyle(),
+                                ),
+                                duration: Duration(milliseconds: 4000),
+                              ),
+                            );
+                            logFirebaseEvent('customAppbar_navigate_to');
+                            if (Navigator.of(context).canPop()) {
+                              context.pop();
+                            }
+                            context.pushNamed(SignInWidget.routeName);
 
-                          await currentUserReference!
-                              .update(createUsersRecordData(
-                            displayName: _model.fullNameTextController.text,
-                          ));
-                          logFirebaseEvent('customAppbar_update_page_state');
-                          _model.unsavedChanges = false;
-                          safeSetState(() {});
+                            if (_shouldSetState) safeSetState(() {});
+                            return;
+                          }
+                          logFirebaseEvent('customAppbar_backend_call');
+                          _model.wooUpdateProfileDslRes0 =
+                              await WooUpdateProfileCall.call(
+                            dateOfBirth: '',
+                            token: _model.editProfileSaveToken,
+                            fullName: _model.fullNameTextController.text.trim(),
+                            email: (String a0) {
+                              return a0 ?? '';
+                            }(FFAppState().wooCustomerEmail),
+                            billingPhone:
+                                functions.normalizeProfilePhone(((String a0) {
+                              return a0 ?? '';
+                            }(FFAppState().profilePhoneInternational))!),
+                          );
+
+                          _shouldSetState = true;
+                          if ((_model.wooUpdateProfileDslRes0?.succeeded ??
+                              true)) {
+                            if (((_model.wooUpdateProfileDslRes0?.statusCode ??
+                                        200) ==
+                                    200 &&
+                                (WooUpdateProfileCall.success(
+                                      (_model.wooUpdateProfileDslRes0
+                                              ?.jsonBody ??
+                                          ''),
+                                    )!) ==
+                                    true)!) {
+                              logFirebaseEvent('customAppbar_update_app_state');
+                              FFAppState().profileFullName =
+                                  (_model.fullNameTextController.text.trim())!;
+                              safeSetState(() {});
+                              logFirebaseEvent('customAppbar_show_snack_bar');
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Profile updated',
+                                    style: TextStyle(),
+                                  ),
+                                  duration: Duration(milliseconds: 4000),
+                                ),
+                              );
+                              logFirebaseEvent(
+                                  'customAppbar_update_page_state');
+                              _model.unsavedChanges = false;
+                              safeSetState(() {});
+                            } else {
+                              logFirebaseEvent('customAppbar_show_snack_bar');
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Unable to update your profile. Please try again.',
+                                    style: TextStyle(),
+                                  ),
+                                  duration: Duration(milliseconds: 4000),
+                                ),
+                              );
+                            }
+                          } else {
+                            logFirebaseEvent('customAppbar_show_snack_bar');
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Unable to update your profile. Please try again.',
+                                  style: TextStyle(),
+                                ),
+                                duration: Duration(milliseconds: 4000),
+                              ),
+                            );
+                          }
+
+                          if (_shouldSetState) safeSetState(() {});
                         },
                         optionsButtonAction: () async {},
                       ),
@@ -195,100 +337,95 @@ class _EditProfileWidgetState extends State<EditProfileWidget> {
                             Padding(
                               padding: EdgeInsetsDirectional.fromSTEB(
                                   0.0, 4.0, 0.0, 0.0),
-                              child: AuthUserStreamWidget(
-                                builder: (context) => TextFormField(
-                                  controller: _model.fullNameTextController,
-                                  focusNode: _model.fullNameFocusNode,
-                                  onChanged: (_) => EasyDebounce.debounce(
-                                    '_model.fullNameTextController',
-                                    Duration(milliseconds: 2000),
-                                    () async {
-                                      logFirebaseEvent(
-                                          'EDIT_PROFILE_fullName_ON_TEXTFIELD_CHANG');
-                                      logFirebaseEvent(
-                                          'fullName_update_page_state');
-                                      _model.unsavedChanges = true;
-                                      safeSetState(() {});
-                                    },
+                              child: TextFormField(
+                                controller: _model.fullNameTextController,
+                                focusNode: _model.fullNameFocusNode,
+                                onChanged: (_) => EasyDebounce.debounce(
+                                  '_model.fullNameTextController',
+                                  Duration(milliseconds: 2000),
+                                  () async {
+                                    logFirebaseEvent(
+                                        'EDIT_PROFILE_fullName_ON_TEXTFIELD_CHANG');
+                                    logFirebaseEvent(
+                                        'fullName_update_page_state');
+                                    _model.unsavedChanges = true;
+                                    safeSetState(() {});
+                                  },
+                                ),
+                                autofocus: false,
+                                autofillHints: [AutofillHints.name],
+                                textCapitalization: TextCapitalization.words,
+                                textInputAction: TextInputAction.next,
+                                obscureText: false,
+                                decoration: InputDecoration(
+                                  enabledBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: FlutterFlowTheme.of(context)
+                                          .secondaryBackground,
+                                      width: 1.0,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8.0),
                                   ),
-                                  autofocus: false,
-                                  autofillHints: [AutofillHints.name],
-                                  textCapitalization: TextCapitalization.words,
-                                  textInputAction: TextInputAction.next,
-                                  obscureText: false,
-                                  decoration: InputDecoration(
-                                    enabledBorder: OutlineInputBorder(
-                                      borderSide: BorderSide(
-                                        color: FlutterFlowTheme.of(context)
-                                            .secondaryBackground,
-                                        width: 1.0,
-                                      ),
-                                      borderRadius: BorderRadius.circular(8.0),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color:
+                                          FlutterFlowTheme.of(context).primary,
+                                      width: 1.0,
                                     ),
-                                    focusedBorder: OutlineInputBorder(
-                                      borderSide: BorderSide(
-                                        color: FlutterFlowTheme.of(context)
-                                            .primary,
-                                        width: 1.0,
-                                      ),
-                                      borderRadius: BorderRadius.circular(8.0),
-                                    ),
-                                    errorBorder: OutlineInputBorder(
-                                      borderSide: BorderSide(
-                                        color:
-                                            FlutterFlowTheme.of(context).error,
-                                        width: 1.0,
-                                      ),
-                                      borderRadius: BorderRadius.circular(8.0),
-                                    ),
-                                    focusedErrorBorder: OutlineInputBorder(
-                                      borderSide: BorderSide(
-                                        color:
-                                            FlutterFlowTheme.of(context).error,
-                                        width: 1.0,
-                                      ),
-                                      borderRadius: BorderRadius.circular(8.0),
-                                    ),
-                                    filled: true,
-                                    fillColor: FlutterFlowTheme.of(context)
-                                        .secondaryBackground,
+                                    borderRadius: BorderRadius.circular(8.0),
                                   ),
-                                  style: FlutterFlowTheme.of(context)
-                                      .bodyMedium
-                                      .override(
-                                        font: GoogleFonts.inter(
-                                          fontWeight: FontWeight.w500,
-                                          fontStyle:
-                                              FlutterFlowTheme.of(context)
-                                                  .bodyMedium
-                                                  .fontStyle,
-                                        ),
-                                        fontSize: 16.0,
-                                        letterSpacing: 0.0,
+                                  errorBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: FlutterFlowTheme.of(context).error,
+                                      width: 1.0,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8.0),
+                                  ),
+                                  focusedErrorBorder: OutlineInputBorder(
+                                    borderSide: BorderSide(
+                                      color: FlutterFlowTheme.of(context).error,
+                                      width: 1.0,
+                                    ),
+                                    borderRadius: BorderRadius.circular(8.0),
+                                  ),
+                                  filled: true,
+                                  fillColor: FlutterFlowTheme.of(context)
+                                      .secondaryBackground,
+                                ),
+                                style: FlutterFlowTheme.of(context)
+                                    .bodyMedium
+                                    .override(
+                                      font: GoogleFonts.inter(
                                         fontWeight: FontWeight.w500,
                                         fontStyle: FlutterFlowTheme.of(context)
                                             .bodyMedium
                                             .fontStyle,
-                                        lineHeight: 1.0,
                                       ),
-                                  minLines: 1,
-                                  cursorColor:
-                                      FlutterFlowTheme.of(context).primary,
-                                  validator: _model
-                                      .fullNameTextControllerValidator
-                                      .asValidator(context),
-                                  inputFormatters: [
-                                    if (!isAndroid && !isiOS)
-                                      TextInputFormatter.withFunction(
-                                          (oldValue, newValue) {
-                                        return TextEditingValue(
-                                          selection: newValue.selection,
-                                          text: newValue.text.toCapitalization(
-                                              TextCapitalization.words),
-                                        );
-                                      }),
-                                  ],
-                                ),
+                                      fontSize: 16.0,
+                                      letterSpacing: 0.0,
+                                      fontWeight: FontWeight.w500,
+                                      fontStyle: FlutterFlowTheme.of(context)
+                                          .bodyMedium
+                                          .fontStyle,
+                                      lineHeight: 1.0,
+                                    ),
+                                minLines: 1,
+                                cursorColor:
+                                    FlutterFlowTheme.of(context).primary,
+                                validator: _model
+                                    .fullNameTextControllerValidator
+                                    .asValidator(context),
+                                inputFormatters: [
+                                  if (!isAndroid && !isiOS)
+                                    TextInputFormatter.withFunction(
+                                        (oldValue, newValue) {
+                                      return TextEditingValue(
+                                        selection: newValue.selection,
+                                        text: newValue.text.toCapitalization(
+                                            TextCapitalization.words),
+                                      );
+                                    }),
+                                ],
                               ),
                             ),
                           ],

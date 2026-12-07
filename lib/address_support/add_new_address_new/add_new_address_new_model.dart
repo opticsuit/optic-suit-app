@@ -1,4 +1,3 @@
-import '/auth/firebase_auth/auth_util.dart';
 import '/backend/api_requests/api_calls.dart';
 import '/backend/schema/structs/index.dart';
 import '/flutter_flow/ff_builtin_enums.dart';
@@ -58,6 +57,10 @@ class AddNewAddressNewModel extends FlutterFlowModel<AddNewAddressNewWidget> {
 
   String? editWooEmail = '';
 
+  String? fetchedNewAddressName = '';
+
+  String? fetchedNewAddressPhone = '';
+
   String? originalEditName = '';
 
   String? originalEditPhone = '';
@@ -83,6 +86,10 @@ class AddNewAddressNewModel extends FlutterFlowModel<AddNewAddressNewWidget> {
   String? editAddressProfileJwt;
   // Stores action output result for [Backend Call - API (WooGetProfile)] action in AddNewAddressNew widget.
   ApiCallResponse? editAddressProfileResponse;
+  // Stores action output result for [Custom Action - getWooJwt] action in AddNewAddressNew widget.
+  String? newAddressProfileJwt;
+  // Stores action output result for [Backend Call - API (WooGetProfile)] action in AddNewAddressNew widget.
+  ApiCallResponse? newAddressProfileResponse;
   // State field(s) for recipientNameInput widget.
   FocusNode? recipientNameInputFocusNode;
   TextEditingController? recipientNameInputTextController;
